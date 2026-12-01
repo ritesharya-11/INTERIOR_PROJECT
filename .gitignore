@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.mongodb-data/
+server/uploads/*
+!server/uploads/brand/
+!server/uploads/seed/

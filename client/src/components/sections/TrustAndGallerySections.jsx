@@ -1,0 +1,796 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Star,
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  MessageCircle,
+  X,
+  CheckCircle2,
+} from 'lucide-react';
+import api from '../../services/api';
+import { useSite } from '../../context/SiteContext';
+import EditorialHeading from '../common/EditorialHeading';
+import { EmptyState } from '../common/LoadingState';
+
+export function WhyChooseUsSection({ section }) {
+  const c = section.content || {};
+  const items = Array.isArray(c.items) ? c.items : [];
+  const accentImg = section.images?.[0]?.url || '';
+  const isWarm = section.config?.backgroundTheme === 'warm';
+
+  return (
+    <section
+      className={`py-20 sm:py-24 border-t border-black/10 ${
+        isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
+      }`}
+    >
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="lg:col-span-5 space-y-6">
+          {c.eyebrow && (
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
+              {c.eyebrow}
+            </p>
+          )}
+          <EditorialHeading
+            text={c.heading}
+            italicWord={c.italicWord}
+            className="text-4xl sm:text-5xl uppercase"
+          />
+          {c.subtitle && <p className="text-sm leading-relaxed opacity-75">{c.subtitle}</p>}
+          {accentImg && (
+            <div className="aspect-[4/3] overflow-hidden mt-6">
+              <img src={accentImg} alt={c.heading} className="w-full h-full object-cover" />
+            </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8">
+          {items.map((item, idx) => (
+            <div
+              key={idx}
+              className="p-7 bg-white/70 border border-black/10 space-y-3 hover:border-[var(--color-secondary)] transition-colors"
+            >
+              <span className="font-heading text-2xl text-[var(--color-secondary)]">
+                {item.number || `0${idx + 1}`}
+              </span>
+              <h3 className="font-heading text-2xl">{item.title}</h3>
+              <p className="text-xs leading-relaxed opacity-75">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function WorkingProcessSection({ section }) {
+  const c = section.content || {};
+  const steps = Array.isArray(c.steps) ? c.steps : [];
+  const isWarm = section.config?.backgroundTheme === 'warm';
+
+  return (
+    <section
+      className={`py-20 sm:py-24 border-t border-black/10 ${
+        isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
+      }`}
+    >
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-14">
+        <div className="max-w-2xl space-y-4">
+          {c.eyebrow && (
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
+              {c.eyebrow}
+            </p>
+          )}
+          <EditorialHeading
+            text={c.heading}
+            italicWord={c.italicWord}
+            className="text-4xl sm:text-5xl uppercase"
+          />
+          {c.subtitle && <p className="text-sm opacity-75">{c.subtitle}</p>}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {steps.map((step, idx) => (
+            <div
+              key={idx}
+              className="relative pt-6 border-t border-black/20 space-y-3"
+            >
+              <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em]">
+                <span className="text-[var(--color-secondary)] font-semibold">
+                  STEP {step.stepNumber || `0${idx + 1}`}
+                </span>
+                {step.duration && <span className="opacity-55">{step.duration}</span>}
+              </div>
+              <h3 className="font-heading text-2xl">{step.title}</h3>
+              <p className="text-xs leading-relaxed opacity-75">{step.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function StatsSection({ section }) {
+  const c = section.content || {};
+  const items = Array.isArray(c.items) ? c.items : [];
+  const isDark = section.config?.backgroundTheme !== 'light';
+
+  return (
+    <section
+      className={`py-20 sm:py-24 ${
+        isDark ? 'bg-[#1E1B18] text-white' : 'bg-[var(--color-surface)] text-[var(--color-text)]'
+      }`}
+    >
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        {(c.eyebrow || c.heading) && (
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-current/15 pb-8">
+            <div className="space-y-3">
+              {c.eyebrow && (
+                <p className="text-[11px] uppercase tracking-[0.22em] text-[#C9A45C]">
+                  {c.eyebrow}
+                </p>
+              )}
+              <EditorialHeading
+                text={c.heading}
+                italicWord={c.italicWord}
+                className="text-3xl sm:text-5xl uppercase"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+          {items.map((stat, idx) => (
+            <div key={idx} className="space-y-2">
+              <p className="font-heading text-5xl sm:text-6xl text-[#C9A45C]">
+                {stat.value}
+                <span className="text-3xl">{stat.suffix}</span>
+              </p>
+              <p className="text-xs uppercase tracking-[0.18em] font-medium">{stat.label}</p>
+              {stat.sublabel && <p className="text-xs opacity-60">{stat.sublabel}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function TestimonialsSection({ section }) {
+  const c = section.content || {};
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/public/testimonials')
+      .then((res) => {
+        if (active && res.data.success) setItems(res.data.data || []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <section className="py-20 sm:py-24 bg-[var(--color-bg)] border-t border-black/10">
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        <div className="text-center max-w-2xl mx-auto space-y-3">
+          {c.eyebrow && (
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
+              {c.eyebrow}
+            </p>
+          )}
+          <EditorialHeading
+            text={c.heading}
+            italicWord={c.italicWord}
+            className="text-4xl sm:text-5xl uppercase"
+          />
+          {c.subtitle && <p className="text-sm opacity-70">{c.subtitle}</p>}
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-56 bg-black/5 animate-pulse" />
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <EmptyState title="No testimonials published yet" />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {items.map((t) => (
+              <div
+                key={t._id}
+                className="p-8 bg-white/80 border border-black/10 flex flex-col justify-between space-y-6"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center gap-1 text-[#B8924A]">
+                    {Array.from({ length: t.rating || 5 }).map((_, i) => (
+                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                    ))}
+                  </div>
+                  <p className="font-heading text-xl leading-relaxed italic opacity-90">
+                    “{t.quote}”
+                  </p>
+                </div>
+                <div className="pt-4 border-t border-black/10 flex items-center gap-3">
+                  {t.avatar && (
+                    <img
+                      src={t.avatar}
+                      alt={t.clientName}
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
+                  )}
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em]">
+                      {t.clientName}
+                    </p>
+                    <p className="text-[11px] opacity-60">
+                      {[t.roleOrCompany, t.projectType].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function ClientLogosSection({ section }) {
+  const c = section.content || {};
+  const logos = Array.isArray(c.logos) ? c.logos : [];
+  const isWarm = section.config?.backgroundTheme !== 'light';
+
+  return (
+    <section
+      className={`py-16 border-t border-black/10 ${
+        isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
+      }`}
+    >
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
+        <div className="text-center space-y-2">
+          {c.eyebrow && (
+            <p className="text-[10px] uppercase tracking-[0.24em] opacity-55">{c.eyebrow}</p>
+          )}
+          {c.heading && <p className="font-heading text-2xl uppercase">{c.heading}</p>}
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 items-center">
+          {logos.map((logo, idx) => (
+            <div
+              key={idx}
+              className="py-5 px-4 border border-black/10 bg-white/50 text-center flex flex-col items-center justify-center min-h-[84px]"
+            >
+              {logo.imageUrl ? (
+                <img src={logo.imageUrl} alt={logo.name} className="max-h-10 object-contain" />
+              ) : (
+                <>
+                  <span className="font-heading text-lg tracking-wider uppercase">{logo.name}</span>
+                  {logo.sector && (
+                    <span className="text-[9px] uppercase tracking-[0.2em] opacity-50 mt-1">
+                      {logo.sector}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function GallerySection({ section }) {
+  const c = section.content || {};
+  const cfg = section.config || {};
+  const limit = cfg.limit || 12;
+  const showFilters = cfg.showFilters !== false;
+
+  const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [activeCat, setActiveCat] = useState('all');
+  const [lightbox, setLightbox] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api.get(`/public/gallery?limit=${limit}`),
+      showFilters ? api.get('/public/service-categories') : Promise.resolve({ data: { data: [] } }),
+    ])
+      .then(([gRes, cRes]) => {
+        if (active) {
+          setItems(gRes.data?.data || []);
+          setCategories(cRes.data?.data || []);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [limit, showFilters]);
+
+  const filtered =
+    activeCat === 'all' ? items : items.filter((item) => item.category?.slug === activeCat);
+
+  return (
+    <section className="py-20 sm:py-28 bg-[var(--color-bg)] border-t border-black/10">
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        <div className="text-center max-w-2xl mx-auto space-y-4">
+          {c.eyebrow && (
+            <p className="text-[11px] uppercase tracking-[0.24em] opacity-55">{c.eyebrow}</p>
+          )}
+          <EditorialHeading
+            text={c.heading}
+            italicWord={c.italicWord}
+            className="text-4xl sm:text-5xl lg:text-6xl uppercase"
+          />
+          {c.subtitle && <p className="text-sm opacity-70">{c.subtitle}</p>}
+        </div>
+
+        {showFilters && categories.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveCat('all')}
+              className={`px-5 py-2 text-[11px] uppercase tracking-[0.18em] border transition-colors cursor-pointer ${
+                activeCat === 'all'
+                  ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
+                  : 'border-black/15 hover:border-black/40'
+              }`}
+            >
+              ALL SPACES
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat._id}
+                type="button"
+                onClick={() => setActiveCat(cat.slug)}
+                className={`px-5 py-2 text-[11px] uppercase tracking-[0.18em] border transition-colors cursor-pointer ${
+                  activeCat === cat.slug
+                    ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
+                    : 'border-black/15 hover:border-black/40'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="aspect-[4/5] bg-black/5 animate-pulse" />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <EmptyState title="No gallery items in this category yet" />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+            {filtered.map((item) => (
+              <button
+                key={item._id}
+                type="button"
+                onClick={() => setLightbox(item)}
+                className="group text-left cursor-pointer space-y-3"
+              >
+                <div className="aspect-[4/5] overflow-hidden bg-black/5">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs uppercase tracking-[0.16em] font-medium group-hover:text-[var(--color-secondary)] transition-colors">
+                      {item.title}
+                    </h3>
+                    {item.description && (
+                      <p className="text-xs opacity-60 line-clamp-1 mt-0.5">{item.description}</p>
+                    )}
+                  </div>
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-[var(--color-secondary)] shrink-0">
+                    {item.category?.name}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {c.ctaLabel && (
+          <div className="text-center pt-2">
+            <Link to={c.ctaLink || '/gallery'} className="editorial-link">
+              <span>{c.ctaLabel}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* Lightbox Modal */}
+      {lightbox && (
+        <div
+          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-4xl w-full bg-[#1E1B18] text-white overflow-hidden shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setLightbox(null)}
+              className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img
+              src={lightbox.imageUrl}
+              alt={lightbox.title}
+              className="w-full max-h-[75vh] object-contain bg-black"
+            />
+            <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#C9A45C]">
+                  {lightbox.category?.name}
+                </p>
+                <h4 className="font-heading text-2xl">{lightbox.title}</h4>
+                {lightbox.description && <p className="text-xs opacity-75 mt-1">{lightbox.description}</p>}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function JournalNotesSection({ section }) {
+  const c = section.content || {};
+  const notes = Array.isArray(c.notes) ? c.notes : [];
+
+  return (
+    <section className="py-20 sm:py-28 bg-[var(--color-bg)] border-t border-black/10">
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        <div className="text-center space-y-3">
+          {c.eyebrow && (
+            <p className="text-[11px] uppercase tracking-[0.24em] opacity-55">{c.eyebrow}</p>
+          )}
+          <EditorialHeading
+            text={c.heading}
+            italicWord={c.italicWord}
+            className="text-4xl sm:text-5xl uppercase"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {notes.map((note, idx) => (
+            <div
+              key={idx}
+              className={`group border border-black/10 bg-white/80 overflow-hidden flex flex-col justify-between ${
+                idx % 2 === 1 ? 'lg:mt-8' : ''
+              }`}
+            >
+              {note.image && (
+                <div className="aspect-[4/5] overflow-hidden bg-black/5">
+                  <img
+                    src={note.image}
+                    alt={note.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+              )}
+              <div className="p-6 space-y-3">
+                {note.tag && (
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--color-secondary)]">
+                    {note.tag}
+                  </p>
+                )}
+                <h3 className="font-heading text-2xl uppercase">{note.title}</h3>
+                <p className="text-xs leading-relaxed opacity-75">{note.excerpt}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function TeamSection({ section }) {
+  const c = section.content || {};
+  const [members, setMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/public/team')
+      .then((res) => {
+        if (active && res.data.success) setMembers(res.data.data || []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <section className="py-20 sm:py-24 bg-[var(--color-bg)] border-t border-black/10">
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        <div className="max-w-2xl space-y-3">
+          {c.eyebrow && (
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
+              {c.eyebrow}
+            </p>
+          )}
+          <EditorialHeading
+            text={c.heading}
+            italicWord={c.italicWord}
+            className="text-4xl sm:text-5xl uppercase"
+          />
+          {c.subtitle && <p className="text-sm opacity-75">{c.subtitle}</p>}
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="h-96 bg-black/5 animate-pulse" />
+            ))}
+          </div>
+        ) : members.length === 0 ? (
+          <EmptyState title="No team members published yet" />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {members.map((m) => (
+              <div key={m._id} className="space-y-4 border border-black/10 bg-white/70 p-5">
+                <div className="aspect-[4/4] overflow-hidden bg-black/5">
+                  {m.photo && (
+                    <img
+                      src={m.photo}
+                      alt={m.name}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-heading text-2xl">{m.name}</h3>
+                    {m.experienceYears && (
+                      <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+                        {m.experienceYears}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] uppercase tracking-[0.16em] opacity-65">
+                    {m.designation}
+                  </p>
+                  {m.bio && <p className="text-xs leading-relaxed opacity-75 pt-1">{m.bio}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function ContactCtaSection({ section, pageSlug = 'contact' }) {
+  const c = section.content || {};
+  const cfg = section.config || {};
+  const { settings } = useSite();
+  const contact = settings?.contactInfo || {};
+
+  const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      setError('Please enter your name, email, and project message.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await api.post('/public/contact', { ...form, sourcePage: pageSlug });
+      setSubmitted(true);
+      setForm({ name: '', phone: '', email: '', message: '' });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to send message right now.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section
+      className={`py-20 sm:py-28 border-t border-black/15 ${
+        cfg.backgroundTheme === 'warm' ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
+      }`}
+    >
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left Editorial Pitch + Optional Full Contact Details */}
+          <div className="lg:col-span-5 space-y-6">
+            {c.eyebrow && (
+              <p className="text-[11px] uppercase tracking-[0.22em] opacity-55">{c.eyebrow}</p>
+            )}
+            <EditorialHeading
+              text={c.heading}
+              italicWord={c.italicWord}
+              className="text-4xl sm:text-5xl lg:text-[3.5rem] uppercase"
+            />
+            {c.subtitle && (
+              <p className="text-sm leading-relaxed opacity-75 max-w-md">{c.subtitle}</p>
+            )}
+
+            {cfg.showFullContactDetails && (
+              <div className="pt-6 space-y-5 border-t border-black/10 text-sm">
+                {contact.companyName && (
+                  <p className="font-heading text-2xl">{contact.companyName}</p>
+                )}
+                {contact.addresses?.map((addr, idx) => (
+                  <div key={idx} className="flex items-start gap-3">
+                    <MapPin className="w-4 h-4 text-[var(--color-secondary)] mt-1 shrink-0" />
+                    <div>
+                      {addr.label && (
+                        <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--color-secondary)]">
+                          {addr.label}
+                        </p>
+                      )}
+                      <p className="text-xs opacity-80">
+                        {[addr.line1, addr.line2, addr.city].filter(Boolean).join(', ')}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+                {contact.phones?.map((ph, idx) => (
+                  <div key={idx} className="flex items-center gap-3">
+                    <Phone className="w-4 h-4 text-[var(--color-secondary)] shrink-0" />
+                    <a href={`tel:${ph.number}`} className="text-xs hover:underline">
+                      {ph.label ? `${ph.label}: ` : ''}
+                      {ph.number}
+                    </a>
+                  </div>
+                ))}
+                {contact.emails?.map((em, idx) => (
+                  <div key={idx} className="flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-[var(--color-secondary)] shrink-0" />
+                    <a href={`mailto:${em.email}`} className="text-xs hover:underline">
+                      {em.label ? `${em.label}: ` : ''}
+                      {em.email}
+                    </a>
+                  </div>
+                ))}
+                {contact.businessHours && (
+                  <div className="flex items-start gap-3">
+                    <Clock className="w-4 h-4 text-[var(--color-secondary)] mt-0.5 shrink-0" />
+                    <p className="text-xs opacity-80">{contact.businessHours}</p>
+                  </div>
+                )}
+                {contact.whatsappNumber && (
+                  <a
+                    href={`https://wa.me/${contact.whatsappNumber.replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1E1B18] text-white text-xs uppercase tracking-[0.16em] hover:bg-[#B8924A] transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>WhatsApp Studio</span>
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Right Minimalist Underlined Contact Form (matches screen recording) */}
+          {cfg.showForm !== false && (
+            <div className="lg:col-span-7">
+              {submitted ? (
+                <div className="p-8 border border-[var(--color-secondary)]/40 bg-white/80 space-y-4">
+                  <CheckCircle2 className="w-8 h-8 text-[var(--color-secondary)]" />
+                  <h3 className="font-heading text-3xl">Request Received</h3>
+                  <p className="text-sm opacity-75">
+                    Thank you for reaching out. Our studio team will review your project details and respond shortly.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="editorial-link cursor-pointer"
+                  >
+                    SEND ANOTHER MESSAGE
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-8">
+                  <input
+                    type="text"
+                    placeholder="Name *"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    className="w-full bg-transparent border-b border-black/25 py-3 text-sm focus:outline-none focus:border-[var(--color-secondary)]"
+                    required
+                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                    <input
+                      type="tel"
+                      placeholder="Phone"
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      className="w-full bg-transparent border-b border-black/25 py-3 text-sm focus:outline-none focus:border-[var(--color-secondary)]"
+                    />
+                    <input
+                      type="email"
+                      placeholder="Email *"
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      className="w-full bg-transparent border-b border-black/25 py-3 text-sm focus:outline-none focus:border-[var(--color-secondary)]"
+                      required
+                    />
+                  </div>
+                  <textarea
+                    rows={4}
+                    placeholder="Message *"
+                    value={form.message}
+                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                    className="w-full bg-transparent border-b border-black/25 py-3 text-sm focus:outline-none focus:border-[var(--color-secondary)] resize-none"
+                    required
+                  />
+                  {error && <p className="text-xs text-red-600">{error}</p>}
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="editorial-link cursor-pointer disabled:opacity-50"
+                  >
+                    <span>{submitting ? 'SENDING...' : c.ctaLabel || 'SEND REQUEST'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Google Map Embed when enabled on Contact Page */}
+        {cfg.showMap && contact.googleMapsEmbedUrl && (
+          <div className="border border-black/10 overflow-hidden h-80 sm:h-96 bg-black/5">
+            <iframe
+              title="Studio Location Map"
+              src={contact.googleMapsEmbedUrl}
+              className="w-full h-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
