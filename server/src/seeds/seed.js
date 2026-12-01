@@ -22,6 +22,9 @@ import PageSection from '../models/PageSection.js';
 
 const MEDIA = {
   hero: '/uploads/seed/hero-luxury-living.jpg',
+  heroSwiperCorporates: '/uploads/seed/hero-swiper-corporates.jpg',
+  heroSwiperIndustrial: '/uploads/seed/hero-swiper-industrial.jpg',
+  heroSwiperResidential: '/uploads/seed/hero-swiper-residential.jpg',
   aboutBedroom: '/uploads/seed/about-sanctuary-bedroom.jpg',
   homeDining: '/uploads/seed/home-kitchen-dining.jpg',
   industrial: '/uploads/seed/industrial-facility-interior.jpg',
@@ -925,8 +928,27 @@ const seed = async () => {
           secondaryCtaLabel: 'EXPLORE PROJECTS',
           secondaryCtaLink: '/projects',
         },
-        images: [{ url: MEDIA.hero, alt: 'Prikshita Interiors Signature Living Space', role: 'background' }],
-        config: { overlayOpacity: 0.45, fullHeight: true },
+        images: [
+          {
+            url: MEDIA.heroSwiperCorporates,
+            alt: 'Corporates Interior Architecture',
+            caption: 'Corporates',
+            role: 'slide',
+          },
+          {
+            url: MEDIA.heroSwiperIndustrial,
+            alt: 'Industrial Interior Engineering',
+            caption: 'Industrial',
+            role: 'slide',
+          },
+          {
+            url: MEDIA.heroSwiperResidential,
+            alt: 'Residential Luxury Living',
+            caption: 'Residential',
+            role: 'slide',
+          },
+        ],
+        config: { overlayOpacity: 0.45, fullHeight: true, autoPlayInterval: 3500 },
       },
       {
         sectionType: 'about_intro',

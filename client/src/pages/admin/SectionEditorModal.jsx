@@ -258,13 +258,67 @@ export default function SectionEditorModal({ section, categories = [], saving, o
                   />
                 </div>
               </div>
-              <ImagePicker
-                label="Hero Background Banner Image"
-                value={images[0]?.url || ''}
-                onChange={(url, pub) => setImgAt(0, url, pub, 'background')}
-                folder="sections"
-              />
-              <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-3 pt-2 border-t border-stone-100">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase text-stone-600">
+                    Hero Slide / Banner Images ({images.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setImages((prev) => [...prev, { url: '', publicId: '', alt: '', caption: '', role: 'slide' }])
+                    }
+                    className="inline-flex items-center gap-1 text-xs text-[#B8924A] font-medium cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Slide
+                  </button>
+                </div>
+                {(images.length ? images : [{ url: '', alt: '', caption: '', role: 'slide' }]).map((img, idx) => (
+                  <div key={idx} className="p-3 border border-stone-200 rounded-lg bg-stone-50 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-stone-700">Slide #{idx + 1}</span>
+                      {images.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setImages((prev) => prev.filter((_, i) => i !== idx))}
+                          className="text-red-500"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        value={img.caption || ''}
+                        onChange={(e) => {
+                          const next = [...images];
+                          next[idx] = { ...(next[idx] || {}), caption: e.target.value, role: 'slide' };
+                          setImages(next);
+                        }}
+                        placeholder="Category Label (e.g. Corporates)"
+                        className="px-2.5 py-1.5 border rounded bg-white text-xs"
+                      />
+                      <input
+                        value={img.alt || ''}
+                        onChange={(e) => {
+                          const next = [...images];
+                          next[idx] = { ...(next[idx] || {}), alt: e.target.value, role: 'slide' };
+                          setImages(next);
+                        }}
+                        placeholder="Image Alt Text"
+                        className="px-2.5 py-1.5 border rounded bg-white text-xs"
+                      />
+                    </div>
+                    <ImagePicker
+                      label=""
+                      value={img.url || ''}
+                      onChange={(url, pub) => setImgAt(idx, url, pub, 'slide')}
+                      folder="sections"
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-medium text-stone-600 mb-1">
                     Overlay Opacity ({config.overlayOpacity ?? 0.45})
@@ -277,6 +331,20 @@ export default function SectionEditorModal({ section, categories = [], saving, o
                     value={config.overlayOpacity ?? 0.45}
                     onChange={(e) => setCfg('overlayOpacity', Number(e.target.value))}
                     className="w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-stone-600 mb-1">
+                    Auto-Slide Interval (ms)
+                  </label>
+                  <input
+                    type="number"
+                    min="2000"
+                    max="15000"
+                    step="500"
+                    value={config.autoPlayInterval || 4500}
+                    onChange={(e) => setCfg('autoPlayInterval', Number(e.target.value))}
+                    className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs"
                   />
                 </div>
                 <div className="flex items-center">

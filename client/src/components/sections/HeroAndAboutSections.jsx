@@ -1,5 +1,6 @@
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import EditorialHeading from '../common/EditorialHeading';
 
 function renderLineWithItalicPrefix(line = '', italicPrefix = '') {
@@ -18,27 +19,105 @@ function renderLineWithItalicPrefix(line = '', italicPrefix = '') {
 export function HeroSection({ section }) {
   const c = section.content || {};
   const cfg = section.config || {};
-  const bgImage = section.images?.[0]?.url || '';
+  const slides = (section.images || []).filter((img) => Boolean(img?.url));
+  const hasSwiper = slides.length > 1;
   const overlayOpacity = cfg.overlayOpacity ?? 0.45;
   const fullHeight = cfg.fullHeight !== false;
+  const intervalMs = cfg.autoPlayInterval || 3500;
+
+  // Seamless right-to-left infinite track: append a clone of slide 0 at the end
+  const trackSlides = hasSwiper ? [...slides, slides[0]] : slides;
+  const [index, setIndex] = useState(0);
+  const [animate, setAnimate] = useState(true);
+  const [manualTick, setManualTick] = useState(0);
+  const dragStartX = useRef(null);
+
+  const goNext = useCallback(() => {
+    if (!hasSwiper) return;
+    setAnimate(true);
+    setIndex((prev) => (prev >= slides.length ? 1 : prev + 1));
+  }, [hasSwiper, slides.length]);
+
+  const goPrev = useCallback(() => {
+    if (!hasSwiper) return;
+    setAnimate(true);
+    setIndex((prev) => (prev <= 0 ? slides.length - 1 : prev - 1));
+  }, [hasSwiper, slides.length]);
+
+  useEffect(() => {
+    setIndex(0);
+  }, [slides.length]);
+
+  useEffect(() => {
+    if (!hasSwiper) return;
+    const timer = setInterval(goNext, intervalMs);
+    return () => clearInterval(timer);
+  }, [hasSwiper, intervalMs, goNext, manualTick]);
+
+  // Snap silently back to slide 0 after sliding right-to-left onto the cloned slide
+  const handleTransitionEnd = (e) => {
+    if (e.target !== e.currentTarget) return;
+    if (hasSwiper && index >= slides.length) {
+      setAnimate(false);
+      setIndex(0);
+    }
+  };
+
+  const handlePointerDown = (e) => {
+    if (!hasSwiper) return;
+    dragStartX.current = e.clientX;
+  };
+
+  const handlePointerUp = (e) => {
+    if (!hasSwiper || dragStartX.current === null) return;
+    const delta = e.clientX - dragStartX.current;
+    dragStartX.current = null;
+    if (delta < -40) {
+      goNext();
+      setManualTick((t) => t + 1);
+    } else if (delta > 40) {
+      goPrev();
+      setManualTick((t) => t + 1);
+    }
+  };
+
+  const activeDot = hasSwiper ? index % slides.length : 0;
 
   return (
     <section
-      className={`relative w-full overflow-hidden flex items-center justify-center text-white ${
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      className={`relative w-full overflow-hidden flex items-center justify-center text-white select-none ${
         fullHeight ? 'min-h-[92vh] pt-20' : 'min-h-[58vh] pt-28 pb-16'
       }`}
     >
-      {bgImage ? (
-        <img
-          src={bgImage}
-          alt={section.images?.[0]?.alt || c.headingLine1 || 'Hero Banner'}
-          className="absolute inset-0 w-full h-full object-cover scale-[1.01]"
-        />
+      {/* Background Image / Right-to-Left Swiper Track */}
+      {trackSlides.length > 0 ? (
+        <div className="absolute inset-0 overflow-hidden">
+          <div
+            onTransitionEnd={handleTransitionEnd}
+            className={`flex h-full w-full ${
+              animate ? 'transition-transform duration-1000 ease-out' : ''
+            }`}
+            style={{ transform: `translateX(-${index * 100}%)` }}
+          >
+            {trackSlides.map((img, i) => (
+              <div key={`${img.url}-${i}`} className="w-full h-full shrink-0 relative">
+                <img
+                  src={img.url}
+                  alt={img.alt || img.caption || c.headingLine1 || 'Hero Banner'}
+                  className="w-full h-full object-cover scale-[1.01]"
+                  draggable={false}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : (
         <div className="absolute inset-0 bg-[#231F1B]" />
       )}
       <div
-        className="absolute inset-0 bg-[#14110F]"
+        className="absolute inset-0 bg-[#14110F] pointer-events-none"
         style={{ opacity: overlayOpacity }}
       />
 
@@ -93,6 +172,66 @@ export function HeroSection({ section }) {
           </div>
         </div>
       </div>
+
+      {/* Swiper Controls & Category Indicators */}
+      {hasSwiper && (
+        <div className="absolute bottom-6 left-0 right-0 z-20 max-w-[1340px] mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 sm:gap-6">
+            {slides.map((slide, sIdx) => {
+              const isActive = activeDot === sIdx;
+              const label = slide.caption || slide.alt || `Slide ${sIdx + 1}`;
+              return (
+                <button
+                  key={sIdx}
+                  type="button"
+                  onClick={() => {
+                    setAnimate(true);
+                    setIndex(sIdx);
+                    setManualTick((t) => t + 1);
+                  }}
+                  className={`group text-left cursor-pointer transition-opacity ${
+                    isActive ? 'opacity-100' : 'opacity-50 hover:opacity-85'
+                  }`}
+                >
+                  <span className="block text-[10px] uppercase tracking-[0.2em] mb-1.5">
+                    0{sIdx + 1} · {label}
+                  </span>
+                  <span
+                    className={`block h-[2px] transition-all duration-300 ${
+                      isActive ? 'w-14 sm:w-20 bg-[#C9A45C]' : 'w-8 sm:w-12 bg-white/40'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                goPrev();
+                setManualTick((t) => t + 1);
+              }}
+              aria-label="Previous slide"
+              className="w-9 h-9 rounded-full border border-white/30 bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-white hover:text-[#1E1B18] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                goNext();
+                setManualTick((t) => t + 1);
+              }}
+              aria-label="Next slide"
+              className="w-9 h-9 rounded-full border border-white/30 bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-white hover:text-[#1E1B18] transition-colors cursor-pointer"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
