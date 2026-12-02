@@ -49,7 +49,6 @@ export default function DynamicPage({ forcedSlug = '', isPreview = false }) {
   const visibleSections = isPreview
     ? sections.filter((s) => s.isVisible !== false)
     : sections;
-  const startsWithHero = visibleSections[0]?.sectionType === 'hero';
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
@@ -71,9 +70,9 @@ export default function DynamicPage({ forcedSlug = '', isPreview = false }) {
         </div>
       )}
 
-      <Header transparentOverHero={startsWithHero} />
+      <Header />
 
-      <main className={`flex-1 ${startsWithHero ? '' : 'pt-20'}`}>
+      <main className="flex-1 pt-20">
         {loading ? (
           <LoadingState />
         ) : error ? (

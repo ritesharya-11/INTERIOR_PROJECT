@@ -26,26 +26,29 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
           {/* Brand Column */}
           <div className="md:col-span-4 space-y-5">
-            <Link to="/" className="inline-flex items-center gap-3.5">
-              {settings?.logo && (
-                <div className="w-12 h-12 rounded-full overflow-hidden border border-[#C9A45C]/60 bg-[#EFE6D8] shrink-0">
-                  <img
-                    src={settings.logo}
-                    alt={settings.brandName || 'Brand Logo'}
-                    className="w-full h-full object-cover"
-                  />
+            <Link
+              to="/"
+              className="inline-block group"
+              aria-label={settings?.brandName || 'Prikshita Interiors'}
+            >
+              {settings?.logo ? (
+                <img
+                  src={settings.logo}
+                  alt={settings.brandName || 'Prikshita Interiors'}
+                  className="h-14 sm:h-16 w-auto max-w-[250px] object-contain drop-shadow-[0_1px_2px_rgba(30,27,24,0.1)] transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              ) : (
+                <div>
+                  <p className="font-heading text-xl uppercase tracking-[0.06em]">
+                    {settings?.brandName || ''}
+                  </p>
+                  {settings?.tagline && (
+                    <p className="text-[10px] tracking-[0.18em] uppercase text-[var(--color-secondary)]">
+                      {settings.tagline}
+                    </p>
+                  )}
                 </div>
               )}
-              <div>
-                <p className="font-heading text-xl uppercase tracking-[0.06em]">
-                  {settings?.brandName || ''}
-                </p>
-                {settings?.tagline && (
-                  <p className="text-[10px] tracking-[0.18em] uppercase text-[var(--color-secondary)]">
-                    {settings.tagline}
-                  </p>
-                )}
-              </div>
             </Link>
             {settings?.footerDescription && (
               <p className="text-xs leading-relaxed opacity-70 max-w-sm">

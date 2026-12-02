@@ -34,8 +34,6 @@ export default function ServiceCategoryPage() {
 
   const sections = data?.sections || [];
   const hasCustomSections = sections.length > 0;
-  const startsWithHero =
-    hasCustomSections ? sections[0]?.sectionType === 'hero' : Boolean(data?.category?.bannerImage);
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
@@ -47,9 +45,9 @@ export default function ServiceCategoryPage() {
         />
       )}
 
-      <Header transparentOverHero={startsWithHero} />
+      <Header />
 
-      <main className={`flex-1 ${startsWithHero ? '' : 'pt-20'}`}>
+      <main className="flex-1 pt-20">
         {loading ? (
           <LoadingState />
         ) : error ? (
@@ -61,7 +59,7 @@ export default function ServiceCategoryPage() {
         ) : (
           <>
             {/* Fallback dynamic rendering purely from ServiceCategory + Service + Project MongoDB docs */}
-            <section className="relative min-h-[54vh] flex items-center justify-center text-white bg-[#1E1B18] pt-24 pb-16">
+            <section className="relative min-h-[54vh] flex items-center justify-center text-white bg-[#1E1B18] py-16">
               {data.category.bannerImage && (
                 <img
                   src={data.category.bannerImage}

@@ -103,7 +103,7 @@ export default function WebsiteSettingsManager() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-          <ImagePicker label="Header / Footer Emblem Logo" value={form.logo || ''} onChange={(url) => setForm({ ...form, logo: url })} folder="brand" />
+          <ImagePicker label="Header / Footer Logo Lockup" value={form.logo || ''} onChange={(url) => setForm({ ...form, logo: url })} folder="brand" />
           <ImagePicker label="Full Brand Card Logo" value={form.logoFull || ''} onChange={(url) => setForm({ ...form, logoFull: url })} folder="brand" />
           <ImagePicker label="Browser Favicon" value={form.favicon || ''} onChange={(url) => setForm({ ...form, favicon: url })} folder="brand" />
         </div>

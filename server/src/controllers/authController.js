@@ -7,12 +7,16 @@ const signToken = (id) => {
   });
 };
 
-const sendAuthResponse = (admin, res, statusCode = 200) => {
+const sendAuthResponse = (admin, req, res, statusCode = 200) => {
   const token = signToken(admin._id);
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const originHost = req.headers.origin ? new URL(req.headers.origin).host : '';
+  const isCrossSite = Boolean(originHost && req.headers.host && originHost !== req.headers.host);
+
   res.cookie('cms_token', token, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    sameSite: isCrossSite && isHttps ? 'none' : 'lax',
+    secure: isHttps,
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
@@ -50,7 +54,7 @@ export const login = async (req, res, next) => {
 
     admin.lastLogin = new Date();
     await admin.save({ validateBeforeSave: false });
-    sendAuthResponse(admin, res);
+    sendAuthResponse(admin, req, res);
   } catch (error) {
     next(error);
   }

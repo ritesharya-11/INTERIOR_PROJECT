@@ -62,22 +62,21 @@ export default function AdminLayout() {
           }`}
       >
         <div className="p-5 border-b border-white/10 flex items-center justify-between">
-          <Link to="/admin" className="flex items-center gap-3">
-            {settings?.logo && (
+          <Link to="/admin" className="block min-w-0">
+            {settings?.logo ? (
               <img
-                src={settings.logo}
-                alt="Logo"
-                className="w-9 h-9 rounded-full object-cover border border-[#C9A45C]/60 bg-[#EFE6D8]"
+                src={settings.logoLight || settings.logo}
+                alt={settings?.brandName || 'Prikshita Interiors'}
+                className="h-11 w-auto max-w-[185px] object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
               />
-            )}
-            <div>
+            ) : (
               <p className="font-heading text-base tracking-wider uppercase text-white leading-tight">
                 {settings?.brandName || 'Prikshita CMS'}
               </p>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[#C9A45C]">
-                Admin Studio
-              </span>
-            </div>
+            )}
+            <span className="block text-[10px] uppercase tracking-[0.2em] text-[#C9A45C] mt-1.5">
+              Admin Studio
+            </span>
           </Link>
           <button
             onClick={() => setSidebarOpen(false)}

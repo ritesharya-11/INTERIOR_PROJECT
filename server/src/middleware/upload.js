@@ -38,23 +38,27 @@ export const storeUploadedFile = async (file, folder = 'prikshita-interiors') =>
   configureCloudinary();
 
   if (isCloudinaryConfigured()) {
-    return new Promise((resolve, reject) => {
-      const stream = cloudinary.uploader.upload_stream(
-        {
-          folder,
-          resource_type: 'image',
-        },
-        (err, result) => {
-          if (err) return reject(err);
-          resolve({
-            url: result.secure_url,
-            publicId: result.public_id,
-            provider: 'cloudinary',
-          });
-        }
-      );
-      stream.end(file.buffer);
-    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          {
+            folder,
+            resource_type: 'image',
+          },
+          (err, result) => {
+            if (err) return reject(err);
+            resolve({
+              url: result.secure_url,
+              publicId: result.public_id,
+              provider: 'cloudinary',
+            });
+          }
+        );
+        stream.end(file.buffer);
+      });
+    } catch (err) {
+      console.warn('Cloudinary upload failed, falling back to local disk:', err?.message || err);
+    }
   }
 
   // Local fallback storage under /uploads/<folder>

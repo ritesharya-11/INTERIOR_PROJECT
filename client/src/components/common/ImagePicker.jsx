@@ -41,7 +41,7 @@ export default function ImagePicker({
         <div className="w-20 h-20 rounded-lg border border-stone-200 bg-stone-50 overflow-hidden shrink-0 flex items-center justify-center relative">
           {value ? (
             <>
-              <img src={value} alt="Preview" className="w-full h-full object-cover" />
+              <img src={value} alt="Preview" className="w-full h-full object-contain p-1" />
               {allowClear && (
                 <button
                   type="button"

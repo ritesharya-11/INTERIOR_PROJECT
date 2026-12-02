@@ -4,6 +4,7 @@ import { Lock, Mail, ArrowRight, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSite } from '../../context/SiteContext';
 import { useToast } from '../../context/ToastContext';
+import { resolveMediaUrl } from '../../services/api';
 
 export default function AdminLogin() {
   const { login } = useAuth();
@@ -39,7 +40,7 @@ export default function AdminLogin() {
         {/* Left Brand Showcase */}
         <div className="bg-[#EFE6D8] p-8 flex flex-col items-center justify-center text-center">
           <img
-            src={settings?.logoFull || '/uploads/brand/prikshita-logo-card.jpg'}
+            src={settings?.logoFull || resolveMediaUrl('/uploads/brand/prikshita-logo-card.jpg')}
             alt={settings?.brandName || 'Prikshita Interiors'}
             className="max-w-[260px] w-full rounded-lg shadow-md"
           />

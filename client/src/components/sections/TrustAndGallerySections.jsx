@@ -602,10 +602,10 @@ export function TeamSection({ section }) {
 export function ContactCtaSection({ section, pageSlug = 'contact' }) {
   const c = section.content || {};
   const cfg = section.config || {};
-  const { settings } = useSite();
+  const { settings, categories } = useSite();
   const contact = settings?.contactInfo || {};
 
-  const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', subject: '', message: '' });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
@@ -619,9 +619,13 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
     }
     setSubmitting(true);
     try {
-      await api.post('/public/contact', { ...form, sourcePage: pageSlug });
+      await api.post('/public/contact', {
+        ...form,
+        subject: form.subject || 'Website Consultation',
+        sourcePage: pageSlug,
+      });
       setSubmitted(true);
-      setForm({ name: '', phone: '', email: '', message: '' });
+      setForm({ name: '', phone: '', email: '', subject: '', message: '' });
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to send message right now.');
     } finally {
@@ -629,158 +633,257 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
     }
   };
 
+  const addressesToShow = cfg.showFullContactDetails
+    ? contact.addresses || []
+    : (contact.addresses || []).slice(0, 1);
+  const phonesToShow = cfg.showFullContactDetails
+    ? contact.phones || []
+    : (contact.phones || []).slice(0, 1);
+  const emailsToShow = cfg.showFullContactDetails
+    ? contact.emails || []
+    : (contact.emails || []).slice(0, 1);
+
   return (
     <section
-      className={`py-20 sm:py-28 border-t border-black/15 ${
+      className={`relative py-20 sm:py-28 border-t border-black/15 overflow-hidden ${
         cfg.backgroundTheme === 'warm' ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Editorial Pitch + Optional Full Contact Details */}
-          <div className="lg:col-span-5 space-y-6">
-            {c.eyebrow && (
-              <p className="text-[11px] uppercase tracking-[0.22em] opacity-55">{c.eyebrow}</p>
-            )}
-            <EditorialHeading
-              text={c.heading}
-              italicWord={c.italicWord}
-              className="text-4xl sm:text-5xl lg:text-[3.5rem] uppercase"
-            />
-            {c.subtitle && (
-              <p className="text-sm leading-relaxed opacity-75 max-w-md">{c.subtitle}</p>
-            )}
+      {/* Subtle Architectural Accent Panel */}
+      <div className="hidden lg:block absolute top-0 right-0 w-[42%] h-full bg-[var(--color-surface)]/55 border-l border-black/5 pointer-events-none" />
 
-            {cfg.showFullContactDetails && (
-              <div className="pt-6 space-y-5 border-t border-black/10 text-sm">
+      <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+          {/* Left Editorial Pitch & Dynamic Studio Concierge Card */}
+          <div className="lg:col-span-5 space-y-8">
+            <div className="space-y-5">
+              {c.eyebrow && (
+                <div className="flex items-center gap-3">
+                  <span className="w-8 h-px bg-[var(--color-secondary)]" />
+                  <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--color-secondary)] font-medium">
+                    {c.eyebrow}
+                  </p>
+                </div>
+              )}
+              <EditorialHeading
+                text={c.heading}
+                italicWord={c.italicWord}
+                className="text-4xl sm:text-5xl lg:text-[3.5rem] uppercase"
+              />
+              {c.subtitle && (
+                <p className="text-sm leading-relaxed opacity-75 max-w-md">{c.subtitle}</p>
+              )}
+            </div>
+
+            {/* Dynamic Studio Details Card (Strictly Using Existing Brand Palette) */}
+            {(addressesToShow.length > 0 || phonesToShow.length > 0 || emailsToShow.length > 0) && (
+              <div className="p-6 sm:p-7 bg-[var(--color-surface)]/80 border border-[var(--color-secondary)]/25 space-y-4">
                 {contact.companyName && (
-                  <p className="font-heading text-2xl">{contact.companyName}</p>
+                  <p className="font-heading text-2xl tracking-wide border-b border-black/10 pb-3">
+                    {contact.companyName}
+                  </p>
                 )}
-                {contact.addresses?.map((addr, idx) => (
-                  <div key={idx} className="flex items-start gap-3">
-                    <MapPin className="w-4 h-4 text-[var(--color-secondary)] mt-1 shrink-0" />
-                    <div>
-                      {addr.label && (
-                        <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--color-secondary)]">
-                          {addr.label}
+
+                <div className="space-y-3.5 text-xs">
+                  {addressesToShow.map((addr, idx) => (
+                    <div key={idx} className="flex items-start gap-3">
+                      <MapPin className="w-4 h-4 text-[var(--color-secondary)] mt-0.5 shrink-0" />
+                      <div>
+                        {addr.label && (
+                          <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--color-secondary)] font-medium">
+                            {addr.label}
+                          </p>
+                        )}
+                        <p className="opacity-80 leading-relaxed">
+                          {[addr.line1, addr.line2, addr.city].filter(Boolean).join(', ')}
                         </p>
-                      )}
-                      <p className="text-xs opacity-80">
-                        {[addr.line1, addr.line2, addr.city].filter(Boolean).join(', ')}
-                      </p>
+                      </div>
                     </div>
+                  ))}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    {phonesToShow.map((ph, idx) => (
+                      <div key={idx} className="flex items-center gap-2.5">
+                        <Phone className="w-3.5 h-3.5 text-[var(--color-secondary)] shrink-0" />
+                        <a href={`tel:${ph.number}`} className="hover:text-[var(--color-secondary)] transition-colors">
+                          {ph.number}
+                        </a>
+                      </div>
+                    ))}
+                    {emailsToShow.map((em, idx) => (
+                      <div key={idx} className="flex items-center gap-2.5 min-w-0">
+                        <Mail className="w-3.5 h-3.5 text-[var(--color-secondary)] shrink-0" />
+                        <a href={`mailto:${em.email}`} className="hover:text-[var(--color-secondary)] transition-colors truncate">
+                          {em.email}
+                        </a>
+                      </div>
+                    ))}
                   </div>
-                ))}
-                {contact.phones?.map((ph, idx) => (
-                  <div key={idx} className="flex items-center gap-3">
-                    <Phone className="w-4 h-4 text-[var(--color-secondary)] shrink-0" />
-                    <a href={`tel:${ph.number}`} className="text-xs hover:underline">
-                      {ph.label ? `${ph.label}: ` : ''}
-                      {ph.number}
-                    </a>
-                  </div>
-                ))}
-                {contact.emails?.map((em, idx) => (
-                  <div key={idx} className="flex items-center gap-3">
-                    <Mail className="w-4 h-4 text-[var(--color-secondary)] shrink-0" />
-                    <a href={`mailto:${em.email}`} className="text-xs hover:underline">
-                      {em.label ? `${em.label}: ` : ''}
-                      {em.email}
-                    </a>
-                  </div>
-                ))}
-                {contact.businessHours && (
-                  <div className="flex items-start gap-3">
-                    <Clock className="w-4 h-4 text-[var(--color-secondary)] mt-0.5 shrink-0" />
-                    <p className="text-xs opacity-80">{contact.businessHours}</p>
-                  </div>
-                )}
+
+                  {contact.businessHours && (
+                    <div className="flex items-start gap-2.5 pt-1 opacity-75">
+                      <Clock className="w-3.5 h-3.5 text-[var(--color-secondary)] mt-0.5 shrink-0" />
+                      <span>{contact.businessHours}</span>
+                    </div>
+                  )}
+                </div>
+
                 {contact.whatsappNumber && (
-                  <a
-                    href={`https://wa.me/${contact.whatsappNumber.replace(/[^0-9]/g, '')}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1E1B18] text-white text-xs uppercase tracking-[0.16em] hover:bg-[#B8924A] transition-colors"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>WhatsApp Studio</span>
-                  </a>
+                  <div className="pt-2">
+                    <a
+                      href={`https://wa.me/${contact.whatsappNumber.replace(/[^0-9]/g, '')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--color-primary)] text-[var(--color-bg)] text-[10px] uppercase tracking-[0.2em] font-medium hover:bg-[var(--color-secondary)] hover:text-[#1E1B18] transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>WhatsApp Studio</span>
+                    </a>
+                  </div>
                 )}
               </div>
             )}
           </div>
 
-          {/* Right Minimalist Underlined Contact Form (matches screen recording) */}
+          {/* Right Elevated Architectural Inquiry Form */}
           {cfg.showForm !== false && (
             <div className="lg:col-span-7">
-              {submitted ? (
-                <div className="p-8 border border-[var(--color-secondary)]/40 bg-white/80 space-y-4">
-                  <CheckCircle2 className="w-8 h-8 text-[var(--color-secondary)]" />
-                  <h3 className="font-heading text-3xl">Request Received</h3>
-                  <p className="text-sm opacity-75">
-                    Thank you for reaching out. Our studio team will review your project details and respond shortly.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setSubmitted(false)}
-                    className="editorial-link cursor-pointer"
-                  >
-                    SEND ANOTHER MESSAGE
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-8">
-                  <input
-                    type="text"
-                    placeholder="Name *"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full bg-transparent border-b border-black/25 py-3 text-sm focus:outline-none focus:border-[var(--color-secondary)]"
-                    required
-                  />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                    <input
-                      type="tel"
-                      placeholder="Phone"
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      className="w-full bg-transparent border-b border-black/25 py-3 text-sm focus:outline-none focus:border-[var(--color-secondary)]"
-                    />
-                    <input
-                      type="email"
-                      placeholder="Email *"
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full bg-transparent border-b border-black/25 py-3 text-sm focus:outline-none focus:border-[var(--color-secondary)]"
-                      required
-                    />
+              <div className="relative bg-[var(--color-bg)] border border-black/10 shadow-[0_24px_60px_-25px_rgba(30,27,24,0.16)] p-7 sm:p-10 lg:p-12">
+                <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[var(--color-secondary)] via-[var(--color-accent)] to-transparent" />
+
+                {submitted ? (
+                  <div className="py-10 text-center space-y-4">
+                    <CheckCircle2 className="w-10 h-10 text-[var(--color-secondary)] mx-auto" />
+                    <h3 className="font-heading text-3xl uppercase">Request Received</h3>
+                    <p className="text-sm opacity-75 max-w-md mx-auto">
+                      Thank you for reaching out. Our studio team will review your project details and respond shortly.
+                    </p>
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setSubmitted(false)}
+                        className="editorial-link cursor-pointer"
+                      >
+                        SEND ANOTHER MESSAGE
+                      </button>
+                    </div>
                   </div>
-                  <textarea
-                    rows={4}
-                    placeholder="Message *"
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    className="w-full bg-transparent border-b border-black/25 py-3 text-sm focus:outline-none focus:border-[var(--color-secondary)] resize-none"
-                    required
-                  />
-                  {error && <p className="text-xs text-red-600">{error}</p>}
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="editorial-link cursor-pointer disabled:opacity-50"
-                  >
-                    <span>{submitting ? 'SENDING...' : c.ctaLabel || 'SEND REQUEST'}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </form>
-              )}
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-7">
+                    {/* Dynamic Practice Selector Pills from MongoDB Categories */}
+                    {categories?.length > 0 && (
+                      <div className="space-y-2.5">
+                        <span className="block text-[10px] uppercase tracking-[0.22em] text-[var(--color-secondary)] font-medium">
+                          Select Space Type
+                        </span>
+                        <div className="flex flex-wrap gap-2.5">
+                          {categories.map((cat) => {
+                            const active = form.subject === cat.name;
+                            return (
+                              <button
+                                key={cat._id}
+                                type="button"
+                                onClick={() =>
+                                  setForm((prev) => ({
+                                    ...prev,
+                                    subject: active ? '' : cat.name,
+                                  }))
+                                }
+                                className={`px-4 py-2 text-[10px] uppercase tracking-[0.18em] border transition-colors cursor-pointer ${
+                                  active
+                                    ? 'bg-[var(--color-primary)] text-[var(--color-bg)] border-[var(--color-primary)]'
+                                    : 'bg-[var(--color-surface)]/50 border-black/15 hover:border-[var(--color-secondary)]'
+                                }`}
+                              >
+                                {cat.name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <label className="block text-[10px] uppercase tracking-[0.2em] opacity-60">
+                        Your Name *
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Full name"
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        className="w-full bg-transparent border-b border-black/20 py-2.5 text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors"
+                        required
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
+                      <div className="space-y-1.5">
+                        <label className="block text-[10px] uppercase tracking-[0.2em] opacity-60">
+                          Phone Number
+                        </label>
+                        <input
+                          type="tel"
+                          placeholder="+91 ..."
+                          value={form.phone}
+                          onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                          className="w-full bg-transparent border-b border-black/20 py-2.5 text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="block text-[10px] uppercase tracking-[0.2em] opacity-60">
+                          Email Address *
+                        </label>
+                        <input
+                          type="email"
+                          placeholder="name@company.com"
+                          value={form.email}
+                          onChange={(e) => setForm({ ...form, email: e.target.value })}
+                          className="w-full bg-transparent border-b border-black/20 py-2.5 text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-[10px] uppercase tracking-[0.2em] opacity-60">
+                        Project Brief & Dimensions *
+                      </label>
+                      <textarea
+                        rows={4}
+                        placeholder="Share your location, approximate sq.ft, and timeline..."
+                        value={form.message}
+                        onChange={(e) => setForm({ ...form, message: e.target.value })}
+                        className="w-full bg-transparent border-b border-black/20 py-2.5 text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors resize-none"
+                        required
+                      />
+                    </div>
+
+                    {error && <p className="text-xs text-red-600">{error}</p>}
+
+                    <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="px-8 py-4 bg-[var(--color-primary)] text-[var(--color-bg)] hover:bg-[var(--color-secondary)] hover:text-[#1E1B18] text-[11px] uppercase tracking-[0.22em] font-semibold inline-flex items-center gap-3 transition-all duration-300 shadow-sm cursor-pointer disabled:opacity-50"
+                      >
+                        <span>{submitting ? 'SENDING...' : c.ctaLabel || 'SEND REQUEST'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="text-[11px] opacity-55">
+                        Direct studio response within 24 hours
+                      </span>
+                    </div>
+                  </form>
+                )}
+              </div>
             </div>
           )}
         </div>
 
         {/* Google Map Embed when enabled on Contact Page */}
         {cfg.showMap && contact.googleMapsEmbedUrl && (
-          <div className="border border-black/10 overflow-hidden h-80 sm:h-96 bg-black/5">
+          <div className="border border-black/10 overflow-hidden h-80 sm:h-96 bg-black/5 shadow-sm">
             <iframe
               title="Studio Location Map"
               src={contact.googleMapsEmbedUrl}

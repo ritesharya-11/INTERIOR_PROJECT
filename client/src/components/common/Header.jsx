@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
 
-export default function Header({ transparentOverHero = false }) {
+export default function Header() {
   const { settings, navigation } = useSite();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
@@ -24,44 +24,43 @@ export default function Header({ transparentOverHero = false }) {
 
   const headerItems = navigation?.header?.items || [];
   const cta = settings?.headerCta;
-  const isLightOverlay = transparentOverHero && !scrolled;
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isLightOverlay
-        ? 'bg-gradient-to-b from-black/50 to-transparent text-white border-b border-white/25'
-        : 'bg-[var(--color-bg)]/95 text-[var(--color-text)] backdrop-blur-md border-b border-black/10 shadow-sm'
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-[var(--color-bg)]/95 text-[var(--color-text)] backdrop-blur-md border-b ${scrolled
+        ? 'border-black/10 shadow-sm'
+        : 'border-[#C9A45C]/25'
         }`}
     >
       <div className="relative max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-6">
-        {/* Brand Logo & Wordmark */}
-        <Link to="/" className="flex items-center gap-3 shrink-0 group">
-          {settings?.logo && (
-            <div className="w-11 h-11 rounded-full overflow-hidden border border-[#C9A45C]/60 shadow-sm bg-[#EFE6D8] shrink-0 transition-transform duration-300 group-hover:scale-105">
-              <img
-                src={settings.logo}
-                alt={settings.brandName || 'Brand Logo'}
-                className="w-full h-full object-cover"
-              />
+        {/* Brand Logo Lockup */}
+        <Link
+          to="/"
+          className="flex items-center shrink-0 group py-1"
+          aria-label={settings?.brandName || 'Prikshita Interiors'}
+        >
+          {settings?.logo ? (
+            <img
+              src={settings.logo}
+              alt={settings.brandName || 'Prikshita Interiors'}
+              className="h-11 sm:h-12 lg:h-[52px] w-auto max-w-[185px] sm:max-w-[215px] object-contain drop-shadow-[0_1px_2px_rgba(30,27,24,0.12)] transition-transform duration-300 group-hover:scale-[1.02]"
+            />
+          ) : (
+            <div className="flex flex-col">
+              <span className="font-heading text-lg sm:text-xl tracking-[0.06em] uppercase leading-none font-medium">
+                {settings?.brandName || ''}
+              </span>
+              {settings?.tagline && (
+                <span className="text-[9px] tracking-[0.18em] uppercase mt-1 hidden sm:block text-[var(--color-secondary)]">
+                  {settings.tagline}
+                </span>
+              )}
             </div>
           )}
-          <div className="flex flex-col">
-            <span className="font-heading text-lg sm:text-xl tracking-[0.06em] uppercase leading-none font-medium">
-              {settings?.brandName || ''}
-            </span>
-            {settings?.tagline && (
-              <span
-                className={`text-[9px] tracking-[0.18em] uppercase mt-1 hidden sm:block ${isLightOverlay ? 'text-white/75' : 'text-[var(--color-secondary)]'
-                  }`}
-              >
-                {settings.tagline}
-              </span>
-            )}
-          </div>
         </Link>
 
         {/* Desktop Navigation (Centered in Navbar) */}
-        <nav className="hidden lg:flex items-center gap-8 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-8 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
           {headerItems.map((item) => {
             const hasChildren = item.children && item.children.length > 0;
             if (hasChildren) {
@@ -136,8 +135,7 @@ export default function Header({ transparentOverHero = false }) {
           {cta?.isVisible !== false && cta?.label && (
             <Link
               to={cta.url || '/contact'}
-              className={`hidden sm:inline-flex items-center text-[11px] font-medium tracking-[0.2em] uppercase pb-0.5 border-b transition-opacity hover:opacity-75 ${isLightOverlay ? 'border-white/70' : 'border-current'
-                }`}
+              className="hidden sm:inline-flex items-center text-[11px] font-medium tracking-[0.2em] uppercase pb-0.5 border-b border-current transition-opacity hover:opacity-75"
             >
               {cta.label}
             </Link>

@@ -77,6 +77,7 @@ const router = express.Router();
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
+  validate: { xForwardedForHeader: false },
   message: { success: false, message: 'Too many login attempts. Please wait 15 minutes.' },
 });
 

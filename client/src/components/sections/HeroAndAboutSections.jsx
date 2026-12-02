@@ -88,7 +88,7 @@ export function HeroSection({ section }) {
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       className={`relative w-full overflow-hidden flex items-center justify-center text-white select-none ${
-        fullHeight ? 'min-h-[92vh] pt-20' : 'min-h-[58vh] pt-28 pb-16'
+        fullHeight ? 'min-h-[calc(100vh-5rem)] py-16' : 'min-h-[54vh] py-16'
       }`}
     >
       {/* Background Image / Right-to-Left Swiper Track */}
