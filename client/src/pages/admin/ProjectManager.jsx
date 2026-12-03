@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import ImagePicker from '../../components/common/ImagePicker';
+import AdminPageHeader from '../../components/admin/AdminPageHeader';
 
 const EMPTY_PROJECT = {
   title: '',
@@ -115,68 +116,64 @@ export default function ProjectManager() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-stone-900">Project Management</h1>
-          <p className="text-sm text-stone-500">
-            Projects automatically sync to their assigned Service Category (Home, Industrial, Commercial).
-          </p>
-        </div>
-        {canEdit && (
-          <button
-            onClick={openNew}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E1B18] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#B8924A] cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Project</span>
-          </button>
-        )}
-      </div>
+    <div className="space-y-7">
+      <AdminPageHeader
+        eyebrow="Portfolio Case Studies"
+        title="Projects"
+        description="Commissioned spaces synchronized directly with Home, Industrial, and Commercial service showcases."
+        actions={
+          canEdit && (
+            <button onClick={openNew} className="admin-btn-primary">
+              <Plus className="w-4 h-4" />
+              <span>Add Project</span>
+            </button>
+          )
+        }
+      />
 
       {loading ? (
-        <div className="h-64 bg-white rounded-xl animate-pulse border border-stone-200" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="aspect-square bg-white border border-[#1E1B18]/10 animate-pulse" />
+          ))}
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {projects.map((p) => (
-            <div key={p._id} className="bg-white rounded-xl border border-stone-200 overflow-hidden flex flex-col">
-              <div className="aspect-[16/10] bg-stone-100 relative">
+            <div key={p._id} className="admin-card admin-card-hover flex flex-col">
+              <div className="aspect-square bg-[#EFE9E1] relative overflow-hidden border-b border-[#1E1B18]/10">
                 {p.mainImage && <img src={p.mainImage} alt={p.title} className="w-full h-full object-cover" />}
                 <div className="absolute top-3 left-3 flex gap-1.5">
                   {p.isFeatured && (
-                    <span className="px-2 py-0.5 rounded-full bg-[#B8924A] text-white text-[10px] font-semibold flex items-center gap-1">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#B8924A] text-[#171411] text-[10px] font-semibold uppercase tracking-[0.16em]">
                       <Star className="w-2.5 h-2.5 fill-current" /> Featured
                     </span>
                   )}
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${p.isPublished ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}`}>
+                  <span className={p.isPublished ? 'admin-badge-live' : 'admin-badge-draft'}>
                     {p.isPublished ? 'Published' : 'Draft'}
                   </span>
                 </div>
               </div>
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-[#B8924A] font-semibold">
+                  <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A] font-semibold">
                     {p.category?.name}
                   </p>
-                  <h3 className="font-semibold text-stone-900 mt-1">{p.title}</h3>
+                  <h3 className="font-heading text-2xl font-normal text-[#1E1B18] mt-1 leading-snug">
+                    {p.title}
+                  </h3>
                   {p.location && (
-                    <p className="text-xs text-stone-500 flex items-center gap-1 mt-1">
-                      <MapPin className="w-3.5 h-3.5" /> {p.location}
+                    <p className="text-xs text-[#7A6F64] flex items-center gap-1.5 mt-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#B8924A]" /> {p.location}
                     </p>
                   )}
                 </div>
                 {canEdit && (
-                  <div className="flex justify-end gap-2 pt-3 border-t border-stone-100">
-                    <button
-                      onClick={() => openEdit(p)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-stone-200 text-xs hover:bg-stone-50 cursor-pointer"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" /> Edit
+                  <div className="flex justify-end gap-2 pt-3 border-t border-[#1E1B18]/10">
+                    <button onClick={() => openEdit(p)} className="admin-btn-outline py-1.5 px-3">
+                      <Edit3 className="w-3.5 h-3.5 text-[#B8924A]" /> Edit
                     </button>
-                    <button
-                      onClick={() => setDeleteTarget(p)}
-                      className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
-                    >
+                    <button onClick={() => setDeleteTarget(p)} className="admin-btn-danger">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -188,16 +185,23 @@ export default function ProjectManager() {
       )}
 
       {modal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl">
-            <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{modal._id ? 'Edit Project' : 'New Project'}</h2>
-              <button onClick={() => setModal(null)}><X className="w-5 h-5" /></button>
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-box max-w-3xl max-h-[90vh]">
+            <div className="admin-modal-header">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A]">Case Study</p>
+                <h2 className="font-heading text-2xl font-normal text-[#1E1B18]">
+                  {modal._id ? 'Edit Project' : 'New Project'}
+                </h2>
+              </div>
+              <button onClick={() => setModal(null)} className="p-1.5 text-[#5C534A] hover:text-[#1E1B18]">
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <form onSubmit={saveProject} className="flex-1 overflow-y-auto p-6 space-y-4 text-sm">
+            <form onSubmit={saveProject} className="flex-1 overflow-y-auto p-6 space-y-4 text-sm bg-white">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">Project Title *</label>
+                  <label className="admin-label">Project Title *</label>
                   <input
                     required
                     value={modal.title}
@@ -208,56 +212,58 @@ export default function ProjectManager() {
                         : title.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-');
                       setModal({ ...modal, title, slug });
                     }}
-                    className="w-full px-3 py-2 border rounded-lg"
+                    className="admin-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">Slug *</label>
+                  <label className="admin-label">Slug *</label>
                   <input
                     required
                     value={modal.slug}
                     onChange={(e) => setModal({ ...modal, slug: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg font-mono"
+                    className="admin-input font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">Category *</label>
+                  <label className="admin-label">Category *</label>
                   <select
                     required
                     value={modal.category}
                     onChange={(e) => setModal({ ...modal, category: e.target.value })}
-                    className="w-full px-3 py-2 border rounded-lg"
+                    className="admin-input"
                   >
                     {categories.map((c) => (
-                      <option key={c._id} value={c._id}>{c.name}</option>
+                      <option key={c._id} value={c._id}>
+                        {c.name}
+                      </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">Location</label>
+                  <label className="admin-label">Location</label>
                   <input
                     value={modal.location || ''}
                     onChange={(e) => setModal({ ...modal, location: e.target.value })}
                     placeholder="Gurugram, India"
-                    className="w-full px-3 py-2 border rounded-lg"
+                    className="admin-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">Completion Date</label>
+                  <label className="admin-label">Completion Date</label>
                   <input
                     value={modal.completionDate || ''}
                     onChange={(e) => setModal({ ...modal, completionDate: e.target.value })}
                     placeholder="January 2026"
-                    className="w-full px-3 py-2 border rounded-lg"
+                    className="admin-input"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">Area Size</label>
+                  <label className="admin-label">Area Size</label>
                   <input
                     value={modal.areaSize || ''}
                     onChange={(e) => setModal({ ...modal, areaSize: e.target.value })}
                     placeholder="4,500 sq.ft"
-                    className="w-full px-3 py-2 border rounded-lg"
+                    className="admin-input"
                   />
                 </div>
               </div>
@@ -266,7 +272,7 @@ export default function ProjectManager() {
                 placeholder="Short Summary"
                 value={modal.shortDescription || ''}
                 onChange={(e) => setModal({ ...modal, shortDescription: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
+                className="admin-input"
               />
 
               <textarea
@@ -274,16 +280,16 @@ export default function ProjectManager() {
                 placeholder="Full Case Study Description"
                 value={modal.description || ''}
                 onChange={(e) => setModal({ ...modal, description: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
+                className="admin-input"
               />
 
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Materials Used (comma-separated)</label>
+                <label className="admin-label">Materials Used (comma-separated)</label>
                 <input
                   value={materialsText}
                   onChange={(e) => setMaterialsText(e.target.value)}
                   placeholder="Honed Travertine, White Oak, PVD Champagne Brass"
-                  className="w-full px-3 py-2 border rounded-lg"
+                  className="admin-input"
                 />
               </div>
 
@@ -294,20 +300,21 @@ export default function ProjectManager() {
                 folder="projects"
               />
 
-              {/* Gallery images */}
-              <div className="space-y-2 border-t pt-3">
+              <div className="space-y-3 border-t border-[#1E1B18]/10 pt-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-semibold uppercase text-stone-600">Project Gallery</span>
+                  <span className="admin-label mb-0">Project Gallery</span>
                   <button
                     type="button"
-                    onClick={() => setModal({ ...modal, gallery: [...(modal.gallery || []), { url: '', caption: '' }] })}
-                    className="text-xs text-[#B8924A] font-medium"
+                    onClick={() =>
+                      setModal({ ...modal, gallery: [...(modal.gallery || []), { url: '', caption: '' }] })
+                    }
+                    className="text-xs text-[#B8924A] font-semibold uppercase tracking-[0.14em]"
                   >
                     + Add Gallery Image
                   </button>
                 </div>
                 {(modal.gallery || []).map((g, i) => (
-                  <div key={i} className="p-3 border rounded-lg bg-stone-50 space-y-2">
+                  <div key={i} className="p-3.5 border border-[#1E1B18]/15 bg-[#FAF8F5] space-y-2.5">
                     <div className="flex gap-2">
                       <input
                         value={g.caption || ''}
@@ -317,14 +324,16 @@ export default function ProjectManager() {
                           setModal({ ...modal, gallery: next });
                         }}
                         placeholder="Caption"
-                        className="flex-1 px-2 py-1 border rounded bg-white text-xs"
+                        className="flex-1 px-3 py-1.5 border bg-white text-xs"
                       />
                       <button
                         type="button"
-                        onClick={() => setModal({ ...modal, gallery: modal.gallery.filter((_, idx) => idx !== i) })}
-                        className="text-red-500"
+                        onClick={() =>
+                          setModal({ ...modal, gallery: modal.gallery.filter((_, idx) => idx !== i) })
+                        }
+                        className="admin-btn-danger"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                     <ImagePicker
@@ -341,18 +350,20 @@ export default function ProjectManager() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t pt-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[#1E1B18]/10 pt-4">
                 <input
                   value={modal.seo?.metaTitle || ''}
                   onChange={(e) => setModal({ ...modal, seo: { ...modal.seo, metaTitle: e.target.value } })}
                   placeholder="SEO Meta Title"
-                  className="px-3 py-2 border rounded-lg text-xs"
+                  className="admin-input text-xs"
                 />
                 <input
                   value={modal.seo?.metaDescription || ''}
-                  onChange={(e) => setModal({ ...modal, seo: { ...modal.seo, metaDescription: e.target.value } })}
+                  onChange={(e) =>
+                    setModal({ ...modal, seo: { ...modal.seo, metaDescription: e.target.value } })
+                  }
                   placeholder="SEO Meta Description"
-                  className="px-3 py-2 border rounded-lg text-xs"
+                  className="admin-input text-xs"
                 />
               </div>
 
@@ -377,9 +388,11 @@ export default function ProjectManager() {
                 </label>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t">
-                <button type="button" onClick={() => setModal(null)} className="px-4 py-2 border rounded-lg">Cancel</button>
-                <button type="submit" disabled={saving} className="px-5 py-2 bg-[#1E1B18] text-white rounded-lg flex items-center gap-2">
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#1E1B18]/10">
+                <button type="button" onClick={() => setModal(null)} className="admin-btn-outline">
+                  Cancel
+                </button>
+                <button type="submit" disabled={saving} className="admin-btn-primary">
                   {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>Save Project</span>
                 </button>

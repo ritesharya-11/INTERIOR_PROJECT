@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import api from '../services/api';
 
 const SiteContext = createContext(null);
@@ -7,6 +7,7 @@ export function SiteProvider({ children }) {
   const [settings, setSettings] = useState(null);
   const [navigation, setNavigation] = useState({});
   const [categories, setCategories] = useState([]);
+  const [services, setServices] = useState([]);
   const [seoByRoute, setSeoByRoute] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -16,10 +17,17 @@ export function SiteProvider({ children }) {
       setError('');
       const { data } = await api.get('/public/bootstrap');
       if (data.success) {
-        const { settings: s, navigation: n, categories: c, seoByRoute: seo } = data.data;
+        const {
+          settings: s,
+          navigation: n,
+          categories: c,
+          services: svc,
+          seoByRoute: seo,
+        } = data.data;
         setSettings(s || null);
         setNavigation(n || {});
         setCategories(c || []);
+        setServices(svc || []);
         setSeoByRoute(seo || {});
       }
     } catch (err) {
@@ -32,6 +40,17 @@ export function SiteProvider({ children }) {
   useEffect(() => {
     fetchBootstrap();
   }, [fetchBootstrap]);
+
+  const servicesByCategory = useMemo(() => {
+    const grouped = {};
+    for (const svc of services) {
+      const catSlug = svc.category?.slug;
+      if (!catSlug) continue;
+      if (!grouped[catSlug]) grouped[catSlug] = [];
+      grouped[catSlug].push(svc);
+    }
+    return grouped;
+  }, [services]);
 
   // Apply dynamic CSS custom properties & favicon from MongoDB WebsiteSettings
   useEffect(() => {
@@ -70,6 +89,8 @@ export function SiteProvider({ children }) {
         settings,
         navigation,
         categories,
+        services,
+        servicesByCategory,
         seoByRoute,
         loading,
         error,

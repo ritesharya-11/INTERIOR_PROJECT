@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, MapPin, ChevronRight } from 'lucide-react';
 import api from '../../services/api';
+import { useSite } from '../../context/SiteContext';
 import Header from '../../components/common/Header';
 import Footer from '../../components/common/Footer';
 import DynamicMeta from '../../components/common/DynamicMeta';
@@ -10,6 +11,7 @@ import { LoadingState, ErrorState, EmptyState } from '../../components/common/Lo
 
 export default function ServiceCategoryPage() {
   const { categorySlug } = useParams();
+  const { categories } = useSite();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -34,13 +36,14 @@ export default function ServiceCategoryPage() {
 
   const sections = data?.sections || [];
   const hasCustomSections = sections.length > 0;
+  const activeSlug = data?.category?.slug || categorySlug;
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
       {data?.category && (
         <DynamicMeta
           seo={data.page?.seo?.metaTitle ? data.page.seo : data.category.seo}
-          routeKey={categorySlug}
+          routeKey={activeSlug}
           fallbackTitle={data.category.name}
         />
       )}
@@ -48,17 +51,59 @@ export default function ServiceCategoryPage() {
       <Header />
 
       <main className="flex-1 pt-20">
+        {/* Breadcrumbs & Practice Switcher */}
+        {!loading && !error && data?.category && (
+          <div className="bg-[var(--color-surface)]/75 border-b border-black/10">
+            <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-3.5 flex flex-wrap items-center justify-between gap-4">
+              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em]">
+                <Link to="/" className="opacity-60 hover:opacity-100 hover:text-[var(--color-secondary)]">
+                  Home
+                </Link>
+                <ChevronRight className="w-3 h-3 opacity-40" />
+                <Link to="/services" className="opacity-60 hover:opacity-100 hover:text-[var(--color-secondary)]">
+                  Services
+                </Link>
+                <ChevronRight className="w-3 h-3 opacity-40" />
+                <span className="text-[var(--color-secondary)] font-semibold">{data.category.name}</span>
+              </nav>
+
+              {categories.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {categories.map((cat) => {
+                    const isCurrent = cat.slug === activeSlug;
+                    return (
+                      <Link
+                        key={cat._id}
+                        to={`/services/${cat.slug}`}
+                        className={`px-3 py-1 text-[10px] uppercase tracking-[0.18em] border transition-colors ${
+                          isCurrent
+                            ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
+                            : 'bg-white/80 text-[#1E1B18] border-black/15 hover:border-[#B8924A]'
+                        }`}
+                      >
+                        {cat.name}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {loading ? (
           <LoadingState />
         ) : error ? (
           <ErrorState message={error} onRetry={loadCategory} />
         ) : hasCustomSections ? (
-          sections.map((section) => (
-            <SectionRenderer key={section._id} section={section} pageSlug={categorySlug} />
-          ))
+          <>
+            {sections.map((section) => (
+              <SectionRenderer key={section._id} section={section} pageSlug={activeSlug} />
+            ))}
+          </>
         ) : (
           <>
-            {/* Fallback dynamic rendering purely from ServiceCategory + Service + Project MongoDB docs */}
+            {/* Dynamic Category Hero */}
             <section className="relative min-h-[54vh] flex items-center justify-center text-white bg-[#1E1B18] py-16">
               {data.category.bannerImage && (
                 <img
@@ -80,19 +125,34 @@ export default function ServiceCategoryPage() {
               </div>
             </section>
 
+            {/* Subcategories Grid */}
             <section className="py-20 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
-              <h2 className="font-heading text-4xl uppercase">Services</h2>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/10 pb-6">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
+                    Specializations
+                  </p>
+                  <h2 className="font-heading text-4xl uppercase mt-1">
+                    {data.category.name} Services ({data.services?.length || 0})
+                  </h2>
+                </div>
+                <Link to="/contact" className="editorial-link">
+                  <span>Request Custom Consultation</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
               {data.services?.length === 0 ? (
                 <EmptyState title="No services published in this category yet" />
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {data.services.map((svc) => (
                     <Link
                       key={svc._id}
-                      to={`/services/${categorySlug}/${svc.slug}`}
-                      className="group border border-black/10 bg-white/80"
+                      to={`/services/${activeSlug}/${svc.slug}`}
+                      className="group border border-black/10 bg-white/80 hover:border-[#B8924A] transition-all duration-300 flex flex-col"
                     >
-                      <div className="aspect-[4/3] overflow-hidden bg-black/5">
+                      <div className="aspect-[4/3] overflow-hidden bg-black/5 relative">
                         {svc.mainImage && (
                           <img
                             src={svc.mainImage}
@@ -100,15 +160,27 @@ export default function ServiceCategoryPage() {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         )}
+                        {svc.isFeatured && (
+                          <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#B8924A] text-[#171411] text-[10px] font-semibold uppercase tracking-[0.16em]">
+                            Featured
+                          </span>
+                        )}
                       </div>
-                      <div className="p-6 space-y-3">
-                        <h3 className="font-heading text-2xl">{svc.title}</h3>
-                        <p className="text-xs opacity-70 line-clamp-3">
-                          {svc.shortDescription || svc.description}
-                        </p>
-                        <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[var(--color-secondary)]">
-                          View Details <ArrowRight className="w-3.5 h-3.5" />
-                        </span>
+                      <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div className="space-y-2">
+                          <h3 className="font-heading text-2xl group-hover:text-[var(--color-secondary)] transition-colors">
+                            {svc.title}
+                          </h3>
+                          <p className="text-xs opacity-70 line-clamp-3 leading-relaxed">
+                            {svc.shortDescription || svc.description}
+                          </p>
+                        </div>
+                        <div className="pt-3 border-t border-black/10 flex items-center justify-between text-[10px] uppercase tracking-[0.18em]">
+                          <span className="opacity-60">{svc.timeline || 'Turnkey Delivery'}</span>
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--color-secondary)] group-hover:gap-2.5 transition-all">
+                            View Details <ArrowRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
                       </div>
                     </Link>
                   ))}
@@ -123,7 +195,7 @@ export default function ServiceCategoryPage() {
                       <Link
                         key={proj._id}
                         to={`/projects/${proj.slug}`}
-                        className="group border border-black/10 bg-white/80"
+                        className="group border border-black/10 bg-white/80 hover:border-[#B8924A] transition-colors"
                       >
                         <div className="aspect-[4/3] overflow-hidden">
                           {proj.mainImage && (

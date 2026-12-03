@@ -17,6 +17,27 @@ const materialItemSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const processStepSchema = new mongoose.Schema(
+  {
+    step: { type: String, trim: true, default: '' },
+    title: { type: String, required: true, trim: true },
+    description: { type: String, trim: true, default: '' },
+  },
+  { _id: false }
+);
+
+const beforeAfterSchema = new mongoose.Schema(
+  {
+    title: { type: String, trim: true, default: '' },
+    description: { type: String, trim: true, default: '' },
+    beforeImage: { type: String, trim: true, default: '' },
+    beforePublicId: { type: String, trim: true, default: '' },
+    afterImage: { type: String, trim: true, default: '' },
+    afterPublicId: { type: String, trim: true, default: '' },
+  },
+  { _id: false }
+);
+
 const serviceSchema = new mongoose.Schema(
   {
     title: { type: String, required: [true, 'Service title is required'], unique: true, trim: true },
@@ -42,6 +63,8 @@ const serviceSchema = new mongoose.Schema(
     features: { type: [featureItemSchema], default: [] },
     specifications: { type: [specItemSchema], default: [] },
     materials: { type: [materialItemSchema], default: [] },
+    designProcess: { type: [processStepSchema], default: [] },
+    beforeAfter: { type: [beforeAfterSchema], default: [] },
     relatedProjects: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Project' }],
     priceIndicator: { type: String, trim: true, default: '' },
     timeline: { type: String, trim: true, default: '' },

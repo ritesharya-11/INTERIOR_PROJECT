@@ -194,7 +194,7 @@ export function ServiceCategoryShowcaseSection({ section }) {
                   to={`/services/${catSlug}/${svc.slug}`}
                   className="group flex flex-col bg-white/70 border border-black/10 hover:border-[var(--color-secondary)]/60 transition-all duration-300"
                 >
-                  <div className="aspect-[4/3] overflow-hidden bg-black/5">
+                  <div className="aspect-[4/3] overflow-hidden bg-black/5 relative">
                     {svc.mainImage ? (
                       <img
                         src={svc.mainImage}
@@ -203,6 +203,11 @@ export function ServiceCategoryShowcaseSection({ section }) {
                       />
                     ) : (
                       <div className="w-full h-full bg-[var(--color-surface)]" />
+                    )}
+                    {svc.isFeatured && (
+                      <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#B8924A] text-[#171411] text-[10px] font-semibold uppercase tracking-[0.16em]">
+                        Featured
+                      </span>
                     )}
                   </div>
                   <div className="p-6 flex-1 flex flex-col justify-between space-y-4">

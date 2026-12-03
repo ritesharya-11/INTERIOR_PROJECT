@@ -10,11 +10,13 @@ import {
   Lock,
   Loader2,
   X,
+  Layers,
 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import AdminPageHeader from '../../components/admin/AdminPageHeader';
 
 export default function PageManager() {
   const { canEdit } = useAuth();
@@ -121,175 +123,188 @@ export default function PageManager() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-stone-900">Page Management</h1>
-          <p className="text-sm text-stone-500">
-            Create pages, manage URLs & SEO, publish/unpublish, and organize drag-and-drop sections.
-          </p>
-        </div>
-        {canEdit && (
-          <button
-            onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E1B18] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#B8924A] transition-colors cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Website Page</span>
-          </button>
-        )}
-      </div>
+    <div className="space-y-8">
+      <AdminPageHeader
+        eyebrow="Editorial Architecture"
+        title="Pages & Section Layouts"
+        description="Create pages, manage route slugs & SEO, toggle visibility, and arrange modular sections."
+        actions={
+          canEdit && (
+            <button onClick={() => setCreateOpen(true)} className="admin-btn-primary">
+              <Plus className="w-4 h-4" />
+              <span>New Website Page</span>
+            </button>
+          )
+        }
+      />
 
       {loading ? (
-        <div className="space-y-3">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-20 bg-white rounded-xl animate-pulse border border-stone-200" />
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="aspect-[6/5] bg-white border border-[#1E1B18]/10 animate-pulse" />
           ))}
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-stone-50 border-b border-stone-200 text-[11px] uppercase tracking-wider text-stone-500">
-                <tr>
-                  <th className="py-3.5 px-5">Page Title</th>
-                  <th className="py-3.5 px-5">URL / Slug</th>
-                  <th className="py-3.5 px-5">Sections</th>
-                  <th className="py-3.5 px-5">Status</th>
-                  <th className="py-3.5 px-5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100">
-                {pages.map((p) => {
-                  const publicUrl = p.slug === 'home' ? '/' : p.pageType === 'service_category' ? `/services/${p.slug}` : `/${p.slug}`;
-                  return (
-                    <tr key={p._id} className="hover:bg-stone-50/70">
-                      <td className="py-4 px-5">
-                        <div className="flex items-center gap-2.5">
-                          <FileText className="w-4 h-4 text-[#B8924A]" />
-                          <div>
-                            <p className="font-medium text-stone-900 flex items-center gap-2">
-                              {p.title}
-                              {p.isSystemPage && (
-                                <span
-                                  title="Protected System Page"
-                                  className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600"
-                                >
-                                  <Lock className="w-2.5 h-2.5" /> Core
-                                </span>
-                              )}
-                            </p>
-                            <p className="text-xs text-stone-500 line-clamp-1">{p.description}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-4 px-5 font-mono text-xs text-stone-600">{publicUrl}</td>
-                      <td className="py-4 px-5 text-xs text-stone-600">
-                        {p.visibleSectionCount} visible / {p.sectionCount} total
-                      </td>
-                      <td className="py-4 px-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {pages.map((p, idx) => {
+            const publicUrl =
+              p.slug === 'home'
+                ? '/'
+                : p.pageType === 'service_category'
+                ? `/services/${p.slug}`
+                : `/${p.slug}`;
+            const pageNum = String(idx + 1).padStart(2, '0');
+            return (
+              <div
+                key={p._id}
+                className="admin-card admin-card-hover border-t-2 border-t-[#B8924A] p-6 flex flex-col justify-between min-h-[260px]"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 bg-[#EFE9E1] border border-[#B8924A]/35 flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4 text-[#B8924A]" />
+                      </div>
+                      <span className="font-heading text-base italic text-[#B8924A]">{pageNum}</span>
+                      {p.isSystemPage && (
+                        <span
+                          title="Protected System Page"
+                          className="admin-badge-neutral"
+                        >
+                          <Lock className="w-2.5 h-2.5" /> Core
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!canEdit}
+                      onClick={() => handleTogglePublish(p)}
+                      className={`cursor-pointer ${
+                        p.status === 'published' ? 'admin-badge-live' : 'admin-badge-draft'
+                      }`}
+                    >
+                      {p.status}
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h2 className="font-heading text-2xl font-normal text-[#1E1B18] leading-snug">
+                      {p.title}
+                    </h2>
+                    <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#EFE9E1]/65 border border-[#1E1B18]/10 font-mono text-xs text-[#5C534A]">
+                      {publicUrl}
+                    </div>
+                    {p.description && (
+                      <p className="text-xs text-[#7A6F64] line-clamp-2 leading-relaxed pt-1">
+                        {p.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="pt-4 mt-5 border-t border-[#1E1B18]/10 space-y-4">
+                  <div className="flex items-center justify-between text-xs text-[#5C534A]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5 text-[#B8924A]" />
+                      <span>
+                        <strong className="font-semibold text-[#1E1B18]">{p.visibleSectionCount}</strong> visible / {p.sectionCount} total sections
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <a
+                        href={`/preview/${p.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="Preview Page"
+                        className="admin-btn-icon"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </a>
+                      {p.status === 'published' && (
+                        <a
+                          href={publicUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Open Live URL"
+                          className="admin-btn-icon"
+                        >
+                          <Globe className="w-4 h-4" />
+                        </a>
+                      )}
+                      {canEdit && !p.isSystemPage && (
                         <button
                           type="button"
-                          disabled={!canEdit}
-                          onClick={() => handleTogglePublish(p)}
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-medium uppercase tracking-wider cursor-pointer ${
-                            p.status === 'published'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-amber-50 text-amber-700 border border-amber-200'
-                          }`}
+                          onClick={() => setDeleteTarget(p)}
+                          title="Delete Page"
+                          className="admin-btn-danger"
                         >
-                          {p.status}
+                          <Trash2 className="w-4 h-4" />
                         </button>
-                      </td>
-                      <td className="py-4 px-5">
-                        <div className="flex items-center justify-end gap-2">
-                          <a
-                            href={`/preview/${p.slug}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            title="Preview Page"
-                            className="p-2 rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-100"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </a>
-                          {p.status === 'published' && (
-                            <a
-                              href={publicUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              title="Open Live URL"
-                              className="p-2 rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-100"
-                            >
-                              <Globe className="w-4 h-4" />
-                            </a>
-                          )}
-                          <Link
-                            to={`/admin/pages/${p._id}`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E1B18] text-white text-xs font-medium hover:bg-[#B8924A] transition-colors"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                            <span>Edit Sections</span>
-                          </Link>
-                          {canEdit && !p.isSystemPage && (
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(p)}
-                              className="p-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      )}
+                    </div>
+
+                    <Link to={`/admin/pages/${p._id}`} className="admin-btn-primary py-2 px-3.5">
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Edit Sections</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
       {/* Create Page Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Create New Website Page</h2>
-              <button onClick={() => setCreateOpen(false)} className="text-stone-400 hover:text-stone-700">
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-box max-w-lg">
+            <div className="admin-modal-header">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A]">New Route</p>
+                <h2 className="font-heading text-2xl font-normal text-[#1E1B18]">Create Website Page</h2>
+              </div>
+              <button
+                onClick={() => setCreateOpen(false)}
+                className="p-1.5 text-[#5C534A] hover:text-[#1E1B18] border border-transparent hover:border-[#1E1B18]/15"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <form onSubmit={handleCreate} className="space-y-4">
+            <form onSubmit={handleCreate} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Page Title *</label>
+                <label className="admin-label">Page Title *</label>
                 <input
                   type="text"
                   required
                   value={form.title}
                   onChange={(e) => handleTitleChange(e.target.value)}
                   placeholder="e.g. Sustainability & Craft"
-                  className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                  className="admin-input"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">URL Slug *</label>
+                  <label className="admin-label">URL Slug *</label>
                   <input
                     type="text"
                     required
                     value={form.slug}
                     onChange={(e) => setForm({ ...form, slug: e.target.value })}
                     placeholder="sustainability-craft"
-                    className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm font-mono"
+                    className="admin-input font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-stone-600 mb-1">Initial Status</label>
+                  <label className="admin-label">Initial Status</label>
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                    className="admin-input"
                   >
                     <option value="draft">Draft</option>
                     <option value="published">Published</option>
@@ -297,45 +312,37 @@ export default function PageManager() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">Description</label>
+                <label className="admin-label">Description</label>
                 <textarea
                   rows={2}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                  className="admin-input"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">SEO Meta Title</label>
+                <label className="admin-label">SEO Meta Title</label>
                 <input
                   type="text"
                   value={form.metaTitle}
                   onChange={(e) => setForm({ ...form, metaTitle: e.target.value })}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                  className="admin-input"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-stone-600 mb-1">SEO Meta Description</label>
+                <label className="admin-label">SEO Meta Description</label>
                 <textarea
                   rows={2}
                   value={form.metaDescription}
                   onChange={(e) => setForm({ ...form, metaDescription: e.target.value })}
-                  className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                  className="admin-input"
                 />
               </div>
-              <div className="flex justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setCreateOpen(false)}
-                  className="px-4 py-2 text-sm border border-stone-300 rounded-lg"
-                >
+              <div className="flex justify-end gap-3 pt-4 border-t border-[#1E1B18]/10">
+                <button type="button" onClick={() => setCreateOpen(false)} className="admin-btn-outline">
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-4 py-2 text-sm bg-[#1E1B18] text-white rounded-lg flex items-center gap-2"
-                >
+                <button type="submit" disabled={saving} className="admin-btn-primary">
                   {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>Create Page</span>
                 </button>

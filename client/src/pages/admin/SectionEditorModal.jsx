@@ -88,21 +88,24 @@ export default function SectionEditorModal({ section, categories = [], saving, o
   const t = section.sectionType;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl">
-        <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between">
+    <div className="admin-modal-backdrop">
+      <div className="admin-modal-box max-w-3xl max-h-[90vh]">
+        <div className="admin-modal-header">
           <div>
-            <p className="text-[10px] uppercase tracking-widest text-[#B8924A] font-semibold">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A] font-medium">
               {t.replace(/_/g, ' ')}
             </p>
-            <h2 className="text-lg font-semibold text-stone-900">Edit Section Content</h2>
+            <h2 className="font-heading text-2xl font-normal text-[#1E1B18]">Edit Section Content</h2>
           </div>
-          <button onClick={onClose} className="p-1 text-stone-400 hover:text-stone-700">
+          <button
+            onClick={onClose}
+            className="p-1.5 text-[#5C534A] hover:text-[#1E1B18] border border-transparent hover:border-[#1E1B18]/15"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5 text-sm">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5 text-sm bg-white">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-stone-100">
             <div>
               <label className="block text-xs font-medium text-stone-600 mb-1">Admin Label</label>
@@ -779,19 +782,11 @@ export default function SectionEditorModal({ section, categories = [], saving, o
             </div>
           )}
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-stone-200">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-stone-300 text-stone-700"
-            >
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#1E1B18]/10">
+            <button type="button" onClick={onClose} className="admin-btn-outline">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-5 py-2 rounded-lg bg-[#1E1B18] text-white font-medium hover:bg-[#B8924A] transition-colors flex items-center gap-2 cursor-pointer"
-            >
+            <button type="submit" disabled={saving} className="admin-btn-primary">
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>Save Section Changes</span>
             </button>

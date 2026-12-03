@@ -44,8 +44,10 @@ export default function App() {
               {/* Public Dynamic Routes */}
               <Route path="/" element={<DynamicPage forcedSlug="home" />} />
               <Route path="/services/corporates" element={<Navigate to="/services/commercial-interior" replace />} />
+              <Route path="/services/corporate-interior" element={<Navigate to="/services/commercial-interior" replace />} />
               <Route path="/services/industrial" element={<Navigate to="/services/industrial-interior" replace />} />
               <Route path="/services/residential" element={<Navigate to="/services/home-interior" replace />} />
+              <Route path="/services/residential-interior" element={<Navigate to="/services/home-interior" replace />} />
               <Route path="/services/:categorySlug" element={<ServiceCategoryPage />} />
               <Route path="/services/:categorySlug/:serviceSlug" element={<ServiceDetailPage />} />
               <Route path="/projects/:slug" element={<ProjectDetailPage />} />

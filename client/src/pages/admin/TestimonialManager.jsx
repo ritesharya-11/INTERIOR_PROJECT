@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import ImagePicker from '../../components/common/ImagePicker';
+import AdminPageHeader from '../../components/admin/AdminPageHeader';
 
 const EMPTY = {
   clientName: '',
@@ -79,50 +80,63 @@ export default function TestimonialManager() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-stone-900">Testimonial Management</h1>
-          <p className="text-sm text-stone-500">Manage client reviews displayed on the website.</p>
-        </div>
-        {canEdit && (
-          <button
-            onClick={() => setModal({ ...EMPTY })}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E1B18] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#B8924A] cursor-pointer"
-          >
-            <Plus className="w-4 h-4" /> Add Testimonial
-          </button>
-        )}
-      </div>
+    <div className="space-y-7">
+      <AdminPageHeader
+        eyebrow="Client Patrons"
+        title="Testimonials"
+        description="Manage verified client endorsements published across studio pages."
+        actions={
+          canEdit && (
+            <button onClick={() => setModal({ ...EMPTY })} className="admin-btn-primary">
+              <Plus className="w-4 h-4" /> Add Testimonial
+            </button>
+          )
+        }
+      />
 
       {loading ? (
-        <div className="h-48 bg-white rounded-xl animate-pulse border" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="aspect-square bg-white border border-[#1E1B18]/10 animate-pulse" />
+          ))}
+        </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {items.map((item) => (
-            <div key={item._id} className="bg-white rounded-xl border border-stone-200 p-5 flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
+            <div
+              key={item._id}
+              className="admin-card admin-card-hover border-t-2 border-t-[#B8924A] p-6 aspect-[6/5] flex flex-col justify-between"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex gap-1 text-[#B8924A]">
                     {Array.from({ length: item.rating || 5 }).map((_, i) => (
                       <Star key={i} className="w-3.5 h-3.5 fill-current" />
                     ))}
                   </div>
-                  <span className={`text-[10px] uppercase px-2 py-0.5 rounded-full ${item.isPublished ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                  <span className={item.isPublished ? 'admin-badge-live' : 'admin-badge-draft'}>
                     {item.isPublished ? 'Published' : 'Draft'}
                   </span>
                 </div>
-                <p className="text-sm italic text-stone-700">“{item.quote}”</p>
+                <p className="font-heading text-xl italic text-[#1E1B18] leading-snug line-clamp-5">
+                  “{item.quote}”
+                </p>
               </div>
-              <div className="pt-3 border-t border-stone-100 flex items-center justify-between">
-                <div>
-                  <p className="font-semibold text-xs text-stone-900">{item.clientName}</p>
-                  <p className="text-[11px] text-stone-500">{item.roleOrCompany}</p>
+              <div className="pt-4 border-t border-[#1E1B18]/10 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold text-xs uppercase tracking-[0.12em] text-[#1E1B18] truncate">
+                    {item.clientName}
+                  </p>
+                  <p className="text-xs text-[#7A6F64] truncate mt-0.5">{item.roleOrCompany}</p>
                 </div>
                 {canEdit && (
-                  <div className="flex gap-1.5">
-                    <button onClick={() => setModal(item)} className="p-1.5 rounded border hover:bg-stone-50 cursor-pointer"><Edit3 className="w-3.5 h-3.5" /></button>
-                    <button onClick={() => setDeleteTarget(item)} className="p-1.5 rounded border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /></button>
+                  <div className="flex gap-1.5 shrink-0">
+                    <button onClick={() => setModal(item)} className="admin-btn-icon p-1.5">
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button onClick={() => setDeleteTarget(item)} className="admin-btn-danger p-1.5">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 )}
               </div>
@@ -132,28 +146,77 @@ export default function TestimonialManager() {
       )}
 
       {modal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 space-y-4">
-            <div className="flex justify-between items-center">
-              <h2 className="text-lg font-semibold">{modal._id ? 'Edit Testimonial' : 'Add Testimonial'}</h2>
-              <button onClick={() => setModal(null)}><X className="w-5 h-5" /></button>
-            </div>
-            <form onSubmit={handleSave} className="space-y-3 text-sm">
-              <input required placeholder="Client Name *" value={modal.clientName} onChange={(e) => setModal({ ...modal, clientName: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
-              <input placeholder="Role / Company / Residence" value={modal.roleOrCompany || ''} onChange={(e) => setModal({ ...modal, roleOrCompany: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
-              <div className="grid grid-cols-2 gap-3">
-                <input placeholder="Project Type" value={modal.projectType || ''} onChange={(e) => setModal({ ...modal, projectType: e.target.value })} className="px-3 py-2 border rounded-lg" />
-                <input type="number" min="1" max="5" value={modal.rating || 5} onChange={(e) => setModal({ ...modal, rating: Number(e.target.value) })} className="px-3 py-2 border rounded-lg" />
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-box max-w-lg">
+            <div className="admin-modal-header">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A]">Client Voice</p>
+                <h2 className="font-heading text-2xl font-normal text-[#1E1B18]">
+                  {modal._id ? 'Edit Testimonial' : 'Add Testimonial'}
+                </h2>
               </div>
-              <textarea required rows={3} placeholder="Client Quote *" value={modal.quote} onChange={(e) => setModal({ ...modal, quote: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
-              <ImagePicker label="Client Avatar (Optional)" value={modal.avatar || ''} onChange={(url) => setModal({ ...modal, avatar: url })} folder="testimonials" />
+              <button onClick={() => setModal(null)} className="p-1.5 text-[#5C534A] hover:text-[#1E1B18]">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSave} className="p-6 space-y-4 text-sm bg-white">
+              <input
+                required
+                placeholder="Client Name *"
+                value={modal.clientName}
+                onChange={(e) => setModal({ ...modal, clientName: e.target.value })}
+                className="admin-input"
+              />
+              <input
+                placeholder="Role / Company / Residence"
+                value={modal.roleOrCompany || ''}
+                onChange={(e) => setModal({ ...modal, roleOrCompany: e.target.value })}
+                className="admin-input"
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <input
+                  placeholder="Project Type"
+                  value={modal.projectType || ''}
+                  onChange={(e) => setModal({ ...modal, projectType: e.target.value })}
+                  className="admin-input"
+                />
+                <input
+                  type="number"
+                  min="1"
+                  max="5"
+                  value={modal.rating || 5}
+                  onChange={(e) => setModal({ ...modal, rating: Number(e.target.value) })}
+                  className="admin-input"
+                />
+              </div>
+              <textarea
+                required
+                rows={3}
+                placeholder="Client Quote *"
+                value={modal.quote}
+                onChange={(e) => setModal({ ...modal, quote: e.target.value })}
+                className="admin-input"
+              />
+              <ImagePicker
+                label="Client Avatar (Optional)"
+                value={modal.avatar || ''}
+                onChange={(url) => setModal({ ...modal, avatar: url })}
+                folder="testimonials"
+              />
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={modal.isPublished} onChange={(e) => setModal({ ...modal, isPublished: e.target.checked })} />
-                <span className="text-xs">Published</span>
+                <input
+                  type="checkbox"
+                  checked={modal.isPublished}
+                  onChange={(e) => setModal({ ...modal, isPublished: e.target.checked })}
+                  className="accent-[#B8924A]"
+                />
+                <span className="text-xs font-medium">Published</span>
               </label>
-              <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setModal(null)} className="px-4 py-2 border rounded-lg">Cancel</button>
-                <button type="submit" disabled={saving} className="px-4 py-2 bg-[#1E1B18] text-white rounded-lg flex items-center gap-2">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#1E1B18]/10">
+                <button type="button" onClick={() => setModal(null)} className="admin-btn-outline">
+                  Cancel
+                </button>
+                <button type="submit" disabled={saving} className="admin-btn-primary">
                   {saving && <Loader2 className="w-4 h-4 animate-spin" />} Save
                 </button>
               </div>

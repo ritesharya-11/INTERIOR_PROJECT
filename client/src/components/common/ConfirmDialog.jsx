@@ -14,49 +14,54 @@ export default function ConfirmDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-      <div className="bg-white text-stone-900 rounded-xl shadow-2xl max-w-md w-full p-6 border border-stone-200">
-        <div className="flex items-start justify-between gap-4 mb-4">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#171411]/70 backdrop-blur-[2px] p-4">
+      <div className="bg-[#FAF8F5] text-[#1E1B18] rounded-none shadow-2xl max-w-md w-full border border-[#B8924A]/40">
+        <div className="px-6 py-4 bg-white border-b border-[#1E1B18]/10 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                danger ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-700'
+              className={`w-9 h-9 rounded-none flex items-center justify-center shrink-0 border ${
+                danger
+                  ? 'bg-red-50 text-red-700 border-red-200'
+                  : 'bg-[#EFE9E1] text-[#8A5A12] border-[#B8924A]/40'
               }`}
             >
-              <AlertTriangle className="w-5 h-5" />
+              <AlertTriangle className="w-4 h-4" />
             </div>
-            <h3 className="text-lg font-semibold text-stone-900">{title}</h3>
+            <h3 className="font-heading text-2xl font-normal text-[#1E1B18]">{title}</h3>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="p-1 text-stone-400 hover:text-stone-700 rounded-md"
+            className="p-1.5 text-[#5C534A] hover:text-[#1E1B18] border border-transparent hover:border-[#1E1B18]/15"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
-        <p className="text-sm text-stone-600 leading-relaxed mb-6">{message}</p>
-        <div className="flex items-center justify-end gap-3">
-          <button
-            type="button"
-            disabled={loading}
-            onClick={onCancel}
-            className="px-4 py-2 text-sm font-medium rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50"
-          >
-            {cancelLabel}
-          </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={onConfirm}
-            className={`px-4 py-2 text-sm font-medium rounded-lg text-white transition-colors ${
-              danger
-                ? 'bg-red-600 hover:bg-red-700 disabled:bg-red-400'
-                : 'bg-[#1E1B18] hover:bg-stone-800 disabled:opacity-50'
-            }`}
-          >
-            {loading ? 'Processing...' : confirmLabel}
-          </button>
+
+        <div className="p-6">
+          <p className="text-sm text-[#5C534A] leading-relaxed mb-6">{message}</p>
+          <div className="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={onCancel}
+              className="admin-btn-outline"
+            >
+              {cancelLabel}
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={onConfirm}
+              className={`px-5 py-2.5 rounded-none text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors cursor-pointer ${
+                danger
+                  ? 'bg-red-700 hover:bg-red-800 disabled:bg-red-400'
+                  : 'bg-[#1E1B18] hover:bg-[#B8924A] hover:text-[#171411] disabled:opacity-50'
+              }`}
+            >
+              {loading ? 'Processing...' : confirmLabel}
+            </button>
+          </div>
         </div>
       </div>
     </div>

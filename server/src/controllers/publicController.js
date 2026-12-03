@@ -13,12 +13,31 @@ import ContactMessage from '../models/ContactMessage.js';
 import Enquiry from '../models/Enquiry.js';
 import { sanitizeText } from '../utils/sanitize.js';
 
+const CATEGORY_SLUG_ALIASES = {
+  'corporate-interior': 'commercial-interior',
+  corporates: 'commercial-interior',
+  corporate: 'commercial-interior',
+  industrial: 'industrial-interior',
+  'residential-interior': 'home-interior',
+  residential: 'home-interior',
+};
+
+const normalizeCategorySlug = (slug = '') => {
+  const clean = String(slug || '').toLowerCase().trim();
+  return CATEGORY_SLUG_ALIASES[clean] || clean;
+};
+
 export const getBootstrapData = async (_req, res, next) => {
   try {
-    const [settings, menus, categories, seoList] = await Promise.all([
+    const [settings, menus, categories, services, seoList] = await Promise.all([
       WebsiteSettings.findOne({ key: 'global' }).lean(),
       NavigationMenu.find().lean(),
-      ServiceCategory.find({ isPublished: true }).sort({ order: 1 }).lean(),
+      ServiceCategory.find({ isPublished: true }).sort({ order: 1, createdAt: 1 }).lean(),
+      Service.find({ isPublished: true })
+        .select('title slug shortDescription mainImage timeline category isFeatured order')
+        .populate('category', 'name slug')
+        .sort({ order: 1, createdAt: 1 })
+        .lean(),
       SEOSettings.find().lean(),
     ]);
 
@@ -49,6 +68,7 @@ export const getBootstrapData = async (_req, res, next) => {
         settings,
         navigation,
         categories,
+        services,
         seoByRoute,
       },
     });
@@ -99,7 +119,7 @@ export const getServiceCategories = async (_req, res, next) => {
 
 export const getServiceCategoryDetail = async (req, res, next) => {
   try {
-    const slug = req.params.slug.toLowerCase().trim();
+    const slug = normalizeCategorySlug(req.params.slug);
     const category = await ServiceCategory.findOne({ slug, isPublished: true }).lean();
     if (!category) {
       return res.status(404).json({ success: false, message: 'Service category not found' });
@@ -150,7 +170,7 @@ export const getServices = async (req, res, next) => {
     const filter = { isPublished: true };
     if (req.query.categorySlug) {
       const cat = await ServiceCategory.findOne({
-        slug: req.query.categorySlug.toLowerCase().trim(),
+        slug: normalizeCategorySlug(req.query.categorySlug),
         isPublished: true,
       }).lean();
       if (!cat) return res.json({ success: true, data: [] });
@@ -178,7 +198,7 @@ export const getServiceBySlug = async (req, res, next) => {
       slug: req.params.slug.toLowerCase().trim(),
       isPublished: true,
     })
-      .populate('category', 'name slug description')
+      .populate('category', 'name slug description tagline bannerImage')
       .populate({
         path: 'relatedProjects',
         match: { isPublished: true },
@@ -190,21 +210,43 @@ export const getServiceBySlug = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Service not found' });
     }
 
-    // Automatically include matching category projects as well
-    const categoryProjects = await Project.find({
-      category: service.category?._id,
-      isPublished: true,
-    })
-      .populate('category', 'name slug')
-      .sort({ isFeatured: -1, order: 1 })
-      .limit(6)
-      .lean();
+    // Include matching category projects, gallery photography, and sibling related services
+    const [categoryProjects, categoryGallery, relatedServices] = await Promise.all([
+      Project.find({
+        category: service.category?._id,
+        isPublished: true,
+      })
+        .populate('category', 'name slug')
+        .sort({ isFeatured: -1, order: 1 })
+        .limit(6)
+        .lean(),
+      Gallery.find({
+        category: service.category?._id,
+        isPublished: true,
+      })
+        .populate('category', 'name slug')
+        .sort({ isFeatured: -1, order: 1 })
+        .limit(9)
+        .lean(),
+      Service.find({
+        category: service.category?._id,
+        _id: { $ne: service._id },
+        isPublished: true,
+      })
+        .populate('category', 'name slug')
+        .select('title slug shortDescription mainImage timeline category isFeatured')
+        .sort({ isFeatured: -1, order: 1, createdAt: 1 })
+        .limit(6)
+        .lean(),
+    ]);
 
     res.json({
       success: true,
       data: {
         service,
         categoryProjects,
+        categoryGallery,
+        relatedServices,
       },
     });
   } catch (error) {

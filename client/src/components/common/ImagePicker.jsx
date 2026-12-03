@@ -36,9 +36,9 @@ export default function ImagePicker({
 
   return (
     <div className="space-y-2">
-      {label && <label className="block text-xs font-medium text-stone-600 uppercase tracking-wider">{label}</label>}
+      {label && <label className="admin-label mb-1">{label}</label>}
       <div className="flex items-start gap-3">
-        <div className="w-20 h-20 rounded-lg border border-stone-200 bg-stone-50 overflow-hidden shrink-0 flex items-center justify-center relative">
+        <div className="w-24 h-24 rounded-none border border-[#1E1B18]/20 bg-[#EFE9E1]/50 overflow-hidden shrink-0 flex items-center justify-center relative">
           {value ? (
             <>
               <img src={value} alt="Preview" className="w-full h-full object-contain p-1" />
@@ -46,26 +46,26 @@ export default function ImagePicker({
                 <button
                   type="button"
                   onClick={() => onChange('', '')}
-                  className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-red-600"
+                  className="absolute top-1 right-1 w-5 h-5 rounded-none bg-[#171411]/85 text-[#FAF8F5] flex items-center justify-center hover:bg-red-700 cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
               )}
             </>
           ) : (
-            <ImageIcon className="w-6 h-6 text-stone-300" />
+            <ImageIcon className="w-6 h-6 text-[#8C7E70]/60" />
           )}
         </div>
-        <div className="flex-1 space-y-2">
+        <div className="flex-1 space-y-2.5 min-w-0">
           <input
             type="text"
             value={value || ''}
             onChange={(e) => onChange(e.target.value)}
             placeholder="Paste image URL or upload below..."
-            className="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#B8924A]/40"
+            className="admin-input"
           />
-          <label className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 cursor-pointer text-stone-700">
-            {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+          <label className="inline-flex items-center gap-2 px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.16em] rounded-none border border-[#1E1B18]/20 bg-white hover:border-[#B8924A] hover:bg-[#FAF8F5] cursor-pointer text-[#1E1B18] transition-colors">
+            {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin text-[#B8924A]" /> : <Upload className="w-3.5 h-3.5 text-[#B8924A]" />}
             <span>{uploading ? 'Uploading...' : 'Upload Image'}</span>
             <input type="file" accept="image/*" onChange={handleFile} className="hidden" disabled={uploading} />
           </label>

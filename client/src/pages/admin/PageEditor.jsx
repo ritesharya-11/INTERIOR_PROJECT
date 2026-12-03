@@ -51,8 +51,10 @@ function SortableSectionRow({ section, canEdit, onEdit, onToggleVisibility, onDe
     <div
       ref={setNodeRef}
       style={style}
-      className={`flex items-center justify-between gap-4 p-4 bg-white rounded-xl border ${
-        section.isVisible ? 'border-stone-200' : 'border-stone-200 bg-stone-50 opacity-70'
+      className={`flex items-center justify-between gap-4 p-4 admin-card border-l-2 ${
+        section.isVisible
+          ? 'border-l-[#B8924A]'
+          : 'border-l-[#8C7E70] bg-[#EFE9E1]/55 opacity-75'
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">
@@ -61,24 +63,20 @@ function SortableSectionRow({ section, canEdit, onEdit, onToggleVisibility, onDe
             type="button"
             {...attributes}
             {...listeners}
-            className="p-1.5 text-stone-400 hover:text-stone-700 cursor-grab active:cursor-grabbing"
+            className="p-1.5 text-[#7A6F64] hover:text-[#1E1B18] cursor-grab active:cursor-grabbing"
             title="Drag to reorder"
           >
             <GripVertical className="w-5 h-5" />
           </button>
         )}
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#EFE9E1] text-[#6B5023] font-semibold">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="admin-badge-neutral text-[#6B5023]">
               {section.sectionType.replace(/_/g, ' ')}
             </span>
-            {!section.isVisible && (
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-stone-200 text-stone-600">
-                Hidden
-              </span>
-            )}
+            {!section.isVisible && <span className="admin-badge-draft">Hidden</span>}
           </div>
-          <p className="font-medium text-stone-900 mt-1 truncate">
+          <p className="font-heading text-xl font-normal text-[#1E1B18] mt-1.5 truncate">
             {section.adminLabel || section.content?.heading || section.content?.headingLine1 || section.sectionType}
           </p>
         </div>
@@ -90,7 +88,7 @@ function SortableSectionRow({ section, canEdit, onEdit, onToggleVisibility, onDe
             type="button"
             onClick={() => onToggleVisibility(section)}
             title={section.isVisible ? 'Hide section' : 'Show section'}
-            className="p-2 rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-100 cursor-pointer"
+            className="admin-btn-icon"
           >
             {section.isVisible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
           </button>
@@ -99,7 +97,7 @@ function SortableSectionRow({ section, canEdit, onEdit, onToggleVisibility, onDe
           <button
             type="button"
             onClick={() => onEdit(section)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E1B18] text-white text-xs font-medium hover:bg-[#B8924A] transition-colors cursor-pointer"
+            className="admin-btn-primary py-2 px-3.5"
           >
             <Edit3 className="w-3.5 h-3.5" />
             <span>Edit</span>
@@ -109,7 +107,7 @@ function SortableSectionRow({ section, canEdit, onEdit, onToggleVisibility, onDe
           <button
             type="button"
             onClick={() => onDelete(section)}
-            className="p-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+            className="admin-btn-danger"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -194,7 +192,7 @@ export default function PageEditor() {
         orderedIds: reordered.map((s) => s._id),
       });
       showToast('Section order updated on live site');
-    } catch (err) {
+    } catch {
       showToast('Failed to save section order', 'error');
       loadData();
     }
@@ -271,39 +269,43 @@ export default function PageEditor() {
   };
 
   if (loading || !page) {
-    return <div className="h-64 bg-white rounded-xl animate-pulse border border-stone-200" />;
+    return <div className="h-64 bg-white border border-[#1E1B18]/10 animate-pulse" />;
   }
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/admin/pages"
-            className="p-2 rounded-lg bg-white border border-stone-200 hover:bg-stone-50"
-          >
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#1E1B18]/15">
+        <div className="flex items-start gap-3.5">
+          <Link to="/admin/pages" className="admin-btn-icon mt-1" title="Back to Pages">
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <h1 className="text-2xl font-semibold text-stone-900">Edit Page: {page.title}</h1>
-            <p className="text-xs text-stone-500 font-mono">/{page.slug === 'home' ? '' : page.slug}</p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#B8924A]">
+              Section Composer
+            </p>
+            <h1 className="font-heading text-3xl sm:text-4xl font-normal text-[#1E1B18] leading-tight">
+              {page.title}
+            </h1>
+            <p className="text-xs text-[#7A6F64] font-mono mt-1">
+              /{page.slug === 'home' ? '' : page.slug}
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <a
             href={`/preview/${page.slug}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-stone-300 bg-white text-xs font-medium hover:bg-stone-50"
+            className="admin-btn-outline"
           >
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#B8924A]" />
             <span>Preview Changes</span>
           </a>
           {canEdit && (
             <button
               type="button"
               onClick={() => setAddModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B8924A] text-[#171411] text-xs font-semibold uppercase tracking-wider hover:bg-[#C9A45C] cursor-pointer"
+              className="admin-btn-gold"
             >
               <Plus className="w-4 h-4" />
               <span>Add Section</span>
@@ -316,19 +318,16 @@ export default function PageEditor() {
         {/* Left: Drag-and-Drop Page Sections */}
         <div className="lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-700">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#5C534A]">
               Page Sections ({sections.length}) — Drag to Reorder
             </h2>
           </div>
 
           {sections.length === 0 ? (
-            <div className="p-10 bg-white rounded-xl border border-dashed border-stone-300 text-center space-y-3">
-              <p className="text-sm text-stone-500">No sections added to this page yet.</p>
+            <div className="p-10 admin-card border-dashed border-[#B8924A]/50 text-center space-y-4">
+              <p className="text-sm text-[#5C534A]">No sections added to this page yet.</p>
               {canEdit && (
-                <button
-                  onClick={() => setAddModalOpen(true)}
-                  className="px-4 py-2 rounded-lg bg-[#1E1B18] text-white text-xs"
-                >
+                <button onClick={() => setAddModalOpen(true)} className="admin-btn-primary">
                   + Add Your First Section
                 </button>
               )}
@@ -363,39 +362,42 @@ export default function PageEditor() {
         {/* Right: Page Metadata & SEO Settings */}
         <form
           onSubmit={handleSavePageMeta}
-          className="lg:col-span-5 bg-white rounded-xl border border-stone-200 p-6 space-y-4"
+          className="lg:col-span-5 admin-card border-t-2 border-t-[#B8924A] p-6 space-y-4"
         >
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-700 border-b border-stone-100 pb-3">
-            Page Properties & SEO
-          </h2>
+          <div className="border-b border-[#1E1B18]/10 pb-3">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A]">Properties</p>
+            <h2 className="font-heading text-2xl font-normal text-[#1E1B18]">
+              Page Settings & SEO
+            </h2>
+          </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-600 mb-1">Page Title</label>
+            <label className="admin-label">Page Title</label>
             <input
               type="text"
               value={page.title}
               onChange={(e) => setPage({ ...page, title: e.target.value })}
-              className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+              className="admin-input"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">URL Slug</label>
+              <label className="admin-label">URL Slug</label>
               <input
                 type="text"
                 disabled={page.slug === 'home'}
                 value={page.slug}
                 onChange={(e) => setPage({ ...page, slug: e.target.value })}
-                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm font-mono disabled:bg-stone-100"
+                className="admin-input font-mono disabled:bg-[#EFE9E1]/70"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Status</label>
+              <label className="admin-label">Status</label>
               <select
                 value={page.status}
                 onChange={(e) => setPage({ ...page, status: e.target.value })}
-                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                className="admin-input"
               >
                 <option value="published">Published</option>
                 <option value="draft">Draft (Unpublished)</option>
@@ -404,48 +406,48 @@ export default function PageEditor() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-stone-600 mb-1">Description</label>
+            <label className="admin-label">Description</label>
             <textarea
               rows={2}
               value={page.description || ''}
               onChange={(e) => setPage({ ...page, description: e.target.value })}
-              className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+              className="admin-input"
             />
           </div>
 
-          <div className="pt-3 border-t border-stone-100 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#B8924A]">
+          <div className="pt-4 border-t border-[#1E1B18]/10 space-y-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B8924A]">
               SEO Metadata
             </p>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Meta Title</label>
+              <label className="admin-label">Meta Title</label>
               <input
                 type="text"
                 value={page.seo?.metaTitle || ''}
                 onChange={(e) => setPage({ ...page, seo: { ...page.seo, metaTitle: e.target.value } })}
-                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                className="admin-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Meta Description</label>
+              <label className="admin-label">Meta Description</label>
               <textarea
                 rows={2}
                 value={page.seo?.metaDescription || ''}
                 onChange={(e) =>
                   setPage({ ...page, seo: { ...page.seo, metaDescription: e.target.value } })
                 }
-                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                className="admin-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-stone-600 mb-1">Meta Keywords</label>
+              <label className="admin-label">Meta Keywords</label>
               <input
                 type="text"
                 value={page.seo?.metaKeywords || ''}
                 onChange={(e) =>
                   setPage({ ...page, seo: { ...page.seo, metaKeywords: e.target.value } })
                 }
-                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                className="admin-input"
               />
             </div>
             <ImagePicker
@@ -457,11 +459,7 @@ export default function PageEditor() {
           </div>
 
           {canEdit && (
-            <button
-              type="submit"
-              disabled={saving}
-              className="w-full py-2.5 rounded-lg bg-[#1E1B18] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#B8924A] transition-colors flex items-center justify-center gap-2 cursor-pointer"
-            >
+            <button type="submit" disabled={saving} className="admin-btn-primary w-full">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>Save Page & SEO</span>
             </button>
@@ -471,25 +469,33 @@ export default function PageEditor() {
 
       {/* Add Section Catalog Modal */}
       {addModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl">
-            <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Add Section to {page.title}</h2>
-              <button onClick={() => setAddModalOpen(false)} className="text-stone-400 hover:text-stone-700">
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-box max-w-3xl max-h-[85vh]">
+            <div className="admin-modal-header">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A]">Module Catalog</p>
+                <h2 className="font-heading text-2xl font-normal text-[#1E1B18]">
+                  Add Section to {page.title}
+                </h2>
+              </div>
+              <button
+                onClick={() => setAddModalOpen(false)}
+                className="p-1.5 text-[#5C534A] hover:text-[#1E1B18] border border-transparent hover:border-[#1E1B18]/15"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {SECTION_CATALOG.map((item) => (
                 <button
                   key={item.type}
                   type="button"
                   disabled={saving}
                   onClick={() => handleAddSection(item.type, item.label)}
-                  className="text-left p-4 rounded-xl border border-stone-200 hover:border-[#B8924A] hover:bg-[#FAF8F5] transition-colors cursor-pointer"
+                  className="text-left p-4 admin-card admin-card-hover border-l-2 border-l-[#B8924A]/60 cursor-pointer"
                 >
-                  <p className="font-semibold text-sm text-stone-900">{item.label}</p>
-                  <p className="text-xs text-stone-500 mt-1">{item.desc}</p>
+                  <p className="font-heading text-xl font-normal text-[#1E1B18]">{item.label}</p>
+                  <p className="text-xs text-[#7A6F64] mt-1 leading-relaxed">{item.desc}</p>
                 </button>
               ))}
             </div>

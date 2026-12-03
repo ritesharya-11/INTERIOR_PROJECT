@@ -19,6 +19,7 @@ import Testimonial from '../models/Testimonial.js';
 import TeamMember from '../models/TeamMember.js';
 import Page from '../models/Page.js';
 import PageSection from '../models/PageSection.js';
+import { buildSubcategoriesSeed } from './subcategoriesData.js';
 
 const MEDIA = {
   hero: '/uploads/seed/hero-luxury-living.jpg',
@@ -29,6 +30,11 @@ const MEDIA = {
   homeDining: '/uploads/seed/home-kitchen-dining.jpg',
   industrial: '/uploads/seed/industrial-facility-interior.jpg',
   commercial: '/uploads/seed/commercial-hospitality-office.jpg',
+  corporateBoardroom: '/uploads/seed/corporate-executive-boardroom.jpg',
+  residentialBathStudy: '/uploads/seed/residential-bath-study.jpg',
+  beforeCorporate: '/uploads/seed/before-corporate-shell.jpg',
+  beforeIndustrial: '/uploads/seed/before-industrial-shell.jpg',
+  beforeResidential: '/uploads/seed/before-residential-shell.jpg',
   materials: '/uploads/seed/studio-materials-gallery.jpg',
   logoEmblem: '/uploads/brand/prikshita-emblem-badge.png',
   logoHorizontal: '/uploads/brand/prikshita-logo-horizontal.png',
@@ -159,9 +165,9 @@ const seed = async () => {
             order: 2,
             isVisible: true,
             children: [
-              { label: 'Corporates', url: '/services/commercial-interior', order: 0, isVisible: true },
-              { label: 'Industrial', url: '/services/industrial-interior', order: 1, isVisible: true },
-              { label: 'Residential', url: '/services/home-interior', order: 2, isVisible: true },
+              { label: 'Corporate Interior', url: '/services/commercial-interior', order: 0, isVisible: true },
+              { label: 'Industrial Interior', url: '/services/industrial-interior', order: 1, isVisible: true },
+              { label: 'Residential Interior', url: '/services/home-interior', order: 2, isVisible: true },
             ],
           },
           { label: 'GALLERY', url: '/gallery', pageSlug: 'gallery', order: 3, isVisible: true },
@@ -197,31 +203,31 @@ const seed = async () => {
         location: 'footer_services',
         title: 'PRACTICES',
         items: [
-          { label: 'CORPORATES', url: '/services/commercial-interior', order: 0, isVisible: true },
-          { label: 'INDUSTRIAL', url: '/services/industrial-interior', order: 1, isVisible: true },
-          { label: 'RESIDENTIAL', url: '/services/home-interior', order: 2, isVisible: true },
+          { label: 'CORPORATE INTERIOR', url: '/services/commercial-interior', order: 0, isVisible: true },
+          { label: 'INDUSTRIAL INTERIOR', url: '/services/industrial-interior', order: 1, isVisible: true },
+          { label: 'RESIDENTIAL INTERIOR', url: '/services/home-interior', order: 2, isVisible: true },
         ],
       },
     },
     { upsert: true }
   );
 
-  // 4. Service Categories (Home, Industrial, Commercial)
+  // 4. Service Categories (Corporate, Industrial, Residential)
   const categoriesData = [
     {
-      name: 'Home Interior',
-      slug: 'home-interior',
-      tagline: 'Sanctuaries of Warmth, Tactility & Quiet Elegance',
+      name: 'Corporate Interior',
+      slug: 'commercial-interior',
+      tagline: 'Architectural Identity for Executive Workplaces & Headquarters',
       description:
-        'Tailored residential environments spanning bespoke modular kitchens, sculptural living rooms, serene master suites, and full turnkey villas crafted with travertine, oak, and artisanal limewash.',
-      bannerImage: MEDIA.homeDining,
-      icon: 'home',
+        'Strategic corporate environments across executive offices, boardrooms, reception lobbies, CEO cabins, co-working spaces, training rooms, and cafeterias.',
+      bannerImage: MEDIA.commercial,
+      icon: 'building',
       order: 0,
       isPublished: true,
       seo: {
-        metaTitle: 'Home Interior Design | Prikshita Interiors',
+        metaTitle: 'Corporate Interior Design | Prikshita Interiors',
         metaDescription:
-          'Bespoke luxury home interiors, modular kitchens, bedrooms, and turnkey residential transformations.',
+          'Corporate offices, executive cabins, boardrooms, co-working spaces, and workplace interiors crafted by Prikshita Interiors.',
       },
     },
     {
@@ -229,31 +235,31 @@ const seed = async () => {
       slug: 'industrial-interior',
       tagline: 'Precision-Engineered Factory, Production & Logistics Environments',
       description:
-        'High-efficiency industrial interiors integrating heavy-duty epoxy & PU flooring, ergonomic workstations, acoustic glass-steel partitions, high-bay storage, and task-calibrated industrial lighting.',
+        'High-efficiency industrial interiors spanning factory offices, manufacturing floors, warehouses, control rooms, QC labs, break rooms, and canteens.',
       bannerImage: MEDIA.industrial,
       icon: 'factory',
       order: 1,
       isPublished: true,
       seo: {
-        metaTitle: 'Industrial Interior Solutions | Prikshita Interiors',
+        metaTitle: 'Industrial Interior Design | Prikshita Interiors',
         metaDescription:
-          'Factory interiors, industrial flooring, modular workstations, acoustic partitions, storage systems, and lighting.',
+          'Factory offices, manufacturing units, warehouses, laboratories, QC rooms, and industrial facility interiors.',
       },
     },
     {
-      name: 'Commercial Interior',
-      slug: 'commercial-interior',
-      tagline: 'Architectural Identity for Workplaces, Hospitality & Retail',
+      name: 'Residential Interior',
+      slug: 'home-interior',
+      tagline: 'Sanctuaries of Warmth, Tactility & Quiet Elegance',
       description:
-        'Strategic commercial environments for executive offices, flagship showrooms, boutique hotels, fine-dining restaurants, and modern healthcare spaces built to elevate brand experience.',
-      bannerImage: MEDIA.commercial,
-      icon: 'building',
+        'Tailored residential environments spanning bespoke living rooms, master bedrooms, modular kitchens, dining rooms, bathrooms, studies, pooja rooms, terraces, and full turnkey homes.',
+      bannerImage: MEDIA.homeDining,
+      icon: 'home',
       order: 2,
       isPublished: true,
       seo: {
-        metaTitle: 'Commercial Interior Architecture | Prikshita Interiors',
+        metaTitle: 'Residential Interior Design | Prikshita Interiors',
         metaDescription:
-          'Offices, showrooms, hotels, restaurants, and healthcare interiors engineered for distinction and workflow.',
+          'Bespoke residential interiors, modular kitchens, bedrooms, living rooms, and complete home interiors.',
       },
     },
   ];
@@ -404,265 +410,21 @@ const seed = async () => {
     projectMap[proj.slug] = doc;
   }
 
-  // 6. Services across Home, Industrial & Commercial
-  const servicesData = [
-    // HOME INTERIOR
-    {
-      title: 'Bespoke Living & Architectural Salons',
-      slug: 'bespoke-living-salons',
-      category: categoryMap['home-interior']._id,
-      shortDescription:
-        'Curated living spaces combining sculptural wall treatments, custom joinery, and layered ambient lighting.',
-      description:
-        'We compose serene living environments rooted in natural materials—mineral limewash, carved white oak, honed travertine, and artisanal textiles—tailored to how your family gathers and unwinds.',
-      mainImage: MEDIA.hero,
-      imageGallery: [
-        { url: MEDIA.hero, caption: 'Sculpted Plaster Living Salon' },
-        { url: MEDIA.materials, caption: 'Material & Finish Palette' },
-      ],
-      features: [
-        { title: 'Architectural Wall Finishes', description: 'Hand-troweled limewash, fluted wood paneling, and custom niches.' },
-        { title: 'Custom Furniture & Millwork', description: 'Made-to-measure credenzas, seating, and concealed media walls.' },
-        { title: 'Layered Lighting Design', description: 'Dimmable cove, accent, and sculptural pendant orchestration.' },
-      ],
-      specifications: [
-        { label: 'Design Timeline', value: '4 – 6 Weeks' },
-        { label: 'Turnkey Execution', value: '12 – 18 Weeks' },
-        { label: 'Warranty', value: '10-Year Structural Joinery Assurance' },
-      ],
-      materials: [
-        { name: 'Mineral Limewash & Microcement', description: 'Breathable matte architectural surfaces.' },
-        { name: 'Kiln-Dried White Oak & Walnut', description: 'FSC-certified solid timber and veneer.' },
-      ],
-      relatedProjects: [projectMap['serra-niche-residence']._id],
-      priceIndicator: 'Bespoke Turnkey Packages',
-      timeline: '12 – 18 Weeks',
-      order: 0,
-      isFeatured: true,
-      isPublished: true,
-      seo: {
-        metaTitle: 'Bespoke Living & Architectural Salons | Home Interior',
-        metaDescription: 'Luxury residential living room architecture and custom millwork by Prikshita Interiors.',
-      },
-    },
-    {
-      title: 'Modular Kitchens & Sculptural Dining',
-      slug: 'modular-kitchens-dining',
-      category: categoryMap['home-interior']._id,
-      shortDescription:
-        'Precision-engineered European-grade modular kitchens and monolithic stone dining rooms.',
-      description:
-        'Engineered for culinary performance and effortless hosting, integrating moisture-resistant carcasses, Blum/Hettich hardware, quartz or travertine islands, and bespoke dining sanctuaries.',
-      mainImage: MEDIA.homeDining,
-      imageGallery: [{ url: MEDIA.homeDining, caption: 'Monolithic Dining & Oak Cabinetry' }],
-      features: [
-        { title: 'Precision Hardware Systems', description: 'Soft-close motorized drawers, tall pantry pull-outs, and pocket doors.' },
-        { title: 'Monolithic Stone Islands', description: 'Scratch-resistant sintered stone, quartzite, and honed marble.' },
-      ],
-      specifications: [
-        { label: 'Core Material', value: 'BWP Marine Ply & HDHMR' },
-        { label: 'Delivery', value: '6 – 10 Weeks' },
-      ],
-      materials: [
-        { name: 'Sintered Porcelain & Quartzite', description: 'Heat and stain-proof stone surfaces.' },
-        { name: 'Anti-Fingerprint Matte Lacquer', description: 'Velvet-touch Italian PU finishes.' },
-      ],
-      relatedProjects: [projectMap['serra-niche-residence']._id],
-      priceIndicator: 'Custom Modular Systems',
-      timeline: '6 – 10 Weeks',
-      order: 1,
-      isFeatured: true,
-      isPublished: true,
-    },
-    {
-      title: 'Master Suites & Walk-In Wardrobes',
-      slug: 'master-suites-wardrobes',
-      category: categoryMap['home-interior']._id,
-      shortDescription:
-        'Restorative bedroom sanctuaries with integrated acoustic walls, custom beds, and glass-lit wardrobes.',
-      description:
-        'Every master suite is calibrated for acoustic quietude and visual calm, uniting bespoke leather-lined dressing rooms, circadian lighting, and tactile natural fabrics.',
-      mainImage: MEDIA.aboutBedroom,
-      imageGallery: [{ url: MEDIA.aboutBedroom, caption: 'Curved Wood-Slat Master Suite' }],
-      features: [
-        { title: 'Illuminated Walk-In Closets', description: 'Fluted glass shutters, sensor LED strips, and velvet jewelry trays.' },
-        { title: 'Acoustic Headboard Walls', description: 'Curved timber slats and upholstered fabric panels.' },
-      ],
-      specifications: [
-        { label: 'Hardware', value: 'Soft-Close Concealed Hinges & Runners' },
-        { label: 'Turnaround', value: '8 – 12 Weeks' },
-      ],
-      materials: [{ name: 'Belgian Bouclé & Linen', description: 'Hypoallergenic organic upholstery.' }],
-      relatedProjects: [projectMap['aurelia-sanctuary-villa']._id],
-      timeline: '8 – 12 Weeks',
-      order: 2,
-      isFeatured: false,
-      isPublished: true,
-    },
-    // INDUSTRIAL INTERIOR
-    {
-      title: 'Factory Interiors & Heavy-Duty Industrial Flooring',
-      slug: 'factory-interiors-flooring',
-      category: categoryMap['industrial-interior']._id,
-      shortDescription:
-        'High-load industrial epoxy, PU screed flooring, safety zoning, and end-to-end factory interior fit-outs.',
-      description:
-        'Designed to sustain continuous heavy machinery, forklift traffic, and chemical exposure while maintaining cleanroom aesthetics, crisp safety demarcation, and zero-dust surfaces.',
-      mainImage: MEDIA.industrial,
-      imageGallery: [{ url: MEDIA.industrial, caption: 'Seamless Epoxy Industrial Floor & Zone Layout' }],
-      features: [
-        { title: 'Epoxy & PU Concrete Flooring', description: 'Anti-static (ESD), chemical-resistant, and 8-ton/m² load-rated coatings.' },
-        { title: 'OSHA / ISO Safety Zoning', description: 'High-contrast pedestrian walkways, bay markings, and anti-slip finishes.' },
-      ],
-      specifications: [
-        { label: 'Thickness', value: '2mm – 6mm Self-Leveling PU / Epoxy' },
-        { label: 'Compressive Strength', value: '> 65 MPa' },
-      ],
-      materials: [
-        { name: 'Solvent-Free Polyurethane Screed', description: 'Thermal-shock and impact resistant.' },
-        { name: 'ESD Conductive Epoxy', description: 'Safe for electronics & robotics assembly.' },
-      ],
-      relatedProjects: [projectMap['kinetix-precision-plant']._id],
-      timeline: '4 – 10 Weeks',
-      order: 3,
-      isFeatured: true,
-      isPublished: true,
-    },
-    {
-      title: 'Industrial Workstations, Partitions & Storage Systems',
-      slug: 'industrial-workstations-partitions-storage',
-      category: categoryMap['industrial-interior']._id,
-      shortDescription:
-        'Modular aluminum workstations, acoustic steel-glass partitions, and high-density racking solutions.',
-      description:
-        'Maximize operational throughput with ergonomic production benches, sound-isolated QA/QC & supervisor cabins, and structural mezzanine/pallet storage designed around your material flow.',
-      mainImage: MEDIA.industrial,
-      imageGallery: [{ url: MEDIA.industrial, caption: 'Acoustic Steel-Glass Supervisory Cabins' }],
-      features: [
-        { title: 'Acoustic Modular Partitions', description: 'Double-glazed steel frames achieving up to STC 44 dB sound isolation.' },
-        { title: 'Ergonomic Workstations', description: 'Integrated power, compressed-air raceways, and ESD-safe worktops.' },
-        { title: 'High-Bay Storage & Mezzanines', description: 'Heavy-duty selective pallet racking and modular steel mezzanines.' },
-      ],
-      specifications: [
-        { label: 'Partition Rating', value: 'Fire-Rated & Acoustic STC 42–46 dB' },
-        { label: 'Racking Capacity', value: 'Up to 3,500 kg per beam level' },
-      ],
-      materials: [
-        { name: 'Powder-Coated Cold Rolled Steel', description: 'Corrosion-proof structural framing.' },
-        { name: 'Toughened Laminated Acoustic Glass', description: 'Visual supervision with noise barrier.' },
-      ],
-      relatedProjects: [projectMap['kinetix-precision-plant']._id],
-      timeline: '6 – 12 Weeks',
-      order: 4,
-      isFeatured: false,
-      isPublished: true,
-    },
-    {
-      title: 'Industrial High-Bay & Task Lighting Systems',
-      slug: 'industrial-lighting-systems',
-      category: categoryMap['industrial-interior']._id,
-      shortDescription:
-        'Energy-efficient glare-free high-bay LED arrays, emergency egress lighting, and precision task illumination.',
-      description:
-        'Engineered lux-level planning for manufacturing lines, inspection stations, and warehouses—cutting energy overhead by up to 45% with daylight harvesting sensors.',
-      mainImage: MEDIA.industrial,
-      imageGallery: [{ url: MEDIA.industrial, caption: 'Architectural Linear High-Bay Array' }],
-      features: [
-        { title: 'Lux-Calibrated Engineering', description: 'DIALux simulation for 300–750 lux uniform task coverage.' },
-        { title: 'Smart Motion & Daylight Sensors', description: 'Automated aisle dimming for warehouse energy efficiency.' },
-      ],
-      specifications: [
-        { label: 'Efficacy', value: '150+ lm/W IP65 Industrial Grade' },
-        { label: 'CRI', value: 'CRI > 85 for Precision Inspection' },
-      ],
-      materials: [{ name: 'Die-Cast Aluminum Heat Sinks', description: 'Rated for 50,000+ operating hours.' }],
-      relatedProjects: [projectMap['kinetix-precision-plant']._id],
-      timeline: '3 – 6 Weeks',
-      order: 5,
-      isFeatured: false,
-      isPublished: true,
-    },
-    // COMMERCIAL INTERIOR
-    {
-      title: 'Corporate Offices & Executive Suites',
-      slug: 'corporate-offices-executive-suites',
-      category: categoryMap['commercial-interior']._id,
-      shortDescription:
-        'Future-ready workplaces, acoustic boardrooms, and flagship executive headquarters that inspire talent.',
-      description:
-        'We translate corporate culture into spatial architecture—combining focus pods, biophilic lounges, seamless AV integration, and refined executive suites.',
-      mainImage: MEDIA.commercial,
-      imageGallery: [{ url: MEDIA.commercial, caption: 'Executive Reception & Lounge' }],
-      features: [
-        { title: 'Acoustic Collaboration Zones', description: 'Baffled ceilings, sound-masking, and glass meeting suites.' },
-        { title: 'Turnkey MEP & Smart Automation', description: 'Integrated HVAC zoning, access control, and circadian lighting.' },
-      ],
-      specifications: [
-        { label: 'Turnkey Delivery', value: '10 – 16 Weeks' },
-        { label: 'Compliance', value: 'NBC Fire, Safety & LEED-Ready Materials' },
-      ],
-      materials: [
-        { name: 'Fluted Walnut & Travertine', description: 'Warm architectural prestige.' },
-        { name: 'PET Acoustic Baffles', description: 'Recycled low-VOC sound absorption.' },
-      ],
-      relatedProjects: [projectMap['vanguard-executive-atelier']._id],
-      timeline: '10 – 16 Weeks',
-      order: 6,
-      isFeatured: true,
-      isPublished: true,
-    },
-    {
-      title: 'Retail Showrooms, Hotels & Fine-Dining Hospitality',
-      slug: 'showrooms-hotels-restaurants',
-      category: categoryMap['commercial-interior']._id,
-      shortDescription:
-        'Immersive brand showrooms, boutique hotels, and signature restaurants crafted for memorable guest journeys.',
-      description:
-        'From dramatic hospitality lobbies and bespoke display vitrines to high-traffic commercial dining rooms, every touchpoint elevates dwell time and brand desire.',
-      mainImage: MEDIA.commercial,
-      imageGallery: [
-        { url: MEDIA.commercial, caption: 'Boutique Showroom & Hospitality Lobby' },
-        { url: MEDIA.homeDining, caption: 'Warm Hospitality Dining Concept' },
-      ],
-      features: [
-        { title: 'Dramatic Feature Lighting', description: 'High-CRI track and cove lighting tailored to merchandise & ambience.' },
-        { title: 'Commercial-Grade Luxury Finishes', description: 'High-abrasion stone, PVD brass, and stain-resistant upholstery.' },
-      ],
-      specifications: [
-        { label: 'Durability', value: 'Commercial Contract Grade (Martindale 80,000+)' },
-      ],
-      materials: [{ name: 'PVD Brushed Brass & Roman Travertine', description: 'Timeless commercial luxury.' }],
-      relatedProjects: [projectMap['vanguard-executive-atelier']._id],
-      timeline: '12 – 20 Weeks',
-      order: 7,
-      isFeatured: false,
-      isPublished: true,
-    },
-    {
-      title: 'Healthcare Clinics & Wellness Sanctuaries',
-      slug: 'healthcare-wellness-interiors',
-      category: categoryMap['commercial-interior']._id,
-      shortDescription:
-        'Calming, hygienic clinical suites and wellness studios balancing antimicrobial performance with warm hospitality.',
-      description:
-        'Reimagining clinical environments with non-porous seamless surfaces, warm biophilic waiting lounges, and intuitive patient-flow zoning.',
-      mainImage: MEDIA.aboutBedroom,
-      imageGallery: [{ url: MEDIA.aboutBedroom, caption: 'Calm Biophilic Recovery & Wellness Suite' }],
-      features: [
-        { title: 'Antimicrobial Non-Porous Surfaces', description: 'Seamless Corian/quartz counters and medical-grade flooring.' },
-        { title: 'Patient-Centric Calm', description: 'Soft indirect lighting and acoustic privacy across consultation rooms.' },
-      ],
-      specifications: [
-        { label: 'Hygiene Standard', value: 'Low-VOC, Zero-Joint Washable Finishes' },
-      ],
-      materials: [{ name: 'Solid Surface & Antimicrobial Laminates', description: 'Certified clinical durability.' }],
-      relatedProjects: [projectMap['vanguard-executive-atelier']._id],
-      timeline: '8 – 14 Weeks',
-      order: 8,
-      isFeatured: false,
-      isPublished: true,
-    },
+  // 6. Services / Subcategories across Corporate, Industrial & Residential
+  const LEGACY_SEED_SLUGS = [
+    'bespoke-living-salons',
+    'modular-kitchens-dining',
+    'master-suites-wardrobes',
+    'factory-interiors-flooring',
+    'industrial-workstations-partitions-storage',
+    'industrial-lighting-systems',
+    'corporate-offices-executive-suites',
+    'showrooms-hotels-restaurants',
+    'healthcare-wellness-interiors',
   ];
+  await Service.deleteMany({ slug: { $in: LEGACY_SEED_SLUGS } });
+
+  const servicesData = buildSubcategoriesSeed({ categoryMap, projectMap, MEDIA });
 
   for (const svc of servicesData) {
     await Service.findOneAndUpdate({ slug: svc.slug }, { $set: svc }, { upsert: true, new: true });
@@ -1388,15 +1150,15 @@ const seed = async () => {
         adminLabel: 'Home Interior Section',
         isVisible: true,
         content: {
-          eyebrow: 'PRACTICE 01',
-          heading: 'HOME INTERIOR',
-          italicWord: 'HOME',
-          subtitle: 'Living rooms, modular kitchens, master suites, and full-home turnkey residences.',
-          ctaLabel: 'VIEW ALL HOME SERVICES',
+          eyebrow: 'PRACTICE 03',
+          heading: 'RESIDENTIAL INTERIOR',
+          italicWord: 'RESIDENTIAL',
+          subtitle: 'Living rooms, bedrooms, modular kitchens, dining, bathrooms, studies, pooja rooms & complete turnkey homes.',
+          ctaLabel: 'VIEW ALL RESIDENTIAL SERVICES',
           ctaLink: '/services/home-interior',
         },
-        images: [{ url: MEDIA.homeDining, alt: 'Home Interior', role: 'banner' }],
-        config: { categorySlug: 'home-interior', limit: 6, backgroundTheme: 'light' },
+        images: [{ url: MEDIA.homeDining, alt: 'Residential Interior', role: 'banner' }],
+        config: { categorySlug: 'home-interior', limit: 20, backgroundTheme: 'light' },
       },
       {
         sectionType: 'service_category_showcase',
@@ -1406,27 +1168,27 @@ const seed = async () => {
           eyebrow: 'PRACTICE 02',
           heading: 'INDUSTRIAL INTERIOR',
           italicWord: 'INDUSTRIAL',
-          subtitle: 'Factory interiors, PU/epoxy flooring, workstations, acoustic partitions, storage & lighting.',
+          subtitle: 'Factory offices, manufacturing units, warehouses, production floors, control rooms, QC labs & canteens.',
           ctaLabel: 'VIEW ALL INDUSTRIAL SERVICES',
           ctaLink: '/services/industrial-interior',
         },
         images: [{ url: MEDIA.industrial, alt: 'Industrial Interior', role: 'banner' }],
-        config: { categorySlug: 'industrial-interior', limit: 6, backgroundTheme: 'warm' },
+        config: { categorySlug: 'industrial-interior', limit: 20, backgroundTheme: 'warm' },
       },
       {
         sectionType: 'service_category_showcase',
         adminLabel: 'Commercial Interior Section',
         isVisible: true,
         content: {
-          eyebrow: 'PRACTICE 03',
-          heading: 'COMMERCIAL INTERIOR',
-          italicWord: 'COMMERCIAL',
-          subtitle: 'Corporate offices, retail showrooms, hotels, restaurants, and healthcare clinics.',
-          ctaLabel: 'VIEW ALL COMMERCIAL SERVICES',
+          eyebrow: 'PRACTICE 01',
+          heading: 'CORPORATE INTERIOR',
+          italicWord: 'CORPORATE',
+          subtitle: 'Corporate offices, receptions, CEO cabins, boardrooms, workstations, co-working, cafeterias & training rooms.',
+          ctaLabel: 'VIEW ALL CORPORATE SERVICES',
           ctaLink: '/services/commercial-interior',
         },
-        images: [{ url: MEDIA.commercial, alt: 'Commercial Interior', role: 'banner' }],
-        config: { categorySlug: 'commercial-interior', limit: 6, backgroundTheme: 'light' },
+        images: [{ url: MEDIA.commercial, alt: 'Corporate Interior', role: 'banner' }],
+        config: { categorySlug: 'commercial-interior', limit: 20, backgroundTheme: 'light' },
       },
     ]
   );
@@ -1475,7 +1237,7 @@ const seed = async () => {
           subtitle: 'Every home service includes bespoke material curation, 3D visualization, and turnkey execution.',
         },
         images: [],
-        config: { categorySlug: 'home-interior', limit: 12, backgroundTheme: 'light' },
+        config: { categorySlug: 'home-interior', limit: 20, backgroundTheme: 'light' },
       },
       {
         sectionType: 'featured_projects',
@@ -1537,7 +1299,7 @@ const seed = async () => {
           subtitle: 'Built to ISO, safety, and heavy-load operational benchmarks.',
         },
         images: [],
-        config: { categorySlug: 'industrial-interior', limit: 12, backgroundTheme: 'light' },
+        config: { categorySlug: 'industrial-interior', limit: 20, backgroundTheme: 'light' },
       },
       {
         sectionType: 'featured_projects',
@@ -1599,7 +1361,7 @@ const seed = async () => {
           subtitle: 'Turnkey execution tailored for brand prestige, acoustics, and high footfall durability.',
         },
         images: [],
-        config: { categorySlug: 'commercial-interior', limit: 12, backgroundTheme: 'light' },
+        config: { categorySlug: 'commercial-interior', limit: 20, backgroundTheme: 'light' },
       },
       {
         sectionType: 'featured_projects',
@@ -1800,7 +1562,7 @@ const seed = async () => {
         adminLabel: 'Contact Hero',
         isVisible: true,
         content: {
-          eyebrow: 'GET IN TOUCH',
+          eyebrow: '',
           headingLine1: 'START',
           headingLine2: 'YOUR',
           headingLine2ItalicPrefix: 'Y',

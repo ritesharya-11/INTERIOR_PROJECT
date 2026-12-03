@@ -26,10 +26,10 @@ export function ToastProvider({ children }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`flex items-start gap-3 px-4 py-3 rounded-lg shadow-xl border text-sm backdrop-blur-md transition-all ${
+            className={`flex items-start gap-3 px-4 py-3.5 rounded-none shadow-2xl border border-l-2 text-sm backdrop-blur-md transition-all ${
               toast.type === 'error'
-                ? 'bg-red-950/95 border-red-700/60 text-red-100'
-                : 'bg-[#1E1B18]/95 border-[#B8924A]/50 text-[#FAF8F5]'
+                ? 'bg-red-950/95 border-red-700/60 border-l-red-400 text-red-100'
+                : 'bg-[#171411]/95 border-[#B8924A]/45 border-l-[#C9A45C] text-[#FAF8F5]'
             }`}
           >
             {toast.type === 'error' ? (
@@ -37,8 +37,8 @@ export function ToastProvider({ children }) {
             ) : (
               <CheckCircle2 className="w-4 h-4 text-[#C9A45C] shrink-0 mt-0.5" />
             )}
-            <span className="flex-1 leading-snug">{toast.message}</span>
-            <button onClick={() => removeToast(toast.id)} className="opacity-60 hover:opacity-100">
+            <span className="flex-1 leading-snug text-xs tracking-wide">{toast.message}</span>
+            <button onClick={() => removeToast(toast.id)} className="opacity-60 hover:opacity-100 cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           </div>

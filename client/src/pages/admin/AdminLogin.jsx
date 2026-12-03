@@ -35,65 +35,84 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#171411] text-[#FAF8F5] flex items-center justify-center p-4">
-      <div className="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 bg-[#211D19] border border-[#C9A45C]/30 rounded-2xl overflow-hidden shadow-2xl">
-        {/* Left Brand Showcase */}
-        <div className="bg-[#EFE6D8] p-8 flex flex-col items-center justify-center text-center">
-          <img
-            src={settings?.logoFull || resolveMediaUrl('/uploads/brand/prikshita-logo-card.jpg')}
-            alt={settings?.brandName || 'Prikshita Interiors'}
-            className="max-w-[260px] w-full rounded-lg shadow-md"
-          />
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[#5C4B32] mt-6">
-            Content Management System
-          </p>
+    <div className="min-h-screen bg-[#FAF8F5] text-[#1E1B18] flex items-center justify-center p-4 sm:p-8">
+      <div className="max-w-5xl w-full grid grid-cols-1 md:grid-cols-12 border border-[#1E1B18]/15 bg-white shadow-[0_24px_70px_-24px_rgba(30,27,24,0.22)]">
+        {/* Left Architectural Showcase */}
+        <div className="md:col-span-5 bg-[#EFE9E1] border-b md:border-b-0 md:border-r border-[#B8924A]/30 p-8 sm:p-10 flex flex-col items-center justify-between text-center">
+          <div className="w-full flex items-center justify-between text-[10px] uppercase tracking-[0.24em] text-[#7A6F64]">
+            <span>Prikshita</span>
+            <span>Studio Portal</span>
+          </div>
+
+          <div className="my-8 p-4 bg-[#FAF8F5] border border-[#B8924A]/35 shadow-sm">
+            <img
+              src={settings?.logoFull || resolveMediaUrl('/uploads/brand/prikshita-logo-card.jpg')}
+              alt={settings?.brandName || 'Prikshita Interiors'}
+              className="max-w-[240px] w-full object-contain"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <p className="font-heading text-xl italic text-[#1E1B18]">
+              Material. Meaning. Mood.
+            </p>
+            <p className="text-[10px] uppercase tracking-[0.26em] text-[#B8924A] font-medium">
+              Content Management System
+            </p>
+          </div>
         </div>
 
-        {/* Right Login Form */}
-        <div className="p-8 sm:p-10 flex flex-col justify-center space-y-6">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.24em] text-[#C9A45C] mb-1">
-              ADMIN PORTAL
+        {/* Right Sign In Form */}
+        <div className="md:col-span-7 bg-[#171411] text-[#FAF8F5] p-8 sm:p-12 flex flex-col justify-center space-y-7">
+          <div className="space-y-2 border-b border-white/10 pb-6">
+            <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#C9A45C]">
+              Authenticated Access
             </p>
-            <h1 className="font-heading text-3xl text-white">Studio Sign In</h1>
-            <p className="text-xs text-white/60 mt-1">
-              Manage pages, sections, services, projects, gallery, SEO & settings.
+            <h1 className="font-heading text-4xl font-normal text-[#FAF8F5] tracking-tight">
+              Studio Sign In
+            </h1>
+            <p className="text-sm text-[#EFE9E1]/65 leading-relaxed">
+              Manage editorial pages, sections, services, projects, gallery curation, SEO & brand settings.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs uppercase tracking-wider text-white/70">Email</label>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="space-y-2">
+              <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#EFE9E1]/75">
+                Email Address
+              </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-white/40 absolute left-3.5 top-3" />
+                <Mail className="w-4 h-4 text-[#C9A45C]/70 absolute left-3.5 top-3.5" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@prikshitainteriors.com"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white/5 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#C9A45C]"
+                  className="w-full pl-10 pr-4 py-3 bg-white/[0.04] border border-white/15 rounded-none text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#C9A45C] transition-colors"
                 />
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs uppercase tracking-wider text-white/70">Password</label>
+            <div className="space-y-2">
+              <label className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#EFE9E1]/75">
+                Password
+              </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-3" />
+                <Lock className="w-4 h-4 text-[#C9A45C]/70 absolute left-3.5 top-3.5" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white/5 border border-white/15 rounded-lg text-sm text-white focus:outline-none focus:border-[#C9A45C]"
+                  className="w-full pl-10 pr-4 py-3 bg-white/[0.04] border border-white/15 rounded-none text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#C9A45C] transition-colors"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="p-3 rounded-lg bg-red-950/60 border border-red-700/60 text-xs text-red-200">
+              <div className="p-3.5 bg-red-950/60 border border-red-600/50 rounded-none text-xs text-red-200">
                 {error}
               </div>
             )}
@@ -101,24 +120,24 @@ export default function AdminLogin() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-lg bg-[#B8924A] hover:bg-[#C9A45C] text-[#171411] font-semibold text-xs uppercase tracking-[0.18em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full py-3.5 rounded-none bg-[#B8924A] hover:bg-[#C9A45C] text-[#171411] font-semibold text-xs uppercase tracking-[0.22em] flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  <span>Sign In to CMS</span>
+                  <span>Enter Studio CMS</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
           </form>
 
-          <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/50">
-            <Link to="/" className="hover:text-[#C9A45C] transition-colors">
+          <div className="pt-5 border-t border-white/10 flex items-center justify-between text-xs text-[#EFE9E1]/55">
+            <Link to="/" className="hover:text-[#C9A45C] transition-colors uppercase tracking-[0.14em] text-[11px]">
               ← Return to Public Site
             </Link>
-            <span>Role-Based Access</span>
+            <span className="uppercase tracking-[0.14em] text-[11px]">Role-Based Access</span>
           </div>
         </div>
       </div>

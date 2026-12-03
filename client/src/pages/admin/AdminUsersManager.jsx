@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Plus, Trash2, Shield, X, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Shield, X, Loader2, Edit3 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import AdminPageHeader from '../../components/admin/AdminPageHeader';
 
 export default function AdminUsersManager() {
   const { admin: currentAdmin } = useAuth();
@@ -66,47 +67,59 @@ export default function AdminUsersManager() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-stone-900">Admin Users & Roles</h1>
-          <p className="text-sm text-stone-500">
-            Role-based access control: Super Admin (full), Editor (content CRUD), Viewer (read-only).
-          </p>
-        </div>
-        <button
-          onClick={() => setModal({ name: '', email: '', password: '', role: 'editor', isActive: true })}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E1B18] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#B8924A] cursor-pointer"
-        >
-          <Plus className="w-4 h-4" /> New Admin User
-        </button>
-      </div>
+    <div className="space-y-7">
+      <AdminPageHeader
+        eyebrow="Access Control"
+        title="Admin Users & Roles"
+        description="Assign Super Admin, Content Editor, or Read-Only Viewer roles across studio team accounts."
+        actions={
+          <button
+            onClick={() => setModal({ name: '', email: '', password: '', role: 'editor', isActive: true })}
+            className="admin-btn-primary"
+          >
+            <Plus className="w-4 h-4" /> New Admin User
+          </button>
+        }
+      />
 
       {loading ? (
-        <div className="h-40 bg-white rounded-xl animate-pulse border" />
+        <div className="h-40 bg-white border border-[#1E1B18]/10 animate-pulse" />
       ) : (
-        <div className="bg-white rounded-xl border border-stone-200 divide-y divide-stone-100">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {users.map((u) => (
-            <div key={u._id} className="p-5 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <Shield className="w-5 h-5 text-[#B8924A]" />
-                <div>
-                  <p className="font-medium text-stone-900">{u.name}</p>
-                  <p className="text-xs text-stone-500">{u.email}</p>
+            <div
+              key={u._id}
+              className="admin-card admin-card-hover border-t-2 border-t-[#B8924A] p-6 aspect-[6/5] flex flex-col justify-between"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="w-10 h-10 bg-[#EFE9E1] border border-[#B8924A]/35 flex items-center justify-center shrink-0">
+                  <Shield className="w-4 h-4 text-[#B8924A]" />
                 </div>
+                <span className="admin-badge-neutral">{u.role.replace('_', ' ')}</span>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs uppercase px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 font-medium">
-                  {u.role.replace('_', ' ')}
+
+              <div className="space-y-1">
+                <h3 className="font-heading text-2xl font-normal text-[#1E1B18]">{u.name}</h3>
+                <p className="text-xs text-[#7A6F64] font-mono break-all">{u.email}</p>
+              </div>
+
+              <div className="flex items-center justify-between pt-4 border-t border-[#1E1B18]/10">
+                <span className={u.isActive !== false ? 'admin-badge-live' : 'admin-badge-draft'}>
+                  {u.isActive !== false ? 'Active' : 'Inactive'}
                 </span>
-                <button onClick={() => setModal({ ...u, password: '' })} className="px-3 py-1.5 border rounded-lg text-xs cursor-pointer">
-                  Edit
-                </button>
-                {u._id !== currentAdmin?._id && (
-                  <button onClick={() => setDeleteTarget(u)} className="p-1.5 border border-red-200 text-red-600 rounded-lg cursor-pointer">
-                    <Trash2 className="w-4 h-4" />
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setModal({ ...u, password: '' })}
+                    className="admin-btn-outline py-1.5 px-3"
+                  >
+                    <Edit3 className="w-3.5 h-3.5 text-[#B8924A]" /> Edit
                   </button>
-                )}
+                  {u._id !== currentAdmin?._id && (
+                    <button onClick={() => setDeleteTarget(u)} className="admin-btn-danger p-1.5">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           ))}
@@ -114,35 +127,67 @@ export default function AdminUsersManager() {
       )}
 
       {modal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex justify-between items-center">
-              <h2 className="text-lg font-semibold">{modal._id ? 'Edit Admin User' : 'Create Admin User'}</h2>
-              <button onClick={() => setModal(null)}><X className="w-5 h-5" /></button>
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-box max-w-md">
+            <div className="admin-modal-header">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A]">Studio Credentials</p>
+                <h2 className="font-heading text-2xl font-normal text-[#1E1B18]">
+                  {modal._id ? 'Edit Admin User' : 'Create Admin User'}
+                </h2>
+              </div>
+              <button onClick={() => setModal(null)} className="p-1.5 text-[#5C534A] hover:text-[#1E1B18]">
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <form onSubmit={handleSave} className="space-y-3 text-sm">
-              <input required placeholder="Name *" value={modal.name} onChange={(e) => setModal({ ...modal, name: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
-              <input required type="email" disabled={Boolean(modal._id)} placeholder="Email *" value={modal.email} onChange={(e) => setModal({ ...modal, email: e.target.value })} className="w-full px-3 py-2 border rounded-lg disabled:bg-stone-100" />
+            <form onSubmit={handleSave} className="p-6 space-y-4 text-sm bg-white">
+              <input
+                required
+                placeholder="Name *"
+                value={modal.name}
+                onChange={(e) => setModal({ ...modal, name: e.target.value })}
+                className="admin-input"
+              />
+              <input
+                required
+                type="email"
+                disabled={Boolean(modal._id)}
+                placeholder="Email *"
+                value={modal.email}
+                onChange={(e) => setModal({ ...modal, email: e.target.value })}
+                className="admin-input disabled:bg-[#EFE9E1]/60"
+              />
               <input
                 type="password"
                 required={!modal._id}
                 placeholder={modal._id ? 'New Password (leave blank to keep)' : 'Password *'}
                 value={modal.password || ''}
                 onChange={(e) => setModal({ ...modal, password: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
+                className="admin-input"
               />
-              <select value={modal.role} onChange={(e) => setModal({ ...modal, role: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
+              <select
+                value={modal.role}
+                onChange={(e) => setModal({ ...modal, role: e.target.value })}
+                className="admin-input"
+              >
                 <option value="super_admin">Super Admin</option>
                 <option value="editor">Editor</option>
                 <option value="viewer">Viewer (Read-Only)</option>
               </select>
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={modal.isActive !== false} onChange={(e) => setModal({ ...modal, isActive: e.target.checked })} />
-                <span className="text-xs">Account Active</span>
+                <input
+                  type="checkbox"
+                  checked={modal.isActive !== false}
+                  onChange={(e) => setModal({ ...modal, isActive: e.target.checked })}
+                  className="accent-[#B8924A]"
+                />
+                <span className="text-xs font-medium">Account Active</span>
               </label>
-              <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setModal(null)} className="px-4 py-2 border rounded-lg">Cancel</button>
-                <button type="submit" disabled={saving} className="px-4 py-2 bg-[#1E1B18] text-white rounded-lg flex items-center gap-2">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#1E1B18]/10">
+                <button type="button" onClick={() => setModal(null)} className="admin-btn-outline">
+                  Cancel
+                </button>
+                <button type="submit" disabled={saving} className="admin-btn-primary">
                   {saving && <Loader2 className="w-4 h-4 animate-spin" />} Save
                 </button>
               </div>

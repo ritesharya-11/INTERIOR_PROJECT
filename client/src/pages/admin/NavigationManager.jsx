@@ -4,11 +4,12 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useSite } from '../../context/SiteContext';
 import { useToast } from '../../context/ToastContext';
+import AdminPageHeader from '../../components/admin/AdminPageHeader';
 
 const LOCATIONS = [
   { key: 'header', label: 'Header Main Menu' },
   { key: 'footer_menu', label: 'Footer Menu Column' },
-  { key: 'footer_services', label: 'Footer Practices / Services Column' },
+  { key: 'footer_services', label: 'Footer Practices / Services' },
 ];
 
 export default function NavigationManager() {
@@ -90,34 +91,27 @@ export default function NavigationManager() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-stone-900">Navigation & Menu Management</h1>
-          <p className="text-sm text-stone-500">
-            Dynamically manage Header navigation links, dropdown sub-links, and Footer columns.
-          </p>
-        </div>
-        {canEdit && (
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1E1B18] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#B8924A] cursor-pointer"
-          >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            <span>Save Menu</span>
-          </button>
-        )}
-      </div>
+    <div className="space-y-7">
+      <AdminPageHeader
+        eyebrow="Site Wayfinding"
+        title="Navigation & Footer Menus"
+        description="Configure header links, nested practice dropdowns, and structured footer columns."
+        actions={
+          canEdit && (
+            <button onClick={handleSave} disabled={saving} className="admin-btn-primary">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              <span>Save Menu</span>
+            </button>
+          )
+        }
+      />
 
       <div className="flex flex-wrap gap-2">
         {LOCATIONS.map((loc) => (
           <button
             key={loc.key}
             onClick={() => setActiveLoc(loc.key)}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider cursor-pointer ${
-              activeLoc === loc.key ? 'bg-[#1E1B18] text-white' : 'bg-white text-stone-600 border border-stone-200'
-            }`}
+            className={activeLoc === loc.key ? 'admin-btn-primary' : 'admin-btn-outline'}
           >
             {loc.label}
           </button>
@@ -125,12 +119,12 @@ export default function NavigationManager() {
       </div>
 
       {loading ? (
-        <div className="h-48 bg-white rounded-xl animate-pulse border" />
+        <div className="h-48 bg-white border border-[#1E1B18]/10 animate-pulse" />
       ) : (
-        <div className="bg-white rounded-xl border border-stone-200 p-6 space-y-5">
-          <div className="flex items-center justify-between gap-4">
+        <div className="admin-card border-t-2 border-t-[#B8924A] p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1E1B18]/10 pb-5">
             <div className="flex-1 max-w-xs">
-              <label className="block text-xs font-medium text-stone-600 mb-1">Column / Menu Title</label>
+              <label className="admin-label">Column / Menu Title</label>
               <input
                 value={currentMenu.title || ''}
                 onChange={(e) =>
@@ -139,63 +133,70 @@ export default function NavigationManager() {
                     [activeLoc]: { ...currentMenu, title: e.target.value },
                   }))
                 }
-                className="w-full px-3 py-2 border rounded-lg text-sm"
+                className="admin-input"
               />
             </div>
             {canEdit && (
-              <button
-                type="button"
-                onClick={addItem}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-stone-300 text-xs font-medium hover:bg-stone-50 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" /> Add Menu Link
+              <button type="button" onClick={addItem} className="admin-btn-outline">
+                <Plus className="w-4 h-4 text-[#B8924A]" /> Add Menu Link
               </button>
             )}
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {(currentMenu.items || []).map((item, idx) => (
-              <div key={idx} className="p-4 border border-stone-200 rounded-xl bg-stone-50 space-y-3">
+              <div key={idx} className="p-4 border border-[#1E1B18]/15 bg-[#FAF8F5] space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                   <input
                     value={item.label}
                     onChange={(e) => updateItem(idx, 'label', e.target.value)}
                     placeholder="Label"
-                    className="sm:col-span-4 px-3 py-2 border rounded-lg bg-white text-sm"
+                    className="sm:col-span-4 px-3 py-2 border bg-white text-sm"
                   />
                   <input
                     value={item.url}
                     onChange={(e) => updateItem(idx, 'url', e.target.value)}
                     placeholder="/url"
-                    className="sm:col-span-4 px-3 py-2 border rounded-lg bg-white text-sm font-mono"
+                    className="sm:col-span-4 px-3 py-2 border bg-white text-sm font-mono"
                   />
                   <label className="sm:col-span-2 flex items-center gap-2 text-xs cursor-pointer">
                     <input
                       type="checkbox"
                       checked={item.isVisible !== false}
                       onChange={(e) => updateItem(idx, 'isVisible', e.target.checked)}
+                      className="accent-[#B8924A]"
                     />
                     Visible
                   </label>
-                  <div className="sm:col-span-2 flex items-center justify-end gap-1">
-                    <button type="button" onClick={() => moveItem(idx, -1)} className="p-1.5 rounded border bg-white hover:bg-stone-100"><ArrowUp className="w-3.5 h-3.5" /></button>
-                    <button type="button" onClick={() => moveItem(idx, 1)} className="p-1.5 rounded border bg-white hover:bg-stone-100"><ArrowDown className="w-3.5 h-3.5" /></button>
-                    <button type="button" onClick={() => removeItem(idx)} className="p-1.5 rounded border border-red-200 text-red-600 bg-white hover:bg-red-50"><Trash2 className="w-3.5 h-3.5" /></button>
+                  <div className="sm:col-span-2 flex items-center justify-end gap-1.5">
+                    <button type="button" onClick={() => moveItem(idx, -1)} className="admin-btn-icon p-1.5">
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button type="button" onClick={() => moveItem(idx, 1)} className="admin-btn-icon p-1.5">
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button type="button" onClick={() => removeItem(idx)} className="admin-btn-danger p-1.5">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
 
-                {/* Dropdown sub-items for Header */}
                 {activeLoc === 'header' && (
-                  <div className="pl-6 border-l-2 border-[#C9A45C]/40 space-y-2">
+                  <div className="pl-5 border-l-2 border-[#B8924A]/50 space-y-2.5 pt-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] uppercase tracking-wider text-stone-500">Dropdown Sub-Links</span>
+                      <span className="text-[11px] uppercase tracking-[0.18em] text-[#5C534A] font-medium">
+                        Dropdown Sub-Links
+                      </span>
                       <button
                         type="button"
                         onClick={() => {
-                          const children = [...(item.children || []), { label: 'Sub Link', url: '/', isVisible: true }];
+                          const children = [
+                            ...(item.children || []),
+                            { label: 'Sub Link', url: '/', isVisible: true },
+                          ];
                           updateItem(idx, 'children', children);
                         }}
-                        className="text-xs text-[#B8924A] font-medium"
+                        className="text-xs text-[#B8924A] font-semibold uppercase tracking-[0.14em]"
                       >
                         + Add Sub-Link
                       </button>
@@ -209,7 +210,7 @@ export default function NavigationManager() {
                             next[cIdx] = { ...next[cIdx], label: e.target.value };
                             updateItem(idx, 'children', next);
                           }}
-                          className="flex-1 px-2.5 py-1.5 border rounded bg-white text-xs"
+                          className="flex-1 px-3 py-1.5 border bg-white text-xs"
                         />
                         <input
                           value={child.url}
@@ -218,12 +219,18 @@ export default function NavigationManager() {
                             next[cIdx] = { ...next[cIdx], url: e.target.value };
                             updateItem(idx, 'children', next);
                           }}
-                          className="flex-1 px-2.5 py-1.5 border rounded bg-white text-xs font-mono"
+                          className="flex-1 px-3 py-1.5 border bg-white text-xs font-mono"
                         />
                         <button
                           type="button"
-                          onClick={() => updateItem(idx, 'children', item.children.filter((_, i) => i !== cIdx))}
-                          className="text-red-500"
+                          onClick={() =>
+                            updateItem(
+                              idx,
+                              'children',
+                              item.children.filter((_, i) => i !== cIdx)
+                            )
+                          }
+                          className="admin-btn-danger p-1.5"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

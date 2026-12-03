@@ -18,21 +18,22 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import AdminPageHeader from '../../components/admin/AdminPageHeader';
 
 function SortableGalleryCard({ item, canEdit, onEdit, onDelete, onToggleFeatured }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: item._id });
   const style = { transform: CSS.Transform.toString(transform), transition };
 
   return (
-    <div ref={setNodeRef} style={style} className="bg-white rounded-xl border border-stone-200 overflow-hidden flex flex-col">
-      <div className="aspect-[4/3] bg-stone-100 relative">
+    <div ref={setNodeRef} style={style} className="admin-card admin-card-hover flex flex-col">
+      <div className="aspect-square bg-[#EFE9E1] relative overflow-hidden border-b border-[#1E1B18]/10">
         <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
         {canEdit && (
           <button
             type="button"
             {...attributes}
             {...listeners}
-            className="absolute top-2 left-2 p-1.5 rounded bg-black/60 text-white cursor-grab"
+            className="absolute top-2.5 left-2.5 p-1.5 bg-[#171411]/80 text-[#FAF8F5] cursor-grab"
             title="Drag to reorder"
           >
             <GripVertical className="w-4 h-4" />
@@ -42,28 +43,30 @@ function SortableGalleryCard({ item, canEdit, onEdit, onDelete, onToggleFeatured
           type="button"
           disabled={!canEdit}
           onClick={() => onToggleFeatured(item)}
-          className={`absolute top-2 right-2 p-1.5 rounded cursor-pointer ${
-            item.isFeatured ? 'bg-[#B8924A] text-white' : 'bg-black/50 text-white/70'
+          className={`absolute top-2.5 right-2.5 p-1.5 cursor-pointer transition-colors ${
+            item.isFeatured ? 'bg-[#B8924A] text-[#171411]' : 'bg-[#171411]/65 text-white/75'
           }`}
           title="Toggle Featured"
         >
           <Star className={`w-3.5 h-3.5 ${item.isFeatured ? 'fill-current' : ''}`} />
         </button>
       </div>
-      <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
+      <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
         <div>
-          <span className="text-[10px] uppercase tracking-wider text-[#B8924A] font-semibold">
+          <span className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A] font-semibold">
             {item.category?.name}
           </span>
-          <h3 className="font-medium text-sm text-stone-900 truncate">{item.title}</h3>
-          {item.description && <p className="text-xs text-stone-500 line-clamp-1">{item.description}</p>}
+          <h3 className="font-heading text-xl font-normal text-[#1E1B18] truncate mt-0.5">{item.title}</h3>
+          {item.description && (
+            <p className="text-xs text-[#7A6F64] line-clamp-1 mt-0.5">{item.description}</p>
+          )}
         </div>
         {canEdit && (
-          <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
-            <button onClick={() => onEdit(item)} className="p-1.5 rounded border border-stone-200 text-stone-600 hover:bg-stone-50 cursor-pointer">
+          <div className="flex justify-end gap-1.5 pt-2.5 border-t border-[#1E1B18]/10">
+            <button onClick={() => onEdit(item)} className="admin-btn-icon p-1.5">
               <Edit3 className="w-3.5 h-3.5" />
             </button>
-            <button onClick={() => onDelete(item)} className="p-1.5 rounded border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer">
+            <button onClick={() => onDelete(item)} className="admin-btn-danger p-1.5">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -206,51 +209,62 @@ export default function GalleryManager() {
     filterCat === 'all' ? items : items.filter((i) => (i.category?._id || i.category) === filterCat);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-stone-900">Gallery Management</h1>
-          <p className="text-sm text-stone-500">
-            Multi-upload images (Cloudinary / Express), assign Home/Industrial/Commercial categories, and drag to reorder.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-7">
+      <AdminPageHeader
+        eyebrow="Visual Archive"
+        title="Studio Gallery"
+        description="Multi-upload photography, categorize by interior practice, highlight featured shots, and drag cards to reorder."
+      />
 
-      {/* Multi-Upload Bar */}
       {canEdit && (
-        <div className="bg-white rounded-xl border border-stone-200 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="admin-card border-t-2 border-t-[#B8924A] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-xs font-semibold uppercase text-stone-600">Upload to Category:</span>
+            <span className="admin-label mb-0">Upload Category:</span>
             <select
               value={uploadCat}
               onChange={(e) => setUploadCat(e.target.value)}
-              className="px-3 py-2 border border-stone-300 rounded-lg text-sm"
+              className="px-3.5 py-2 border border-[#1E1B18]/20 bg-white text-sm"
             >
               {categories.map((c) => (
-                <option key={c._id} value={c._id}>{c.name}</option>
+                <option key={c._id} value={c._id}>
+                  {c.name}
+                </option>
               ))}
             </select>
-            <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1E1B18] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#B8924A] cursor-pointer">
+            <label className="admin-btn-primary">
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
               <span>{uploading ? 'Uploading...' : 'Upload Multiple Images'}</span>
-              <input type="file" multiple accept="image/*" onChange={handleMultiUpload} className="hidden" disabled={uploading} />
+              <input
+                type="file"
+                multiple
+                accept="image/*"
+                onChange={handleMultiUpload}
+                className="hidden"
+                disabled={uploading}
+              />
             </label>
           </div>
           <select
             value={filterCat}
             onChange={(e) => setFilterCat(e.target.value)}
-            className="px-3 py-2 border border-stone-300 rounded-lg text-xs"
+            className="px-3.5 py-2.5 border border-[#1E1B18]/20 bg-white text-xs font-medium uppercase tracking-[0.12em]"
           >
-            <option value="all">View All (Drag Reorder Enabled)</option>
+            <option value="all">View All (Drag Reorder)</option>
             {categories.map((c) => (
-              <option key={c._id} value={c._id}>Filter: {c.name}</option>
+              <option key={c._id} value={c._id}>
+                Filter: {c.name}
+              </option>
             ))}
           </select>
         </div>
       )}
 
       {loading ? (
-        <div className="h-64 bg-white rounded-xl animate-pulse border border-stone-200" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="aspect-square bg-white border border-[#1E1B18]/10 animate-pulse" />
+          ))}
+        </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={visibleItems.map((i) => i._id)} strategy={rectSortingStrategy}>
@@ -271,34 +285,41 @@ export default function GalleryManager() {
       )}
 
       {editItem && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 space-y-4">
-            <div className="flex justify-between items-center">
-              <h2 className="text-lg font-semibold">Edit Gallery Item</h2>
-              <button onClick={() => setEditItem(null)}><X className="w-5 h-5" /></button>
+        <div className="admin-modal-backdrop">
+          <div className="admin-modal-box max-w-md">
+            <div className="admin-modal-header">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A]">Archive Asset</p>
+                <h2 className="font-heading text-2xl font-normal text-[#1E1B18]">Edit Gallery Item</h2>
+              </div>
+              <button onClick={() => setEditItem(null)} className="p-1.5 text-[#5C534A] hover:text-[#1E1B18]">
+                <X className="w-5 h-5" />
+              </button>
             </div>
-            <form onSubmit={handleSaveEdit} className="space-y-4 text-sm">
+            <form onSubmit={handleSaveEdit} className="p-6 space-y-4 text-sm bg-white">
               <input
                 required
                 value={editItem.title}
                 onChange={(e) => setEditItem({ ...editItem, title: e.target.value })}
                 placeholder="Title"
-                className="w-full px-3 py-2 border rounded-lg"
+                className="admin-input"
               />
               <textarea
                 rows={2}
                 value={editItem.description || ''}
                 onChange={(e) => setEditItem({ ...editItem, description: e.target.value })}
                 placeholder="Description"
-                className="w-full px-3 py-2 border rounded-lg"
+                className="admin-input"
               />
               <select
                 value={editItem.category}
                 onChange={(e) => setEditItem({ ...editItem, category: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg"
+                className="admin-input"
               >
                 {categories.map((c) => (
-                  <option key={c._id} value={c._id}>{c.name}</option>
+                  <option key={c._id} value={c._id}>
+                    {c.name}
+                  </option>
                 ))}
               </select>
               <label className="flex items-center gap-2 cursor-pointer">
@@ -306,12 +327,17 @@ export default function GalleryManager() {
                   type="checkbox"
                   checked={editItem.isFeatured}
                   onChange={(e) => setEditItem({ ...editItem, isFeatured: e.target.checked })}
+                  className="accent-[#B8924A]"
                 />
-                <span className="text-xs">Featured Image</span>
+                <span className="text-xs font-medium">Featured Image</span>
               </label>
-              <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setEditItem(null)} className="px-4 py-2 border rounded-lg">Cancel</button>
-                <button type="submit" disabled={saving} className="px-4 py-2 bg-[#1E1B18] text-white rounded-lg">Save</button>
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#1E1B18]/10">
+                <button type="button" onClick={() => setEditItem(null)} className="admin-btn-outline">
+                  Cancel
+                </button>
+                <button type="submit" disabled={saving} className="admin-btn-primary">
+                  Save
+                </button>
               </div>
             </form>
           </div>

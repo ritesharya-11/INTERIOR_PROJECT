@@ -22,7 +22,13 @@ export const listCategories = async (_req, res, next) => {
 export const createCategory = async (req, res, next) => {
   try {
     const payload = sanitizeStructuredContent(req.body);
+    if (!payload.name?.trim()) {
+      return res.status(400).json({ success: false, message: 'Category name is required' });
+    }
     payload.slug = toSlug(payload.slug || payload.name);
+    if (!payload.slug) {
+      return res.status(400).json({ success: false, message: 'Valid category slug is required' });
+    }
     const item = await ServiceCategory.create(payload);
     res.status(201).json({ success: true, message: 'Service category created', data: item });
   } catch (err) {
@@ -81,7 +87,16 @@ export const listServices = async (req, res, next) => {
 export const createService = async (req, res, next) => {
   try {
     const payload = sanitizeStructuredContent(req.body);
+    if (!payload.title?.trim()) {
+      return res.status(400).json({ success: false, message: 'Subcategory title is required' });
+    }
+    if (!payload.category || !(await ServiceCategory.exists({ _id: payload.category }))) {
+      return res.status(400).json({ success: false, message: 'Valid parent service category is required' });
+    }
     payload.slug = toSlug(payload.slug || payload.title);
+    if (!payload.slug) {
+      return res.status(400).json({ success: false, message: 'Valid service slug is required' });
+    }
     const item = await Service.create(payload);
     const populated = await Service.findById(item._id)
       .populate('category', 'name slug')
@@ -95,6 +110,9 @@ export const createService = async (req, res, next) => {
 export const updateService = async (req, res, next) => {
   try {
     const payload = sanitizeStructuredContent(req.body);
+    if (payload.category && !(await ServiceCategory.exists({ _id: payload.category }))) {
+      return res.status(400).json({ success: false, message: 'Valid parent service category is required' });
+    }
     if (payload.slug) payload.slug = toSlug(payload.slug);
     const item = await Service.findByIdAndUpdate(req.params.id, payload, {
       new: true,
