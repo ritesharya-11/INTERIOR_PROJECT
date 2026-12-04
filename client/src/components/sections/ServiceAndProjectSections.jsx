@@ -7,91 +7,117 @@ import { EmptyState } from '../common/LoadingState';
 
 export function ServicesOverviewSection({ section }) {
   const c = section.content || {};
-  const bgImage = section.images?.[0]?.url || '';
+  const cfg = section.config || {};
+  const featureImage = section.images?.[0]?.url || '';
   const cards = Array.isArray(c.cards) ? c.cards : [];
+  const isLight = cfg.backgroundTheme === 'light';
 
   return (
-    <section className="relative py-20 sm:py-28 bg-[#1E1B18] text-white overflow-hidden">
-      {bgImage && (
-        <img
-          src={bgImage}
-          alt="Background"
-          className="absolute inset-0 w-full h-full object-cover opacity-25"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#171411]/95 via-[#171411]/85 to-[#171411]/80" />
+    <section
+      className={`py-20 sm:py-28 border-t border-[#1E1B18]/10 ${
+        isLight ? 'bg-[var(--color-bg)]' : 'bg-[var(--color-surface)]'
+      } text-[var(--color-text)]`}
+    >
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* Left Sticky Editorial Intro + Showcase Image Column */}
+          <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24 lg:self-start">
+            <div className="space-y-3">
+              {c.eyebrow && (
+                <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#B8924A]">
+                  {c.eyebrow}
+                </p>
+              )}
+              <EditorialHeading
+                text={c.heading}
+                italicWord={c.italicWord}
+                className="text-4xl sm:text-5xl lg:text-[3.4rem] uppercase text-[#1E1B18]"
+              />
+            </div>
 
-      <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Intro Column */}
-          <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
-            {c.eyebrow && (
-              <p className="text-[11px] uppercase tracking-[0.22em] text-[#C9A45C]">
-                {c.eyebrow}
+            {c.subtitle && (
+              <p className="text-sm leading-relaxed text-[#5C534A] max-w-md">
+                {c.subtitle}
               </p>
             )}
-            <EditorialHeading
-              text={c.heading}
-              italicWord={c.italicWord}
-              className="text-4xl sm:text-5xl lg:text-[3.7rem] uppercase text-white"
-            />
-            {c.subtitle && (
-              <p className="text-sm leading-relaxed text-white/75 max-w-md">{c.subtitle}</p>
-            )}
+
             {c.ctaLabel && (
-              <div className="pt-2">
-                <Link to={c.ctaLink || '/contact'} className="editorial-link text-white border-white/70">
+              <div className="pt-1">
+                <Link
+                  to={c.ctaLink || '/contact'}
+                  className="inline-flex items-center gap-3 px-7 py-3.5 bg-[#1E1B18] text-[#FAF8F5] hover:bg-[#B8924A] hover:text-[#171411] text-xs font-medium uppercase tracking-[0.2em] transition-colors"
+                >
                   <span>{c.ctaLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             )}
+
+            {featureImage && (
+              <div className="hidden lg:block aspect-[16/9] max-h-52 w-full overflow-hidden border border-[#1E1B18]/15 bg-[#FAF8F5] mt-2">
+                <img
+                  src={featureImage}
+                  alt={c.heading || 'Architectural Studio'}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+
+            {c.footerNote && (
+              <div className="pt-4 border-t border-[#1E1B18]/15 max-w-sm">
+                <p className="text-xs leading-relaxed text-[#7A6F64]">
+                  {c.footerNote}
+                </p>
+              </div>
+            )}
           </div>
 
-          {/* Right 2x2 Interactive Card Grid (matches "DESIGN THAT RESONATES" in video) */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          {/* Right 2x2 Framed Architectural Cards */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
             {cards.map((card, idx) => (
               <Link
                 key={idx}
                 to={card.link || '/services'}
-                className="group bg-[#FAF8F5] text-[#1E1B18] p-6 flex flex-col justify-between min-h-[340px] transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
+                className="group bg-[#FAF8F5] border border-[#1E1B18]/15 hover:border-[#B8924A] flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-20px_rgba(30,27,24,0.22)]"
               >
-                <div className="flex items-start justify-between gap-4">
-                  <span className="text-[11px] tracking-[0.2em] opacity-55">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFE9E1] border-b border-[#1E1B18]/10">
+                  {card.image && (
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                  )}
+                  <span className="absolute top-3 left-3 w-9 h-9 bg-[#171411]/90 border border-[#C9A45C]/40 text-[#C9A45C] font-heading italic text-base flex items-center justify-center">
                     {card.number || `0${idx + 1}`}
                   </span>
-                  {card.image && (
-                    <div className="w-32 h-36 overflow-hidden bg-black/5 shrink-0">
-                      <img
-                        src={card.image}
-                        alt={card.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                  )}
+                  <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-[#B8924A] group-hover:w-full transition-all duration-500" />
                 </div>
 
-                <div className="mt-8 space-y-2">
-                  <h3 className="font-heading text-2xl tracking-wide uppercase group-hover:text-[var(--color-secondary)] transition-colors">
-                    {card.title}
-                  </h3>
-                  <p className="text-xs leading-relaxed opacity-70">{card.description}</p>
-                  {card.meta && (
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--color-secondary)] pt-2">
-                      {card.meta} →
+                <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
+                  <div className="space-y-2">
+                    {card.meta && (
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#B8924A]">
+                        {card.meta}
+                      </p>
+                    )}
+                    <h3 className="font-heading text-2xl sm:text-[1.6rem] uppercase tracking-wide text-[#1E1B18] group-hover:text-[#B8924A] transition-colors leading-snug">
+                      {card.title}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-[#5C534A]">
+                      {card.description}
                     </p>
-                  )}
+                  </div>
+
+                  <div className="pt-3.5 border-t border-[#1E1B18]/10 flex items-center justify-between text-[10px] uppercase tracking-[0.2em] font-medium text-[#1E1B18]">
+                    <span>Explore Practice</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#B8924A] group-hover:translate-x-1 transition-transform" />
+                  </div>
                 </div>
               </Link>
             ))}
           </div>
         </div>
-
-        {c.footerNote && (
-          <p className="text-right text-[11px] text-white/55 mt-10 max-w-xs ml-auto">
-            {c.footerNote}
-          </p>
-        )}
       </div>
     </section>
   );

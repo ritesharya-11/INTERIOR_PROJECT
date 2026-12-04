@@ -810,8 +810,8 @@ const seed = async () => {
           cards: [
             {
               number: '01',
-              title: 'HOME INTERIORS',
-              description: 'Full residential design packages, bespoke kitchens, wardrobes, lighting & styling.',
+              title: 'RESIDENTIAL INTERIORS',
+              description: 'Bespoke living rooms, bedrooms, modular kitchens, pooja rooms & complete turnkey homes.',
               image: MEDIA.homeDining,
               link: '/services/home-interior',
               meta: 'Residential Turnkey',
@@ -819,15 +819,15 @@ const seed = async () => {
             {
               number: '02',
               title: 'INDUSTRIAL INTERIORS',
-              description: 'Epoxy/PU flooring, workstations, acoustic partitions, high-bay storage & lighting.',
+              description: 'Factory offices, manufacturing units, warehouses, control rooms, QC labs & canteens.',
               image: MEDIA.industrial,
               link: '/services/industrial-interior',
               meta: 'Engineering & Fit-Out',
             },
             {
               number: '03',
-              title: 'COMMERCIAL INTERIORS',
-              description: 'Executive offices, flagship showrooms, hospitality lounges, dining & clinics.',
+              title: 'CORPORATE INTERIORS',
+              description: 'Corporate offices, CEO cabins, boardrooms, workstations, co-working & cafeterias.',
               image: MEDIA.commercial,
               link: '/services/commercial-interior',
               meta: 'Workplace & Hospitality',
@@ -843,7 +843,7 @@ const seed = async () => {
           ],
         },
         images: [{ url: MEDIA.hero, alt: 'Architectural Studio Backdrop', role: 'background' }],
-        config: { backgroundTheme: 'dark' },
+        config: { backgroundTheme: 'warm' },
       },
       {
         sectionType: 'why_choose_us',
@@ -918,24 +918,6 @@ const seed = async () => {
         },
         images: [],
         config: { backgroundTheme: 'warm' },
-      },
-      {
-        sectionType: 'stats',
-        adminLabel: 'Statistics & Achievements',
-        isVisible: true,
-        content: {
-          eyebrow: 'BY THE NUMBERS',
-          heading: 'CRAFT MEASURED IN LONGEVITY',
-          italicWord: 'LONGEVITY',
-          items: [
-            { value: '185', suffix: '+', label: 'Completed Commissions', sublabel: 'Across Home, Industrial & Commercial' },
-            { value: '14', suffix: ' Yrs', label: 'Studio Heritage', sublabel: 'Architectural & Turnkey Practice' },
-            { value: '2.4M', suffix: ' sq.ft', label: 'Spaces Transformed', sublabel: 'Pan-India Execution' },
-            { value: '98', suffix: '%', label: 'On-Schedule Handover', sublabel: 'Milestone-Tracked Delivery' },
-          ],
-        },
-        images: [],
-        config: { backgroundTheme: 'dark' },
       },
       {
         sectionType: 'testimonials',
