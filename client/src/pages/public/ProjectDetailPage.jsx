@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import { ArrowLeft, MapPin, Calendar, Layers } from 'lucide-react';
 import api from '../../services/api';
 import Header from '../../components/common/Header';
@@ -9,6 +9,7 @@ import { LoadingState, ErrorState } from '../../components/common/LoadingState';
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
+  const location = useLocation();
   const [project, setProject] = useState(null);
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +34,23 @@ export default function ProjectDetailPage() {
     load();
   }, [load]);
 
+  const effectiveStatus =
+    location.state?.fromStatus ||
+    (project?.status === 'ongoing' ? 'ongoing' : project ? 'completed' : '');
+  const backPath =
+    effectiveStatus === 'ongoing'
+      ? '/projects/ongoing'
+      : effectiveStatus === 'completed'
+        ? '/projects/completed'
+        : '/projects';
+  const backLabel =
+    effectiveStatus === 'ongoing'
+      ? 'Back to Ongoing Projects'
+      : effectiveStatus === 'completed'
+        ? 'Back to Completed Projects'
+        : 'Back to Projects';
+  const isOngoing = project?.status === 'ongoing';
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
       {project && <DynamicMeta seo={project.seo} fallbackTitle={project.title} />}
@@ -46,18 +64,30 @@ export default function ProjectDetailPage() {
         ) : project ? (
           <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-12 space-y-16">
             <Link
-              to="/projects"
+              to={backPath}
               className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] opacity-65 hover:opacity-100"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Projects</span>
+              <span>{backLabel}</span>
             </Link>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
               <div className="lg:col-span-5 space-y-6">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
-                  {project.category?.name}
-                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
+                    {project.category?.name}
+                  </p>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.18em] border ${
+                      isOngoing
+                        ? 'bg-[#1E1B18] text-[#C9A45C] border-[#C9A45C]/50'
+                        : 'bg-[var(--color-surface)] text-[#1E1B18] border-black/15'
+                    }`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${isOngoing ? 'bg-[#C9A45C]' : 'bg-[#B8924A]'}`} />
+                    {isOngoing ? 'Ongoing Project' : 'Completed'}
+                  </span>
+                </div>
                 <h1 className="font-heading text-4xl sm:text-6xl uppercase leading-tight">
                   {project.title}
                 </h1>
@@ -77,7 +107,9 @@ export default function ProjectDetailPage() {
                     <div className="flex items-start gap-2">
                       <Calendar className="w-4 h-4 text-[var(--color-secondary)] shrink-0 mt-0.5" />
                       <div>
-                        <span className="block text-[10px] uppercase opacity-50">Completed</span>
+                        <span className="block text-[10px] uppercase opacity-50">
+                          {project.status === 'ongoing' ? 'Expected Completion' : 'Completed'}
+                        </span>
                         <span>{project.completionDate}</span>
                       </div>
                     </div>

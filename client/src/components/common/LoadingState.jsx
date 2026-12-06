@@ -2,9 +2,20 @@ import { AlertTriangle, Inbox } from 'lucide-react';
 
 export function LoadingState({ message = 'Loading studio experience...' }) {
   return (
-    <div className="min-h-[55vh] flex flex-col items-center justify-center px-6 py-24 text-center">
-      <div className="w-10 h-10 rounded-full border-2 border-[var(--color-secondary)]/30 border-t-[var(--color-secondary)] animate-spin mb-4" />
-      <p className="text-xs uppercase tracking-[0.22em] opacity-60">{message}</p>
+    <div
+      className="min-h-[55vh] flex flex-col items-center justify-center px-6 py-24 text-center"
+      role="status"
+      aria-live="polite"
+    >
+      {/* Architectural drafting-line indicator */}
+      <div className="relative flex items-center justify-center w-24 mb-5">
+        <span className="block h-[1px] w-full bg-[#1E1B18]/15" />
+        <span className="absolute inset-x-4 h-[1px] bg-gradient-to-r from-transparent via-[#B8924A] to-transparent animate-pulse" />
+        <span className="relative z-10 w-2 h-2 rotate-45 border border-[#B8924A] bg-[#FAF8F5]" />
+      </div>
+      <p className="text-[11px] uppercase tracking-[0.26em] text-[#1E1B18]/60 font-medium">
+        {message}
+      </p>
     </div>
   );
 }

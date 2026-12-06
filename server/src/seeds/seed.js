@@ -120,7 +120,7 @@ const seed = async () => {
             { label: 'General & Consultations', email: 'hello@prikshitainteriors.com' },
             { label: 'Industrial & Commercial', email: 'projects@prikshitainteriors.com' },
           ],
-          whatsappNumber: '+919811045210',
+          whatsappNumber: '+918651480201',
           businessHours: 'Mon – Sat: 10:00 AM – 7:00 PM | Sunday by Prior Appointment',
           googleMapsEmbedUrl:
             'https://www.google.com/maps?q=1st+Floor,+D+159,+D+Block,+Sector+7,+Noida,+Uttar+Pradesh+201301&output=embed',
@@ -157,7 +157,17 @@ const seed = async () => {
         title: 'Main Header Navigation',
         items: [
           { label: 'HOME', url: '/', pageSlug: 'home', order: 0, isVisible: true },
-          { label: 'PROJECTS', url: '/projects', pageSlug: 'projects', order: 1, isVisible: true },
+          {
+            label: 'PROJECTS',
+            url: '/projects',
+            pageSlug: 'projects',
+            order: 1,
+            isVisible: true,
+            children: [
+              { label: 'Ongoing Projects', url: '/projects/ongoing', order: 0, isVisible: true },
+              { label: 'Completed Projects', url: '/projects/completed', order: 1, isVisible: true },
+            ],
+          },
           {
             label: 'SERVICES',
             url: '/services',
@@ -286,6 +296,7 @@ const seed = async () => {
         'Conceived as a tranquil urban retreat, Serra Niche layers organic plaster curves, monolithic travertine dining surfaces, and bespoke woven lighting to create effortless spatial continuity from dawn to dusk.',
       location: 'DLF Camellias, Gurugram',
       completionDate: 'October 2025',
+      status: 'completed',
       clientName: 'Private Family Residence',
       areaSize: '4,200 sq.ft',
       mainImage: MEDIA.homeDining,
@@ -318,6 +329,7 @@ const seed = async () => {
         'Every threshold inside Aurelia Sanctuary balances warm architectural timber ribs with soft daylight filtering through raw linen drapery, uniting custom joinery with tactile stonework.',
       location: 'Vasant Vihar, New Delhi',
       completionDate: 'August 2025',
+      status: 'completed',
       clientName: 'The Malhotra Residence',
       areaSize: '5,800 sq.ft',
       mainImage: MEDIA.aboutBedroom,
@@ -348,6 +360,7 @@ const seed = async () => {
         'Prikshita Interiors reimagined industrial workflow by harmonizing heavy-duty 4mm self-leveling polyurethane flooring with sound-attenuated supervisory cabins, ergonomic ESD workstations, and daylight-calibrated 500-lux LED fixtures.',
       location: 'IMT Manesar, Haryana',
       completionDate: 'January 2026',
+      status: 'completed',
       clientName: 'Kinetix Robotics India',
       areaSize: '45,000 sq.ft',
       mainImage: MEDIA.industrial,
@@ -378,6 +391,7 @@ const seed = async () => {
         'Designed for executive poise and fluid collaboration, the Vanguard Atelier integrates a sculptural reception foyer, timber-slatted acoustic boardrooms, and hospitality-grade lounge zones.',
       location: 'CyberHub Tower B, Gurugram',
       completionDate: 'November 2025',
+      status: 'completed',
       clientName: 'Vanguard Capital Partners',
       areaSize: '18,500 sq.ft',
       mainImage: MEDIA.commercial,
@@ -396,6 +410,68 @@ const seed = async () => {
       seo: {
         metaTitle: 'Vanguard Executive Atelier | Commercial Interior | Prikshita Interiors',
         metaDescription: 'Luxury corporate headquarters and showroom interior in Gurugram.',
+      },
+    },
+    {
+      title: 'The Solitaire Sky Penthouse',
+      slug: 'the-solitaire-sky-penthouse',
+      category: categoryMap['home-interior']._id,
+      shortDescription:
+        'Currently in bespoke millwork execution — a 6,400 sq.ft duplex sky residence uniting bookmatched travertine, bronze joinery, and private terrace pavilions.',
+      description:
+        'Now in advanced turnkey fit-out, The Solitaire Sky Penthouse pairs double-height limewash walls with custom white-oak architectural paneling, hidden pocket doors, and circadian warm-dim architectural lighting.',
+      location: 'Sector 44, Noida',
+      completionDate: 'Q2 2027 (In Execution)',
+      status: 'ongoing',
+      clientName: 'Private Residence Commission',
+      areaSize: '6,400 sq.ft',
+      mainImage: MEDIA.heroSwiperResidential,
+      gallery: [
+        { url: MEDIA.heroSwiperResidential, caption: 'Double-Height Living Salon Fit-Out' },
+        { url: MEDIA.residentialBathStudy, caption: 'Private Study & Stone Bath Mockup' },
+      ],
+      materialsUsed: ['Bookmatched Roman Travertine', 'White Oak Veneer', 'Burnished Bronze', 'Mineral Plaster'],
+      specifications: [
+        { label: 'Current Phase', value: 'Bespoke Joinery & Marble Installation' },
+        { label: 'Scope', value: 'Complete Turnkey Interior & Terrace Pavilion' },
+      ],
+      isFeatured: true,
+      isPublished: true,
+      order: 4,
+      seo: {
+        metaTitle: 'The Solitaire Sky Penthouse | Ongoing Project | Prikshita Interiors',
+        metaDescription: 'Ongoing luxury duplex penthouse interior in Noida by Prikshita Interiors.',
+      },
+    },
+    {
+      title: 'Meridian Corporate Hub Wing B',
+      slug: 'meridian-corporate-hub-wing-b',
+      category: categoryMap['commercial-interior']._id,
+      shortDescription:
+        'Active 28,000 sq.ft corporate floor-plate transformation featuring acoustic executive boardrooms, collaborative townhall amphitheater, and biophilic lounges.',
+      description:
+        'Currently under MEP coordination and acoustic timber ceiling installation, Meridian Corporate Hub Wing B redefines workplace ergonomics with modular acoustic glass pods and warm walnut executive suites.',
+      location: 'Udyog Vihar Phase II, Gurugram',
+      completionDate: 'Q1 2027 (In Execution)',
+      status: 'ongoing',
+      clientName: 'Meridian Advisory Group',
+      areaSize: '28,000 sq.ft',
+      mainImage: MEDIA.corporateBoardroom,
+      gallery: [
+        { url: MEDIA.corporateBoardroom, caption: 'Executive Boardroom Acoustic Timber Shell' },
+        { url: MEDIA.beforeCorporate, caption: 'Bare Shell Pre-Fitout Survey' },
+      ],
+      materialsUsed: ['Smoked Walnut Acoustic Slats', 'Double-Glazed Switchable Glass', 'Brushed Steel', 'Bouclé Contract Seating'],
+      specifications: [
+        { label: 'Current Phase', value: 'MEP Commissioning & Acoustic Ceiling Works' },
+        { label: 'Workstations', value: '210 Ergonomic Bays + 6 Boardrooms' },
+      ],
+      isFeatured: false,
+      isPublished: true,
+      order: 5,
+      seo: {
+        metaTitle: 'Meridian Corporate Hub Wing B | Ongoing Commercial Project | Prikshita Interiors',
+        metaDescription: 'Ongoing 28,000 sq.ft corporate interior commission in Gurugram.',
       },
     },
   ];

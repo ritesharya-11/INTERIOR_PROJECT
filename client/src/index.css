@@ -179,3 +179,66 @@ body {
 .admin-sidebar-scroll::-webkit-scrollbar-thumb {
   background: rgba(184, 146, 74, 0.35);
 }
+
+/* Bespoke Architectural Studio Loader Animations */
+@keyframes archDrawStroke {
+  from {
+    stroke-dashoffset: var(--dash-length, 400);
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes archGlowReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes archTextRise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.arch-draw {
+  stroke-dasharray: var(--dash-length, 400);
+  stroke-dashoffset: var(--dash-length, 400);
+  animation: archDrawStroke var(--draw-duration, 1.3s) cubic-bezier(0.22, 1, 0.36, 1)
+    var(--draw-delay, 0s) forwards;
+}
+
+.arch-glow {
+  opacity: 0;
+  transform-origin: center;
+  animation: archGlowReveal 1s ease-out 0.7s forwards;
+}
+
+.arch-rise {
+  opacity: 0;
+  animation: archTextRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--rise-delay, 0.25s) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arch-draw,
+  .arch-glow,
+  .arch-rise {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

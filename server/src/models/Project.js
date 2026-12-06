@@ -28,6 +28,12 @@ const projectSchema = new mongoose.Schema(
     completionDate: { type: String, trim: true, default: '' },
     clientName: { type: String, trim: true, default: '' },
     areaSize: { type: String, trim: true, default: '' },
+    status: {
+      type: String,
+      enum: ['ongoing', 'completed'],
+      default: 'completed',
+      index: true,
+    },
     mainImage: { type: String, trim: true, default: '' },
     mainImagePublicId: { type: String, trim: true, default: '' },
     gallery: { type: [mediaItemSchema], default: [] },

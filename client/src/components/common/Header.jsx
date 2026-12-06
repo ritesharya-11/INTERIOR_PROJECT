@@ -1,7 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown, ArrowRight, Plus, Minus } from 'lucide-react';
 import { useSite } from '../../context/SiteContext';
+
+const PROJECT_DROPDOWN_ITEMS = [
+  {
+    label: 'Ongoing Projects',
+    subtitle: 'Active sites & fit-out commissions',
+    url: '/projects/ongoing',
+  },
+  {
+    label: 'Completed Projects',
+    subtitle: 'Delivered architectural portfolio',
+    url: '/projects/completed',
+  },
+];
 
 export default function Header() {
   const { settings, navigation, categories, servicesByCategory } = useSite();
@@ -10,7 +23,12 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [mobileProjectsOpen, setMobileProjectsOpen] = useState(false);
   const [mobileCatSlug, setMobileCatSlug] = useState(null);
+
+  const projectsWrapperRef = useRef(null);
+  const projectsTriggerRef = useRef(null);
+  const projectMenuRefs = useRef([]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -23,6 +41,72 @@ export default function Header() {
     setMobileOpen(false);
     setOpenDropdown(null);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const isProjectsOpen = openDropdown === '__projects__';
+    if (!isProjectsOpen) return undefined;
+
+    const handleOutsideClick = (event) => {
+      if (projectsWrapperRef.current && !projectsWrapperRef.current.contains(event.target)) {
+        setOpenDropdown(null);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setOpenDropdown(null);
+        projectsTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('touchstart', handleOutsideClick, { passive: true });
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [openDropdown]);
+
+  const handleProjectsTriggerKeyDown = (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setOpenDropdown('__projects__');
+      requestAnimationFrame(() => projectMenuRefs.current[0]?.focus());
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpenDropdown('__projects__');
+      requestAnimationFrame(() =>
+        projectMenuRefs.current[PROJECT_DROPDOWN_ITEMS.length - 1]?.focus()
+      );
+    } else if (event.key === 'Escape') {
+      setOpenDropdown(null);
+    }
+  };
+
+  const handleProjectItemKeyDown = (event, idx) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const next = (idx + 1) % PROJECT_DROPDOWN_ITEMS.length;
+      projectMenuRefs.current[next]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const prev = (idx - 1 + PROJECT_DROPDOWN_ITEMS.length) % PROJECT_DROPDOWN_ITEMS.length;
+      projectMenuRefs.current[prev]?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      projectMenuRefs.current[0]?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      projectMenuRefs.current[PROJECT_DROPDOWN_ITEMS.length - 1]?.focus();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setOpenDropdown(null);
+      projectsTriggerRef.current?.focus();
+    }
+  };
 
   const headerItems = navigation?.header?.items || [];
   const cta = settings?.headerCta;
@@ -65,6 +149,109 @@ export default function Header() {
           {headerItems.map((item) => {
             const isServicesNav =
               item.url === '/services' || item.pageSlug === 'services' || item.label?.toUpperCase() === 'SERVICES';
+            const isProjectsNav =
+              item.url === '/projects' || item.pageSlug === 'projects' || item.label?.toUpperCase() === 'PROJECTS';
+
+            if (isProjectsNav) {
+              const isOpen = openDropdown === '__projects__';
+              const isProjectsActive = location.pathname.startsWith('/projects');
+
+              return (
+                <div key={item._id || item.label} ref={projectsWrapperRef} className="relative">
+                  <button
+                    ref={projectsTriggerRef}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setOpenDropdown((prev) => (prev === '__projects__' ? null : '__projects__'))}
+                    onKeyDown={handleProjectsTriggerKeyDown}
+                    className={`flex items-center gap-1 text-[11px] font-medium tracking-[0.2em] uppercase py-2 hover:opacity-75 transition-opacity cursor-pointer ${
+                      isProjectsActive
+                        ? 'underline underline-offset-8 decoration-[#C9A45C]'
+                        : ''
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-[#B8924A] transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {/* Architectural Projects Dropdown */}
+                  <div
+                    role="menu"
+                    aria-label="Projects Portfolio Categories"
+                    className={`absolute left-0 top-full pt-2.5 w-72 max-w-[calc(100vw-2rem)] transition-all duration-200 origin-top ${
+                      isOpen
+                        ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+                        : 'opacity-0 -translate-y-1 scale-[0.98] pointer-events-none'
+                    }`}
+                  >
+                    <div className="bg-[var(--color-bg)] text-[var(--color-text)] border border-[#B8924A]/40 shadow-[0_22px_50px_-18px_rgba(30,27,24,0.28)] overflow-hidden">
+                      <div className="h-[2px] w-full bg-gradient-to-r from-[#B8924A] via-[#C9A45C] to-transparent" />
+                      <div className="py-1.5 divide-y divide-black/5">
+                        {PROJECT_DROPDOWN_ITEMS.map((sub, idx) => {
+                          const isSelected = location.pathname === sub.url;
+                          return (
+                            <Link
+                              key={sub.url}
+                              ref={(el) => {
+                                projectMenuRefs.current[idx] = el;
+                              }}
+                              to={sub.url}
+                              role="menuitem"
+                              tabIndex={isOpen ? 0 : -1}
+                              onClick={() => setOpenDropdown(null)}
+                              onKeyDown={(e) => handleProjectItemKeyDown(e, idx)}
+                              className={`group/proj flex items-center justify-between gap-3 px-5 py-3.5 transition-colors outline-none focus-visible:bg-[var(--color-surface)] ${
+                                isSelected
+                                  ? 'bg-[var(--color-surface)] text-[#1E1B18]'
+                                  : 'hover:bg-[var(--color-surface)]/80 text-[var(--color-text)]'
+                              }`}
+                            >
+                              <div className="min-w-0 space-y-0.5">
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    aria-hidden="true"
+                                    className={`w-1.5 h-1.5 rotate-45 transition-colors ${
+                                      isSelected
+                                        ? 'bg-[#B8924A]'
+                                        : 'border border-[#B8924A]/65 group-hover/proj:bg-[#B8924A]'
+                                    }`}
+                                  />
+                                  <span
+                                    className={`text-[11px] font-medium uppercase tracking-[0.18em] transition-colors ${
+                                      isSelected
+                                        ? 'text-[#B8924A] font-semibold'
+                                        : 'group-hover/proj:text-[#B8924A]'
+                                    }`}
+                                  >
+                                    {sub.label}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-[#7A6F64] pl-3.5 truncate">
+                                  {sub.subtitle}
+                                </p>
+                              </div>
+                              <ArrowRight
+                                className={`w-3.5 h-3.5 shrink-0 transition-all ${
+                                  isSelected
+                                    ? 'text-[#B8924A] opacity-100'
+                                    : 'text-[#B8924A] opacity-40 group-hover/proj:opacity-100 group-hover/proj:translate-x-0.5'
+                                }`}
+                              />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+
             const hasChildren = (item.children && item.children.length > 0) || (isServicesNav && categories.length > 0);
 
             if (hasChildren) {
@@ -237,6 +424,59 @@ export default function Header() {
           {headerItems.map((item) => {
             const isServicesNav =
               item.url === '/services' || item.pageSlug === 'services' || item.label?.toUpperCase() === 'SERVICES';
+            const isProjectsNav =
+              item.url === '/projects' || item.pageSlug === 'projects' || item.label?.toUpperCase() === 'PROJECTS';
+
+            if (isProjectsNav) {
+              const isProjectsActive = location.pathname.startsWith('/projects');
+              return (
+                <div key={item._id || item.label} className="border-b border-black/10 pb-3">
+                  <button
+                    type="button"
+                    aria-expanded={mobileProjectsOpen}
+                    onClick={() => setMobileProjectsOpen((prev) => !prev)}
+                    className="w-full flex items-center justify-between text-left py-1 cursor-pointer"
+                  >
+                    <span
+                      className={`text-xs font-semibold tracking-[0.2em] uppercase ${
+                        isProjectsActive ? 'text-[#B8924A]' : ''
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                    <span className="p-1 text-[#B8924A]">
+                      {mobileProjectsOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    </span>
+                  </button>
+
+                  {mobileProjectsOpen && (
+                    <div className="mt-2.5 pl-3 border-l border-[#C9A45C]/50 space-y-1.5">
+                      {PROJECT_DROPDOWN_ITEMS.map((sub) => {
+                        const isSelected = location.pathname === sub.url;
+                        return (
+                          <Link
+                            key={sub.url}
+                            to={sub.url}
+                            onClick={() => setMobileOpen(false)}
+                            className={`flex items-center justify-between py-2 px-2.5 text-xs transition-colors ${
+                              isSelected
+                                ? 'bg-[var(--color-surface)] text-[#B8924A] font-semibold'
+                                : 'text-[#1E1B18]/85 hover:bg-[var(--color-surface)]/70 hover:text-[#B8924A]'
+                            }`}
+                          >
+                            <div>
+                              <span className="block uppercase tracking-[0.14em]">{sub.label}</span>
+                              <span className="block text-[11px] opacity-65 mt-0.5">{sub.subtitle}</span>
+                            </div>
+                            <ArrowRight className="w-3.5 h-3.5 text-[#B8924A]" />
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            }
 
             if (isServicesNav && categories.length > 0) {
               return (

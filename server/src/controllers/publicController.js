@@ -258,6 +258,11 @@ export const getProjects = async (req, res, next) => {
   try {
     const filter = { isPublished: true };
     if (req.query.featured === 'true') filter.isFeatured = true;
+    if (req.query.status === 'ongoing') {
+      filter.status = 'ongoing';
+    } else if (req.query.status === 'completed') {
+      filter.status = { $ne: 'ongoing' };
+    }
     if (req.query.categorySlug) {
       const cat = await ServiceCategory.findOne({
         slug: req.query.categorySlug.toLowerCase().trim(),

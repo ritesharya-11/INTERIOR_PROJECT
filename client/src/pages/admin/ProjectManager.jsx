@@ -15,6 +15,7 @@ const EMPTY_PROJECT = {
   description: '',
   location: '',
   completionDate: '',
+  status: 'completed',
   clientName: '',
   areaSize: '',
   mainImage: '',
@@ -36,6 +37,7 @@ export default function ProjectManager() {
   const [saving, setSaving] = useState(false);
   const [modal, setModal] = useState(null);
   const [materialsText, setMaterialsText] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const loadAll = useCallback(async () => {
@@ -68,6 +70,7 @@ export default function ProjectManager() {
     setModal({
       ...EMPTY_PROJECT,
       ...p,
+      status: p.status || 'completed',
       category: p.category?._id || p.category || '',
       seo: p.seo || { metaTitle: '', metaDescription: '', ogImage: '' },
     });
@@ -138,49 +141,93 @@ export default function ProjectManager() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((p) => (
-            <div key={p._id} className="admin-card admin-card-hover flex flex-col">
-              <div className="aspect-square bg-[#EFE9E1] relative overflow-hidden border-b border-[#1E1B18]/10">
-                {p.mainImage && <img src={p.mainImage} alt={p.title} className="w-full h-full object-cover" />}
-                <div className="absolute top-3 left-3 flex gap-1.5">
-                  {p.isFeatured && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#B8924A] text-[#171411] text-[10px] font-semibold uppercase tracking-[0.16em]">
-                      <Star className="w-2.5 h-2.5 fill-current" /> Featured
-                    </span>
-                  )}
-                  <span className={p.isPublished ? 'admin-badge-live' : 'admin-badge-draft'}>
-                    {p.isPublished ? 'Published' : 'Draft'}
-                  </span>
-                </div>
-              </div>
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A] font-semibold">
-                    {p.category?.name}
-                  </p>
-                  <h3 className="font-heading text-2xl font-normal text-[#1E1B18] mt-1 leading-snug">
-                    {p.title}
-                  </h3>
-                  {p.location && (
-                    <p className="text-xs text-[#7A6F64] flex items-center gap-1.5 mt-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#B8924A]" /> {p.location}
-                    </p>
-                  )}
-                </div>
-                {canEdit && (
-                  <div className="flex justify-end gap-2 pt-3 border-t border-[#1E1B18]/10">
-                    <button onClick={() => openEdit(p)} className="admin-btn-outline py-1.5 px-3">
-                      <Edit3 className="w-3.5 h-3.5 text-[#B8924A]" /> Edit
-                    </button>
-                    <button onClick={() => setDeleteTarget(p)} className="admin-btn-danger">
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'all', label: `All (${projects.length})` },
+              {
+                id: 'ongoing',
+                label: `Ongoing (${projects.filter((p) => p.status === 'ongoing').length})`,
+              },
+              {
+                id: 'completed',
+                label: `Completed (${projects.filter((p) => p.status !== 'ongoing').length})`,
+              },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] border transition-colors ${
+                  statusFilter === tab.id
+                    ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
+                    : 'bg-white text-[#1E1B18] border-[#1E1B18]/15 hover:border-[#B8924A]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {projects
+              .filter((p) => {
+                if (statusFilter === 'ongoing') return p.status === 'ongoing';
+                if (statusFilter === 'completed') return p.status !== 'ongoing';
+                return true;
+              })
+              .map((p) => (
+                <div key={p._id} className="admin-card admin-card-hover flex flex-col">
+                  <div className="aspect-square bg-[#EFE9E1] relative overflow-hidden border-b border-[#1E1B18]/10">
+                    {p.mainImage && <img src={p.mainImage} alt={p.title} className="w-full h-full object-cover" />}
+                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                      {p.isFeatured && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#B8924A] text-[#171411] text-[10px] font-semibold uppercase tracking-[0.16em]">
+                          <Star className="w-2.5 h-2.5 fill-current" /> Featured
+                        </span>
+                      )}
+                      <span
+                        className={`px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${
+                          p.status === 'ongoing'
+                            ? 'bg-amber-950/90 text-[#E7C882] border border-[#C9A45C]/40'
+                            : 'bg-[#1E1B18]/85 text-[#FAF8F5]'
+                        }`}
+                      >
+                        {p.status === 'ongoing' ? 'Ongoing' : 'Completed'}
+                      </span>
+                      <span className={p.isPublished ? 'admin-badge-live' : 'admin-badge-draft'}>
+                        {p.isPublished ? 'Published' : 'Draft'}
+                      </span>
+                    </div>
                   </div>
-                )}
-              </div>
-            </div>
-          ))}
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.22em] text-[#B8924A] font-semibold">
+                        {p.category?.name}
+                      </p>
+                      <h3 className="font-heading text-2xl font-normal text-[#1E1B18] mt-1 leading-snug">
+                        {p.title}
+                      </h3>
+                      {p.location && (
+                        <p className="text-xs text-[#7A6F64] flex items-center gap-1.5 mt-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-[#B8924A]" /> {p.location}
+                        </p>
+                      )}
+                    </div>
+                    {canEdit && (
+                      <div className="flex justify-end gap-2 pt-3 border-t border-[#1E1B18]/10">
+                        <button onClick={() => openEdit(p)} className="admin-btn-outline py-1.5 px-3">
+                          <Edit3 className="w-3.5 h-3.5 text-[#B8924A]" /> Edit
+                        </button>
+                        <button onClick={() => setDeleteTarget(p)} className="admin-btn-danger">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+          </div>
         </div>
       )}
 
@@ -249,11 +296,25 @@ export default function ProjectManager() {
                   />
                 </div>
                 <div>
-                  <label className="admin-label">Completion Date</label>
+                  <label className="admin-label">Project Status *</label>
+                  <select
+                    required
+                    value={modal.status || 'completed'}
+                    onChange={(e) => setModal({ ...modal, status: e.target.value })}
+                    className="admin-input"
+                  >
+                    <option value="completed">Completed Project</option>
+                    <option value="ongoing">Ongoing Project</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="admin-label">
+                    {modal.status === 'ongoing' ? 'Expected Completion' : 'Completion Date'}
+                  </label>
                   <input
                     value={modal.completionDate || ''}
                     onChange={(e) => setModal({ ...modal, completionDate: e.target.value })}
-                    placeholder="January 2026"
+                    placeholder={modal.status === 'ongoing' ? 'Q2 2027 (In Execution)' : 'January 2026'}
                     className="admin-input"
                   />
                 </div>

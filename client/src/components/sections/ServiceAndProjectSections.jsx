@@ -464,13 +464,19 @@ export function FeaturedProjectsSection({ section }) {
                 to={`/projects/${proj.slug}`}
                 className="group bg-white/70 border border-black/10 hover:border-[var(--color-secondary)]/60 transition-all"
               >
-                <div className="aspect-[4/3] overflow-hidden bg-black/5">
+                <div className="aspect-[4/3] overflow-hidden bg-black/5 relative">
                   {proj.mainImage && (
                     <img
                       src={proj.mainImage}
                       alt={proj.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
+                  )}
+                  {proj.status === 'ongoing' && (
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#171411]/90 border border-[#C9A45C]/45 text-[#C9A45C] text-[10px] font-semibold uppercase tracking-[0.16em]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#C9A45C] animate-pulse" />
+                      Ongoing
+                    </span>
                   )}
                 </div>
                 <div className="p-6 space-y-3">
