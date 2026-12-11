@@ -89,13 +89,13 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
 
       <Header />
 
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[72px] sm:pt-20">
         {/* Breadcrumb & Status Switcher Bar */}
         <div className="bg-[var(--color-surface)]/75 border-b border-black/10">
-          <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-3.5 flex flex-wrap items-center justify-between gap-4">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em]"
+              className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em]"
             >
               <Link
                 to="/"
@@ -119,7 +119,7 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to="/projects/ongoing"
-                className={`px-3.5 py-1 text-[10px] uppercase tracking-[0.18em] border transition-colors ${
+                className={`px-3 sm:px-3.5 py-1.5 text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors ${
                   normalizedStatus === 'ongoing'
                     ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
                     : 'bg-white/80 text-[#1E1B18] border-black/15 hover:border-[#B8924A]'
@@ -129,7 +129,7 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
               </Link>
               <Link
                 to="/projects/completed"
-                className={`px-3.5 py-1 text-[10px] uppercase tracking-[0.18em] border transition-colors ${
+                className={`px-3 sm:px-3.5 py-1.5 text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors ${
                   normalizedStatus === 'completed'
                     ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
                     : 'bg-white/80 text-[#1E1B18] border-black/15 hover:border-[#B8924A]'
@@ -139,7 +139,7 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
               </Link>
               <Link
                 to="/projects"
-                className="px-3.5 py-1 text-[10px] uppercase tracking-[0.18em] border bg-white/80 text-[#1E1B18] border-black/15 hover:border-[#B8924A] transition-colors"
+                className="px-3 sm:px-3.5 py-1.5 text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border bg-white/80 text-[#1E1B18] border-black/15 hover:border-[#B8924A] transition-colors"
               >
                 All Works
               </Link>
@@ -148,7 +148,7 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
         </div>
 
         {/* Architectural Header Banner */}
-        <section className="relative min-h-[42vh] flex items-center justify-center text-white bg-[#1E1B18] py-16 overflow-hidden">
+        <section className="relative min-h-[34vh] sm:min-h-[42vh] flex items-center justify-center text-white bg-[#1E1B18] py-12 sm:py-16 overflow-hidden">
           {heroImage && (
             <img
               src={heroImage}
@@ -160,30 +160,30 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-b from-[#171411]/65 via-[#1E1B18]/75 to-[#171411]/90"
           />
-          <div className="relative z-10 max-w-4xl mx-auto px-6 text-center space-y-4">
-            <p className="text-[11px] uppercase tracking-[0.26em] text-[#C9A45C] font-medium">
+          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-3 sm:space-y-4">
+            <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.26em] text-[#C9A45C] font-medium">
               {meta.eyebrow}
             </p>
             <EditorialHeading
               text={meta.heading}
               italicWord={meta.italicWord}
-              className="text-4xl sm:text-6xl lg:text-7xl uppercase text-[#FAF8F5]"
+              className="text-[2.15rem] sm:text-6xl lg:text-7xl uppercase text-[#FAF8F5]"
             />
-            <p className="text-sm text-[#FAF8F5]/80 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#FAF8F5]/80 max-w-2xl mx-auto leading-relaxed">
               {meta.subtitle}
             </p>
           </div>
         </section>
 
         {/* Portfolio Grid & Category Filters */}
-        <section className="py-16 sm:py-24 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        <section className="py-12 sm:py-20 lg:py-24 max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
           {!loading && !error && categories.length > 0 && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 pb-6">
-              <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 pb-5 sm:pb-6">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setActiveCat('all')}
-                  className={`px-4 py-2 text-[11px] uppercase tracking-[0.18em] border transition-colors cursor-pointer ${
+                  className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
                     activeCat === 'all'
                       ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
                       : 'border-black/15 hover:border-[#B8924A]'
@@ -196,7 +196,7 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
                     key={cat._id}
                     type="button"
                     onClick={() => setActiveCat(cat.slug)}
-                    className={`px-4 py-2 text-[11px] uppercase tracking-[0.18em] border transition-colors cursor-pointer ${
+                    className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
                       activeCat === cat.slug
                         ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
                         : 'border-black/15 hover:border-[#B8924A]'
@@ -219,7 +219,7 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
           ) : filtered.length === 0 ? (
             <EmptyState title={meta.emptyTitle} description={meta.emptyDescription} />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
               {filtered.map((proj) => (
                 <Link
                   key={proj._id}

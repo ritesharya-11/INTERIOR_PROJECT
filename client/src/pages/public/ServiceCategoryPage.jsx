@@ -50,12 +50,12 @@ export default function ServiceCategoryPage() {
 
       <Header />
 
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[72px] sm:pt-20">
         {/* Breadcrumbs & Practice Switcher */}
         {!loading && !error && data?.category && (
           <div className="bg-[var(--color-surface)]/75 border-b border-black/10">
-            <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-3.5 flex flex-wrap items-center justify-between gap-4">
-              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em]">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+              <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em]">
                 <Link to="/" className="opacity-60 hover:opacity-100 hover:text-[var(--color-secondary)]">
                   Home
                 </Link>
@@ -75,7 +75,7 @@ export default function ServiceCategoryPage() {
                       <Link
                         key={cat._id}
                         to={`/services/${cat.slug}`}
-                        className={`px-3 py-1 text-[10px] uppercase tracking-[0.18em] border transition-colors ${
+                        className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors ${
                           isCurrent
                             ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
                             : 'bg-white/80 text-[#1E1B18] border-black/15 hover:border-[#B8924A]'
@@ -104,7 +104,7 @@ export default function ServiceCategoryPage() {
         ) : (
           <>
             {/* Dynamic Category Hero */}
-            <section className="relative min-h-[54vh] flex items-center justify-center text-white bg-[#1E1B18] py-16">
+            <section className="relative min-h-[40vh] sm:min-h-[54vh] flex items-center justify-center text-white bg-[#1E1B18] py-12 sm:py-16 overflow-hidden">
               {data.category.bannerImage && (
                 <img
                   src={data.category.bannerImage}
@@ -112,27 +112,27 @@ export default function ServiceCategoryPage() {
                   className="absolute inset-0 w-full h-full object-cover opacity-50"
                 />
               )}
-              <div className="relative z-10 max-w-4xl mx-auto px-6 text-center space-y-4">
-                <p className="text-[11px] uppercase tracking-[0.24em] text-[#C9A45C]">
+              <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-3 sm:space-y-4">
+                <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.24em] text-[#C9A45C]">
                   {data.category.tagline}
                 </p>
-                <h1 className="font-heading text-5xl sm:text-7xl uppercase">
+                <h1 className="font-heading text-[2.15rem] sm:text-6xl lg:text-7xl uppercase">
                   {data.category.name}
                 </h1>
-                <p className="text-sm text-white/80 max-w-2xl mx-auto">
+                <p className="text-xs sm:text-sm text-white/80 max-w-2xl mx-auto">
                   {data.category.description}
                 </p>
               </div>
             </section>
 
             {/* Subcategories Grid */}
-            <section className="py-20 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/10 pb-6">
+            <section className="py-12 sm:py-20 max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-black/10 pb-5 sm:pb-6">
                 <div>
                   <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
                     Specializations
                   </p>
-                  <h2 className="font-heading text-4xl uppercase mt-1">
+                  <h2 className="font-heading text-[1.85rem] sm:text-4xl uppercase mt-1">
                     {data.category.name} Services ({data.services?.length || 0})
                   </h2>
                 </div>
@@ -145,7 +145,7 @@ export default function ServiceCategoryPage() {
               {data.services?.length === 0 ? (
                 <EmptyState title="No services published in this category yet" />
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                   {data.services.map((svc) => (
                     <Link
                       key={svc._id}
@@ -166,7 +166,7 @@ export default function ServiceCategoryPage() {
                           </span>
                         )}
                       </div>
-                      <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                         <div className="space-y-2">
                           <h3 className="font-heading text-2xl group-hover:text-[var(--color-secondary)] transition-colors">
                             {svc.title}
@@ -175,9 +175,9 @@ export default function ServiceCategoryPage() {
                             {svc.shortDescription || svc.description}
                           </p>
                         </div>
-                        <div className="pt-3 border-t border-black/10 flex items-center justify-between text-[10px] uppercase tracking-[0.18em]">
-                          <span className="opacity-60">{svc.timeline || 'Turnkey Delivery'}</span>
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--color-secondary)] group-hover:gap-2.5 transition-all">
+                        <div className="pt-3 border-t border-black/10 flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.18em]">
+                          <span className="opacity-60 truncate">{svc.timeline || 'Turnkey Delivery'}</span>
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--color-secondary)] group-hover:gap-2.5 transition-all shrink-0">
                             View Details <ArrowRight className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -188,9 +188,9 @@ export default function ServiceCategoryPage() {
               )}
 
               {data.projects?.length > 0 && (
-                <div className="pt-12 border-t border-black/10 space-y-8">
-                  <h2 className="font-heading text-4xl uppercase">Related Projects</h2>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="pt-10 sm:pt-12 border-t border-black/10 space-y-6 sm:space-y-8">
+                  <h2 className="font-heading text-[1.85rem] sm:text-4xl uppercase">Related Projects</h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                     {data.projects.map((proj) => (
                       <Link
                         key={proj._id}

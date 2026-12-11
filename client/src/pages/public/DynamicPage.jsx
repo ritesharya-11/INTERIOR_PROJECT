@@ -61,10 +61,10 @@ export default function DynamicPage({ forcedSlug = '', isPreview = false }) {
       )}
 
       {isPreview && (
-        <div className="fixed bottom-4 left-4 z-[90] bg-[#1E1B18] text-[#FAF8F5] px-4 py-2 rounded-full shadow-lg border border-[#C9A45C]/60 text-xs flex items-center gap-3">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-          <span>Admin Live Preview ({page?.status || 'draft'})</span>
-          <Link to="/admin/pages" className="underline text-[#C9A45C]">
+        <div className="fixed bottom-4 left-4 z-[90] max-w-[calc(100vw-5.5rem)] bg-[#1E1B18] text-[#FAF8F5] px-3.5 sm:px-4 py-2 rounded-full shadow-lg border border-[#C9A45C]/60 text-[11px] sm:text-xs flex flex-wrap items-center gap-2 sm:gap-3">
+          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
+          <span className="truncate">Admin Live Preview ({page?.status || 'draft'})</span>
+          <Link to="/admin/pages" className="underline text-[#C9A45C] shrink-0">
             Back to CMS
           </Link>
         </div>
@@ -72,7 +72,7 @@ export default function DynamicPage({ forcedSlug = '', isPreview = false }) {
 
       <Header />
 
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-[72px] sm:pt-20">
         {loading ? (
           <LoadingState />
         ) : error ? (

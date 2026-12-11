@@ -31,6 +31,7 @@ export function HeroSection({ section }) {
   const [animate, setAnimate] = useState(true);
   const [manualTick, setManualTick] = useState(0);
   const dragStartX = useRef(null);
+  const dragStartY = useRef(null);
 
   const goNext = useCallback(() => {
     if (!hasSwiper) return;
@@ -66,16 +67,20 @@ export function HeroSection({ section }) {
   const handlePointerDown = (e) => {
     if (!hasSwiper) return;
     dragStartX.current = e.clientX;
+    dragStartY.current = e.clientY;
   };
 
   const handlePointerUp = (e) => {
     if (!hasSwiper || dragStartX.current === null) return;
-    const delta = e.clientX - dragStartX.current;
+    const deltaX = e.clientX - dragStartX.current;
+    const deltaY = dragStartY.current !== null ? e.clientY - dragStartY.current : 0;
     dragStartX.current = null;
-    if (delta < -40) {
+    dragStartY.current = null;
+    if (Math.abs(deltaX) < 40 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    if (deltaX < -40) {
       goNext();
       setManualTick((t) => t + 1);
-    } else if (delta > 40) {
+    } else if (deltaX > 40) {
       goPrev();
       setManualTick((t) => t + 1);
     }
@@ -87,8 +92,10 @@ export function HeroSection({ section }) {
     <section
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className={`relative w-full overflow-hidden flex items-center justify-center text-white select-none ${
-        fullHeight ? 'min-h-[calc(100vh-5rem)] py-16' : 'min-h-[54vh] py-16'
+      className={`relative w-full overflow-hidden flex items-center justify-center text-white select-none touch-pan-y ${
+        fullHeight
+          ? 'min-h-[calc(100svh-4.5rem)] sm:min-h-[calc(100svh-5rem)] py-12 sm:py-16'
+          : 'min-h-[44vh] sm:min-h-[54vh] py-12 sm:py-16'
       }`}
     >
       {/* Background Image / Right-to-Left Swiper Track */}
@@ -121,17 +128,21 @@ export function HeroSection({ section }) {
         style={{ opacity: overlayOpacity }}
       />
 
-      <div className="relative z-10 max-w-[1340px] mx-auto px-5 sm:px-8 lg:px-12 py-16 w-full">
+      <div
+        className={`relative z-10 max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-16 w-full ${
+          hasSwiper ? 'pb-20 sm:pb-24' : ''
+        }`}
+      >
         {c.eyebrow && (
-          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#E6CFA0] mb-6 text-center">
+          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#E6CFA0] mb-4 sm:mb-6 text-center">
             {c.eyebrow}
           </p>
         )}
 
         {/* Monumental Editorial 3-Line Composition (inspired by Sōl Haus reference) */}
-        <h1 className="font-heading font-normal tracking-tight leading-[0.94] text-5xl sm:text-7xl md:text-8xl lg:text-[6.8rem] uppercase">
+        <h1 className="font-heading font-normal tracking-tight leading-[0.95] text-[clamp(2.1rem,9.5vw,3.4rem)] sm:text-7xl md:text-8xl lg:text-[6.8rem] uppercase break-words">
           {c.headingLine1 && (
-            <span className="block text-left md:pl-8">{c.headingLine1}</span>
+            <span className="block text-center md:text-left md:pl-8">{c.headingLine1}</span>
           )}
           {c.headingLine2 && (
             <span className="block text-center md:pl-24 my-1">
@@ -143,14 +154,14 @@ export function HeroSection({ section }) {
           )}
         </h1>
 
-        <div className="mt-10 max-w-md mx-auto text-center space-y-6">
+        <div className="mt-7 sm:mt-10 max-w-md mx-auto text-center space-y-5 sm:space-y-6">
           {c.subtitle && (
             <p className="text-xs sm:text-sm leading-relaxed text-white/85 font-light">
               {c.subtitle}
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-center gap-8 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 pt-1 sm:pt-2">
             {c.primaryCtaLabel && (
               <Link
                 to={c.primaryCtaLink || '/contact'}
@@ -175,8 +186,8 @@ export function HeroSection({ section }) {
 
       {/* Swiper Controls & Category Indicators */}
       {hasSwiper && (
-        <div className="absolute bottom-6 left-0 right-0 z-20 max-w-[1340px] mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 sm:gap-6">
+        <div className="absolute bottom-4 sm:bottom-6 left-0 right-0 z-20 max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 pr-16 sm:pr-24 lg:pr-28 flex items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center flex-wrap sm:flex-nowrap gap-x-4 gap-y-2 sm:gap-6 min-w-0 flex-1">
             {slides.map((slide, sIdx) => {
               const isActive = activeDot === sIdx;
               const label = slide.caption || slide.alt || `Slide ${sIdx + 1}`;
@@ -189,16 +200,16 @@ export function HeroSection({ section }) {
                     setIndex(sIdx);
                     setManualTick((t) => t + 1);
                   }}
-                  className={`group text-left cursor-pointer transition-opacity ${
-                    isActive ? 'opacity-100' : 'opacity-50 hover:opacity-85'
+                  className={`group text-left cursor-pointer transition-opacity py-1 min-w-0 ${
+                    isActive ? 'opacity-100' : 'opacity-55 hover:opacity-85'
                   }`}
                 >
-                  <span className="block text-[10px] uppercase tracking-[0.2em] mb-1.5">
+                  <span className="block text-[9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.2em] mb-1.5 truncate max-w-[115px] sm:max-w-none">
                     0{sIdx + 1} · {label}
                   </span>
                   <span
                     className={`block h-[2px] transition-all duration-300 ${
-                      isActive ? 'w-14 sm:w-20 bg-[#C9A45C]' : 'w-8 sm:w-12 bg-white/40'
+                      isActive ? 'w-12 sm:w-20 bg-[#C9A45C]' : 'w-7 sm:w-12 bg-white/40'
                     }`}
                   />
                 </button>
@@ -244,14 +255,14 @@ export function AboutIntroSection({ section }) {
 
   return (
     <section
-      className={`py-20 sm:py-28 ${
+      className={`py-14 sm:py-20 lg:py-28 ${
         isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-9 sm:gap-12 lg:gap-14 items-start">
           {/* Left Editorial Column */}
-          <div className="lg:col-span-5 space-y-8 lg:pt-4">
+          <div className="lg:col-span-5 space-y-6 sm:space-y-8 lg:pt-4">
             {c.eyebrow && (
               <p className="text-[11px] uppercase tracking-[0.22em] opacity-55">
                 {c.eyebrow}
@@ -260,7 +271,7 @@ export function AboutIntroSection({ section }) {
             <EditorialHeading
               text={c.heading}
               italicWord={c.italicWord}
-              className="text-4xl sm:text-5xl lg:text-[3.6rem] uppercase"
+              className="text-[2rem] sm:text-5xl lg:text-[3.6rem] uppercase"
             />
             {c.body && (
               <p className="text-sm sm:text-base leading-relaxed opacity-75 max-w-md">
@@ -268,7 +279,7 @@ export function AboutIntroSection({ section }) {
               </p>
             )}
             {c.ctaLabel && (
-              <div className="pt-2">
+              <div className="pt-1 sm:pt-2">
                 <Link to={c.ctaLink || '/about'} className="editorial-link">
                   <span>{c.ctaLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -278,9 +289,15 @@ export function AboutIntroSection({ section }) {
           </div>
 
           {/* Right Dual Editorial Photography */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 grid grid-cols-12 gap-3.5 sm:gap-6 items-start">
             {primaryImg?.url && (
-              <div className="sm:col-span-7 aspect-[4/5] overflow-hidden bg-black/5">
+              <div
+                className={`${
+                  secondaryImg?.url
+                    ? 'col-span-7 aspect-[4/5]'
+                    : 'col-span-12 sm:col-span-8 aspect-[4/3] sm:aspect-[4/5]'
+                } overflow-hidden bg-black/5`}
+              >
                 <img
                   src={primaryImg.url}
                   alt={primaryImg.alt || c.heading || 'Studio Interior'}
@@ -289,7 +306,7 @@ export function AboutIntroSection({ section }) {
               </div>
             )}
             {secondaryImg?.url && (
-              <div className="sm:col-span-5 aspect-[4/3] sm:mt-8 overflow-hidden bg-black/5">
+              <div className="col-span-5 aspect-[4/5] sm:aspect-[4/3] mt-6 sm:mt-8 overflow-hidden bg-black/5">
                 <img
                   src={secondaryImg.url}
                   alt={secondaryImg.alt || 'Interior Detail'}
@@ -311,13 +328,13 @@ export function CompanyStorySection({ section }) {
 
   return (
     <section
-      className={`py-20 sm:py-24 border-t border-black/10 ${
+      className={`py-14 sm:py-20 lg:py-24 border-t border-black/10 ${
         isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-5">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-12 sm:space-y-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
+          <div className="lg:col-span-6 space-y-4 sm:space-y-5">
             {c.eyebrow && (
               <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
                 {c.eyebrow}
@@ -326,7 +343,7 @@ export function CompanyStorySection({ section }) {
             <EditorialHeading
               text={c.heading}
               italicWord={c.italicWord}
-              className="text-4xl sm:text-5xl uppercase"
+              className="text-[2rem] sm:text-5xl uppercase"
             />
             {c.historyTitle && (
               <h3 className="font-heading text-2xl pt-2">{c.historyTitle}</h3>
@@ -347,30 +364,30 @@ export function CompanyStorySection({ section }) {
         </div>
 
         {(c.missionText || c.visionText) && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 border-t border-b border-black/10 py-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 border-t border-b border-black/10 py-8 sm:py-10">
             {c.missionText && (
-              <div className="space-y-3">
+              <div className="space-y-2.5 sm:space-y-3">
                 <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
                   {c.missionTitle || 'OUR MISSION'}
                 </p>
-                <p className="font-heading text-2xl sm:text-3xl leading-snug">{c.missionText}</p>
+                <p className="font-heading text-xl sm:text-3xl leading-snug">{c.missionText}</p>
               </div>
             )}
             {c.visionText && (
-              <div className="space-y-3">
+              <div className="space-y-2.5 sm:space-y-3">
                 <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
                   {c.visionTitle || 'OUR VISION'}
                 </p>
-                <p className="font-heading text-2xl sm:text-3xl leading-snug">{c.visionText}</p>
+                <p className="font-heading text-xl sm:text-3xl leading-snug">{c.visionText}</p>
               </div>
             )}
           </div>
         )}
 
         {Array.isArray(c.values) && c.values.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {c.values.map((val, idx) => (
-              <div key={idx} className="space-y-2 border-l border-[var(--color-secondary)]/40 pl-5">
+              <div key={idx} className="space-y-2 border-l border-[var(--color-secondary)]/40 pl-4 sm:pl-5">
                 <span className="text-[10px] uppercase tracking-[0.2em] opacity-45">
                   0{idx + 1}
                 </span>
@@ -391,9 +408,9 @@ export function RichContentSection({ section }) {
   const isWarm = section.config?.backgroundTheme === 'warm';
 
   return (
-    <section className={`py-16 sm:py-24 ${isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'}`}>
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div className={`${img?.url ? 'lg:col-span-6' : 'lg:col-span-10'} space-y-5`}>
+    <section className={`py-12 sm:py-16 lg:py-24 ${isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'}`}>
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className={`${img?.url ? 'lg:col-span-6' : 'lg:col-span-10'} space-y-4 sm:space-y-5`}>
           {c.eyebrow && (
             <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
               {c.eyebrow}
@@ -402,7 +419,7 @@ export function RichContentSection({ section }) {
           <EditorialHeading
             text={c.heading}
             italicWord={c.italicWord}
-            className="text-3xl sm:text-5xl uppercase"
+            className="text-[1.85rem] sm:text-5xl uppercase"
           />
           {c.body && <p className="text-sm sm:text-base leading-relaxed opacity-80 whitespace-pre-line">{c.body}</p>}
           {Array.isArray(c.bullets) && c.bullets.length > 0 && (
@@ -437,12 +454,12 @@ export function RichContentSection({ section }) {
 export function MarqueeBannerSection({ section }) {
   const text = section.content?.text || 'CURATING UNIQUE, LUXURY EXPERIENCES';
   return (
-    <div className="bg-[var(--color-surface)] border-y border-black/10 py-5 overflow-hidden">
+    <div className="bg-[var(--color-surface)] border-y border-black/10 py-4 sm:py-5 overflow-hidden">
       <div className="animate-marquee flex items-center whitespace-nowrap">
         {Array.from({ length: 8 }).map((_, i) => (
           <span
             key={i}
-            className="font-heading text-3xl sm:text-5xl uppercase tracking-[0.06em] text-[var(--color-secondary)]/55 px-6 flex items-center gap-6"
+            className="font-heading text-2xl sm:text-4xl lg:text-5xl uppercase tracking-[0.06em] text-[var(--color-secondary)]/55 px-4 sm:px-6 flex items-center gap-4 sm:gap-6"
           >
             <span>{text}</span>
             <span className="text-base">•</span>

@@ -89,7 +89,7 @@ export default function WhatsAppSupport() {
   return (
     <div
       ref={wrapperRef}
-      className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-[90] flex flex-col items-end"
+      className="fixed bottom-4 right-4 sm:bottom-7 sm:right-7 z-[90] flex flex-col items-end"
     >
       {/* Premium Architectural WhatsApp Support Popup */}
       <div
@@ -98,25 +98,25 @@ export default function WhatsAppSupport() {
         aria-modal="false"
         aria-labelledby="whatsapp-concierge-heading"
         aria-hidden={!isOpen}
-        className={`mb-3.5 w-[min(calc(100vw-2.25rem),388px)] origin-bottom-right transition-all duration-300 ease-out ${
+        className={`mb-3 w-[min(calc(100vw-2rem),388px)] origin-bottom-right transition-all duration-300 ease-out ${
           isOpen
             ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
             : 'opacity-0 translate-y-3 scale-[0.96] pointer-events-none'
         }`}
       >
-        <div className="bg-[#FAF8F5] text-[#1E1B18] border border-[#B8924A]/45 shadow-[0_28px_70px_-18px_rgba(23,20,17,0.38)] overflow-hidden max-h-[calc(100vh-7.5rem)] flex flex-col">
+        <div className="bg-[#FAF8F5] text-[#1E1B18] border border-[#B8924A]/45 shadow-[0_28px_70px_-18px_rgba(23,20,17,0.38)] overflow-hidden max-h-[calc(100dvh-6.25rem)] sm:max-h-[calc(100vh-7.5rem)] flex flex-col">
           {/* Top Antique Gold Hairline */}
           <div className="h-[2px] w-full bg-gradient-to-r from-[#B8924A] via-[#C9A45C] to-[#25D366]" />
 
           {/* Branded Header */}
-          <div className="bg-[#1E1B18] text-[#FAF8F5] px-5 py-4 flex items-center justify-between gap-3 border-b border-[#C9A45C]/30 shrink-0">
+          <div className="bg-[#1E1B18] text-[#FAF8F5] px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 border-b border-[#C9A45C]/30 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               {settings?.logo ? (
                 <div className="bg-[#FAF8F5] px-2 py-1 border border-[#C9A45C]/40 shrink-0">
                   <img
                     src={settings.logo}
                     alt={settings.brandName || 'Prikshita Interiors'}
-                    className="h-7 w-auto max-w-[110px] object-contain"
+                    className="h-6 sm:h-7 w-auto max-w-[96px] sm:max-w-[110px] object-contain"
                   />
                 </div>
               ) : (
@@ -126,10 +126,10 @@ export default function WhatsAppSupport() {
               )}
 
               <div className="min-w-0">
-                <p className="font-heading text-base tracking-[0.06em] uppercase leading-tight truncate text-[#FAF8F5]">
+                <p className="font-heading text-sm sm:text-base tracking-[0.06em] uppercase leading-tight truncate text-[#FAF8F5]">
                   {settings?.brandName || 'Prikshita Interiors'}
                 </p>
-                <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-[#C9A45C] mt-0.5">
+                <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#C9A45C] mt-0.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#25D366] inline-block" />
                   <span>Studio Desk Active</span>
                 </p>
@@ -140,28 +140,28 @@ export default function WhatsAppSupport() {
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Close WhatsApp support popup"
-              className="p-1.5 text-[#FAF8F5]/70 hover:text-[#C9A45C] transition-colors cursor-pointer shrink-0"
+              className="p-2 text-[#FAF8F5]/70 hover:text-[#C9A45C] transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Scrollable Inquiry Content */}
-          <div className="p-5 space-y-4 overflow-y-auto">
-            <div className="space-y-1.5">
-              <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#B8924A]">
+          <div className="p-3.5 sm:p-5 space-y-3 sm:space-y-4 overflow-y-auto">
+            <div className="space-y-1">
+              <p className="text-[10px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.24em] text-[#B8924A]">
                 WhatsApp Studio Concierge
               </p>
               <h3
                 id="whatsapp-concierge-heading"
-                className="font-heading text-2xl sm:text-[1.6rem] leading-tight text-[#1E1B18]"
+                className="font-heading text-xl sm:text-[1.6rem] leading-tight text-[#1E1B18]"
               >
                 Let&apos;s Talk About Your Dream Space
               </h3>
             </div>
 
             {/* Welcome Note */}
-            <div className="bg-[#EFE9E1]/85 border-l-2 border-[#B8924A] px-3.5 py-2.5 text-xs leading-relaxed text-[#433C36]">
+            <div className="bg-[#EFE9E1]/85 border-l-2 border-[#B8924A] px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs leading-relaxed text-[#433C36]">
               Hello! Welcome to our Interior Design Studio. How can we help you?
             </div>
 
@@ -181,7 +181,7 @@ export default function WhatsAppSupport() {
                       aria-checked={isSelected}
                       onClick={() => setSelectedId(option.id)}
                       onKeyDown={(e) => handleOptionKeyDown(e, idx)}
-                      className={`w-full text-left px-3.5 py-2.5 border transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
+                      className={`w-full text-left px-3 py-2 sm:px-3.5 sm:py-2.5 border transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
                         isSelected
                           ? 'bg-[#EFE9E1] border-[#B8924A] shadow-[inset_2px_0_0_#B8924A]'
                           : 'bg-white/80 border-[#1E1B18]/12 hover:border-[#B8924A]/65 hover:bg-[#EFE9E1]/45'
@@ -214,26 +214,26 @@ export default function WhatsAppSupport() {
                 })}
               </div>
             </div>
+          </div>
 
-            {/* Direct WhatsApp Redirect CTA */}
-            <div className="pt-1 space-y-2">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setIsOpen(false)}
-                className="group w-full flex items-center justify-center gap-2.5 px-5 py-3.5 bg-[#1E1B18] hover:bg-[#171411] text-[#FAF8F5] border border-[#B8924A]/40 hover:border-[#C9A45C] text-[11px] font-medium uppercase tracking-[0.2em] transition-all duration-300 shadow-sm"
-              >
-                <span className="text-[#25D366] transition-transform duration-300 group-hover:scale-110">
-                  <WhatsAppIcon className="w-4 h-4" />
-                </span>
-                <span>Start WhatsApp Chat</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#C9A45C] transition-transform duration-300 group-hover:translate-x-0.5" />
-              </a>
-              <p className="text-[10px] text-center tracking-[0.06em] text-[#7A6F64]">
-                Opens official WhatsApp with your selected inquiry pre-filled.
-              </p>
-            </div>
+          {/* Pinned Direct WhatsApp Redirect CTA */}
+          <div className="shrink-0 px-3.5 py-3 sm:px-5 sm:py-3.5 border-t border-[#1E1B18]/10 bg-[#FAF8F5] space-y-1.5">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setIsOpen(false)}
+              className="group w-full flex items-center justify-center gap-2.5 px-5 py-3 sm:py-3.5 bg-[#1E1B18] hover:bg-[#171411] text-[#FAF8F5] border border-[#B8924A]/40 hover:border-[#C9A45C] text-[11px] font-medium uppercase tracking-[0.2em] transition-all duration-300 shadow-sm"
+            >
+              <span className="text-[#25D366] transition-transform duration-300 group-hover:scale-110">
+                <WhatsAppIcon className="w-4 h-4" />
+              </span>
+              <span>Start WhatsApp Chat</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C9A45C] transition-transform duration-300 group-hover:translate-x-0.5" />
+            </a>
+            <p className="text-[10px] text-center tracking-[0.06em] text-[#7A6F64]">
+              Opens official WhatsApp with your selected inquiry pre-filled.
+            </p>
           </div>
         </div>
       </div>
@@ -257,7 +257,7 @@ export default function WhatsAppSupport() {
           aria-controls="whatsapp-concierge-popup"
           aria-label="Chat With Our Team on WhatsApp"
           title="Chat With Our Team"
-          className={`relative w-14 h-14 rounded-full flex items-center justify-center shadow-[0_14px_34px_-8px_rgba(23,20,17,0.45)] border transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A45C] focus-visible:ring-offset-2 ${
+          className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shadow-[0_14px_34px_-8px_rgba(23,20,17,0.45)] border transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A45C] focus-visible:ring-offset-2 ${
             isOpen
               ? 'bg-[#1E1B18] text-[#C9A45C] border-[#C9A45C]/65 rotate-90'
               : 'bg-[#25D366] hover:bg-[#1FB858] text-white border-white/80 hover:scale-105'
@@ -271,7 +271,7 @@ export default function WhatsAppSupport() {
             />
           )}
           <span className="relative z-10 flex items-center justify-center">
-            {isOpen ? <X className="w-6 h-6" /> : <WhatsAppIcon className="w-7 h-7" />}
+            {isOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <WhatsAppIcon className="w-6 h-6 sm:w-7 sm:h-7" />}
           </span>
         </button>
       </div>

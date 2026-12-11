@@ -27,8 +27,18 @@ export function SiteProvider({ children }) {
         setSettings(s || null);
         setNavigation(n || {});
         setCategories(c || []);
-        setServices(svc || []);
         setSeoByRoute(seo || {});
+
+        if (Array.isArray(svc) && svc.length > 0) {
+          setServices(svc);
+        } else {
+          try {
+            const svcRes = await api.get('/public/services');
+            setServices(svcRes.data?.data || []);
+          } catch {
+            setServices([]);
+          }
+        }
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to load website configuration');

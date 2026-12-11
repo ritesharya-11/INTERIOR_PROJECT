@@ -25,7 +25,7 @@ export default function BeforeAfterSlider({
         </span>
       </div>
 
-      <div className="relative w-full aspect-[16/9] max-h-[540px] overflow-hidden border border-[#1E1B18]/15 bg-[#171411] select-none group">
+      <div className="relative w-full aspect-[4/3] sm:aspect-[16/9] max-h-[540px] overflow-hidden border border-[#1E1B18]/15 bg-[#171411] select-none group">
         {/* After Image (Full Base Layer) */}
         <img
           src={afterImage}
@@ -48,10 +48,10 @@ export default function BeforeAfterSlider({
         </div>
 
         {/* Labels */}
-        <span className="absolute top-4 left-4 z-10 px-3 py-1 bg-[#171411]/85 text-[#FAF8F5] border border-white/20 text-[10px] uppercase tracking-[0.2em] pointer-events-none">
+        <span className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 z-10 px-2 sm:px-3 py-1 bg-[#171411]/85 text-[#FAF8F5] border border-white/20 text-[9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.2em] pointer-events-none">
           {beforeLabel}
         </span>
-        <span className="absolute top-4 right-4 z-10 px-3 py-1 bg-[#FAF8F5]/92 text-[#1E1B18] border border-[#B8924A]/50 text-[10px] uppercase tracking-[0.2em] pointer-events-none">
+        <span className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-10 px-2 sm:px-3 py-1 bg-[#FAF8F5]/92 text-[#1E1B18] border border-[#B8924A]/50 text-[9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.2em] pointer-events-none">
           {afterLabel}
         </span>
 
@@ -60,7 +60,7 @@ export default function BeforeAfterSlider({
           className="absolute top-0 bottom-0 z-10 w-[2px] bg-[#C9A45C] shadow-[0_0_12px_rgba(0,0,0,0.45)] pointer-events-none"
           style={{ left: `${position}%` }}
         >
-          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 bg-[#171411] border border-[#C9A45C] text-[#C9A45C] flex items-center justify-center shadow-xl">
+          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-9 h-9 sm:w-10 sm:h-10 bg-[#171411] border border-[#C9A45C] text-[#C9A45C] flex items-center justify-center shadow-xl">
             <MoveHorizontal className="w-4 h-4" />
           </div>
         </div>

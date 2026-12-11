@@ -24,12 +24,12 @@ export function WhyChooseUsSection({ section }) {
 
   return (
     <section
-      className={`py-20 sm:py-24 border-t border-black/10 ${
+      className={`py-14 sm:py-20 lg:py-24 border-t border-black/10 ${
         isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24 lg:self-start">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-start">
+        <div className="lg:col-span-5 space-y-5 sm:space-y-6 lg:sticky lg:top-24 lg:self-start">
           {c.eyebrow && (
             <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
               {c.eyebrow}
@@ -38,21 +38,21 @@ export function WhyChooseUsSection({ section }) {
           <EditorialHeading
             text={c.heading}
             italicWord={c.italicWord}
-            className="text-4xl sm:text-5xl uppercase"
+            className="text-[2rem] sm:text-5xl uppercase"
           />
           {c.subtitle && <p className="text-sm leading-relaxed opacity-75">{c.subtitle}</p>}
           {accentImg && (
-            <div className="aspect-[4/3] overflow-hidden mt-6">
+            <div className="aspect-[4/3] overflow-hidden mt-4 sm:mt-6">
               <img src={accentImg} alt={c.heading} className="w-full h-full object-cover" />
             </div>
           )}
         </div>
 
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8">
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8">
           {items.map((item, idx) => (
             <div
               key={idx}
-              className="p-7 bg-white/70 border border-black/10 space-y-3 hover:border-[var(--color-secondary)] transition-colors"
+              className="p-5 sm:p-7 bg-white/70 border border-black/10 space-y-2.5 sm:space-y-3 hover:border-[var(--color-secondary)] transition-colors"
             >
               <span className="font-heading text-2xl text-[var(--color-secondary)]">
                 {item.number || `0${idx + 1}`}
@@ -74,12 +74,12 @@ export function WorkingProcessSection({ section }) {
 
   return (
     <section
-      className={`py-20 sm:py-24 border-t border-black/10 ${
+      className={`py-14 sm:py-20 lg:py-24 border-t border-black/10 ${
         isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-14">
-        <div className="max-w-2xl space-y-4">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-10 sm:space-y-14">
+        <div className="max-w-2xl space-y-3 sm:space-y-4">
           {c.eyebrow && (
             <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
               {c.eyebrow}
@@ -88,18 +88,18 @@ export function WorkingProcessSection({ section }) {
           <EditorialHeading
             text={c.heading}
             italicWord={c.italicWord}
-            className="text-4xl sm:text-5xl uppercase"
+            className="text-[2rem] sm:text-5xl uppercase"
           />
           {c.subtitle && <p className="text-sm opacity-75">{c.subtitle}</p>}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           {steps.map((step, idx) => (
             <div
               key={idx}
-              className="relative pt-6 border-t border-black/20 space-y-3"
+              className="relative pt-5 sm:pt-6 border-t border-black/20 space-y-2.5 sm:space-y-3"
             >
-              <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em]">
+              <div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-[0.2em]">
                 <span className="text-[var(--color-secondary)] font-semibold">
                   STEP {step.stepNumber || `0${idx + 1}`}
                 </span>
@@ -122,13 +122,13 @@ export function StatsSection({ section }) {
 
   return (
     <section
-      className={`py-20 sm:py-24 ${
+      className={`py-14 sm:py-20 lg:py-24 ${
         isDark ? 'bg-[#1E1B18] text-white' : 'bg-[var(--color-surface)] text-[var(--color-text)]'
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
         {(c.eyebrow || c.heading) && (
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-current/15 pb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-current/15 pb-6 sm:pb-8">
             <div className="space-y-3">
               {c.eyebrow && (
                 <p className="text-[11px] uppercase tracking-[0.22em] text-[#C9A45C]">
@@ -138,21 +138,23 @@ export function StatsSection({ section }) {
               <EditorialHeading
                 text={c.heading}
                 italicWord={c.italicWord}
-                className="text-3xl sm:text-5xl uppercase"
+                className="text-[1.85rem] sm:text-5xl uppercase"
               />
             </div>
           </div>
         )}
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           {items.map((stat, idx) => (
-            <div key={idx} className="space-y-2">
-              <p className="font-heading text-5xl sm:text-6xl text-[#C9A45C]">
+            <div key={idx} className="space-y-1.5 sm:space-y-2 min-w-0">
+              <p className="font-heading text-[2.25rem] sm:text-5xl lg:text-6xl text-[#C9A45C] leading-none">
                 {stat.value}
-                <span className="text-3xl">{stat.suffix}</span>
+                <span className="text-2xl sm:text-3xl">{stat.suffix}</span>
               </p>
-              <p className="text-xs uppercase tracking-[0.18em] font-medium">{stat.label}</p>
-              {stat.sublabel && <p className="text-xs opacity-60">{stat.sublabel}</p>}
+              <p className="text-[11px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.18em] font-medium">
+                {stat.label}
+              </p>
+              {stat.sublabel && <p className="text-[11px] sm:text-xs opacity-60">{stat.sublabel}</p>}
             </div>
           ))}
         </div>
@@ -183,8 +185,8 @@ export function TestimonialsSection({ section }) {
   }, []);
 
   return (
-    <section className="py-20 sm:py-24 bg-[var(--color-bg)] border-t border-black/10">
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+    <section className="py-14 sm:py-20 lg:py-24 bg-[var(--color-bg)] border-t border-black/10">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-3">
           {c.eyebrow && (
             <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
@@ -194,13 +196,13 @@ export function TestimonialsSection({ section }) {
           <EditorialHeading
             text={c.heading}
             italicWord={c.italicWord}
-            className="text-4xl sm:text-5xl uppercase"
+            className="text-[2rem] sm:text-5xl uppercase"
           />
           {c.subtitle && <p className="text-sm opacity-70">{c.subtitle}</p>}
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
               <div key={i} className="h-56 bg-black/5 animate-pulse" />
             ))}
@@ -208,11 +210,11 @@ export function TestimonialsSection({ section }) {
         ) : items.length === 0 ? (
           <EmptyState title="No testimonials published yet" />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {items.map((t) => (
               <div
                 key={t._id}
-                className="p-8 bg-white/80 border border-black/10 flex flex-col justify-between space-y-6"
+                className="p-6 sm:p-8 bg-white/80 border border-black/10 flex flex-col justify-between space-y-6"
               >
                 <div className="space-y-4">
                   <div className="flex items-center gap-1 text-[#B8924A]">
@@ -220,7 +222,7 @@ export function TestimonialsSection({ section }) {
                       <Star key={i} className="w-3.5 h-3.5 fill-current" />
                     ))}
                   </div>
-                  <p className="font-heading text-xl leading-relaxed italic opacity-90">
+                  <p className="font-heading text-lg sm:text-xl leading-relaxed italic opacity-90">
                     “{t.quote}”
                   </p>
                 </div>
@@ -229,14 +231,14 @@ export function TestimonialsSection({ section }) {
                     <img
                       src={t.avatar}
                       alt={t.clientName}
-                      className="w-10 h-10 rounded-full object-cover"
+                      className="w-10 h-10 rounded-full object-cover shrink-0"
                     />
                   )}
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em]">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] truncate">
                       {t.clientName}
                     </p>
-                    <p className="text-[11px] opacity-60">
+                    <p className="text-[11px] opacity-60 truncate">
                       {[t.roleOrCompany, t.projectType].filter(Boolean).join(' · ')}
                     </p>
                   </div>
@@ -257,30 +259,30 @@ export function ClientLogosSection({ section }) {
 
   return (
     <section
-      className={`py-16 border-t border-black/10 ${
+      className={`py-12 sm:py-16 border-t border-black/10 ${
         isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-6 sm:space-y-8">
         <div className="text-center space-y-2">
           {c.eyebrow && (
             <p className="text-[10px] uppercase tracking-[0.24em] opacity-55">{c.eyebrow}</p>
           )}
-          {c.heading && <p className="font-heading text-2xl uppercase">{c.heading}</p>}
+          {c.heading && <p className="font-heading text-xl sm:text-2xl uppercase">{c.heading}</p>}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 items-center">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-6 items-center">
           {logos.map((logo, idx) => (
             <div
               key={idx}
-              className="py-5 px-4 border border-black/10 bg-white/50 text-center flex flex-col items-center justify-center min-h-[84px]"
+              className="py-4 px-3 sm:py-5 sm:px-4 border border-black/10 bg-white/50 text-center flex flex-col items-center justify-center min-h-[76px] sm:min-h-[84px]"
             >
               {logo.imageUrl ? (
-                <img src={logo.imageUrl} alt={logo.name} className="max-h-10 object-contain" />
+                <img src={logo.imageUrl} alt={logo.name} className="max-h-9 sm:max-h-10 object-contain" />
               ) : (
                 <>
-                  <span className="font-heading text-lg tracking-wider uppercase">{logo.name}</span>
+                  <span className="font-heading text-sm sm:text-lg tracking-wider uppercase">{logo.name}</span>
                   {logo.sector && (
-                    <span className="text-[9px] uppercase tracking-[0.2em] opacity-50 mt-1">
+                    <span className="text-[9px] uppercase tracking-[0.16em] sm:tracking-[0.2em] opacity-50 mt-1">
                       {logo.sector}
                     </span>
                   )}
@@ -327,30 +329,39 @@ export function GallerySection({ section }) {
     };
   }, [limit, showFilters]);
 
+  useEffect(() => {
+    if (!lightbox) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightbox(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [lightbox]);
+
   const filtered =
     activeCat === 'all' ? items : items.filter((item) => item.category?.slug === activeCat);
 
   return (
-    <section className="py-20 sm:py-28 bg-[var(--color-bg)] border-t border-black/10">
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
-        <div className="text-center max-w-2xl mx-auto space-y-4">
+    <section className="py-14 sm:py-20 lg:py-28 bg-[var(--color-bg)] border-t border-black/10">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
+        <div className="text-center max-w-2xl mx-auto space-y-3 sm:space-y-4">
           {c.eyebrow && (
             <p className="text-[11px] uppercase tracking-[0.24em] opacity-55">{c.eyebrow}</p>
           )}
           <EditorialHeading
             text={c.heading}
             italicWord={c.italicWord}
-            className="text-4xl sm:text-5xl lg:text-6xl uppercase"
+            className="text-[2rem] sm:text-5xl lg:text-6xl uppercase"
           />
           {c.subtitle && <p className="text-sm opacity-70">{c.subtitle}</p>}
         </div>
 
         {showFilters && categories.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setActiveCat('all')}
-              className={`px-5 py-2 text-[11px] uppercase tracking-[0.18em] border transition-colors cursor-pointer ${
+              className={`px-3.5 sm:px-5 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
                 activeCat === 'all'
                   ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
                   : 'border-black/15 hover:border-black/40'
@@ -363,7 +374,7 @@ export function GallerySection({ section }) {
                 key={cat._id}
                 type="button"
                 onClick={() => setActiveCat(cat.slug)}
-                className={`px-5 py-2 text-[11px] uppercase tracking-[0.18em] border transition-colors cursor-pointer ${
+                className={`px-3.5 sm:px-5 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
                   activeCat === cat.slug
                     ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
                     : 'border-black/15 hover:border-black/40'
@@ -384,7 +395,7 @@ export function GallerySection({ section }) {
         ) : filtered.length === 0 ? (
           <EmptyState title="No gallery items in this category yet" />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
             {filtered.map((item) => (
               <button
                 key={item._id}
@@ -400,7 +411,7 @@ export function GallerySection({ section }) {
                   />
                 </div>
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-xs uppercase tracking-[0.16em] font-medium group-hover:text-[var(--color-secondary)] transition-colors">
                       {item.title}
                     </h3>
@@ -431,7 +442,7 @@ export function GallerySection({ section }) {
       {lightbox && (
         <div
           onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -439,22 +450,23 @@ export function GallerySection({ section }) {
           >
             <button
               type="button"
+              aria-label="Close lightbox"
               onClick={() => setLightbox(null)}
-              className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
             <img
               src={lightbox.imageUrl}
               alt={lightbox.title}
-              className="w-full max-h-[75vh] object-contain bg-black"
+              className="w-full max-h-[68vh] sm:max-h-[75vh] object-contain bg-black"
             />
-            <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#C9A45C]">
                   {lightbox.category?.name}
                 </p>
-                <h4 className="font-heading text-2xl">{lightbox.title}</h4>
+                <h4 className="font-heading text-xl sm:text-2xl">{lightbox.title}</h4>
                 {lightbox.description && <p className="text-xs opacity-75 mt-1">{lightbox.description}</p>}
               </div>
             </div>
@@ -470,8 +482,8 @@ export function JournalNotesSection({ section }) {
   const notes = Array.isArray(c.notes) ? c.notes : [];
 
   return (
-    <section className="py-20 sm:py-28 bg-[var(--color-bg)] border-t border-black/10">
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+    <section className="py-14 sm:py-20 lg:py-28 bg-[var(--color-bg)] border-t border-black/10">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
         <div className="text-center space-y-3">
           {c.eyebrow && (
             <p className="text-[11px] uppercase tracking-[0.24em] opacity-55">{c.eyebrow}</p>
@@ -479,11 +491,11 @@ export function JournalNotesSection({ section }) {
           <EditorialHeading
             text={c.heading}
             italicWord={c.italicWord}
-            className="text-4xl sm:text-5xl uppercase"
+            className="text-[2rem] sm:text-5xl uppercase"
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           {notes.map((note, idx) => (
             <div
               key={idx}
@@ -500,7 +512,7 @@ export function JournalNotesSection({ section }) {
                   />
                 </div>
               )}
-              <div className="p-6 space-y-3">
+              <div className="p-5 sm:p-6 space-y-2.5 sm:space-y-3">
                 {note.tag && (
                   <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--color-secondary)]">
                     {note.tag}
@@ -539,8 +551,8 @@ export function TeamSection({ section }) {
   }, []);
 
   return (
-    <section className="py-20 sm:py-24 bg-[var(--color-bg)] border-t border-black/10">
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+    <section className="py-14 sm:py-20 lg:py-24 bg-[var(--color-bg)] border-t border-black/10">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
         <div className="max-w-2xl space-y-3">
           {c.eyebrow && (
             <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
@@ -550,13 +562,13 @@ export function TeamSection({ section }) {
           <EditorialHeading
             text={c.heading}
             italicWord={c.italicWord}
-            className="text-4xl sm:text-5xl uppercase"
+            className="text-[2rem] sm:text-5xl uppercase"
           />
           {c.subtitle && <p className="text-sm opacity-75">{c.subtitle}</p>}
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {[1, 2, 3].map((n) => (
               <div key={n} className="h-96 bg-black/5 animate-pulse" />
             ))}
@@ -564,9 +576,9 @@ export function TeamSection({ section }) {
         ) : members.length === 0 ? (
           <EmptyState title="No team members published yet" />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {members.map((m) => (
-              <div key={m._id} className="space-y-4 border border-black/10 bg-white/70 p-5">
+              <div key={m._id} className="space-y-4 border border-black/10 bg-white/70 p-4 sm:p-5">
                 <div className="aspect-[4/4] overflow-hidden bg-black/5">
                   {m.photo && (
                     <img
@@ -577,10 +589,10 @@ export function TeamSection({ section }) {
                   )}
                 </div>
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <h3 className="font-heading text-2xl">{m.name}</h3>
                     {m.experienceYears && (
-                      <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--color-secondary)]">
+                      <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--color-secondary)] shrink-0">
                         {m.experienceYears}
                       </span>
                     )}
@@ -645,18 +657,18 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
 
   return (
     <section
-      className={`relative py-20 sm:py-28 border-t border-black/15 overflow-hidden ${
+      className={`relative py-14 sm:py-20 lg:py-28 border-t border-black/15 overflow-hidden ${
         cfg.backgroundTheme === 'warm' ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
       }`}
     >
       {/* Subtle Architectural Accent Panel */}
       <div className="hidden lg:block absolute top-0 right-0 w-[42%] h-full bg-[var(--color-surface)]/55 border-l border-black/5 pointer-events-none" />
 
-      <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+      <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-10 sm:space-y-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-14 items-center">
           {/* Left Editorial Pitch & Dynamic Studio Concierge Card */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="space-y-5">
+          <div className="lg:col-span-5 space-y-6 sm:space-y-8">
+            <div className="space-y-4 sm:space-y-5">
               {c.eyebrow && (
                 <div className="flex items-center gap-3">
                   <span className="w-8 h-px bg-[var(--color-secondary)]" />
@@ -668,7 +680,7 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
               <EditorialHeading
                 text={c.heading}
                 italicWord={c.italicWord}
-                className="text-4xl sm:text-5xl lg:text-[3.5rem] uppercase"
+                className="text-[2rem] sm:text-5xl lg:text-[3.5rem] uppercase"
               />
               {c.subtitle && (
                 <p className="text-sm leading-relaxed opacity-75 max-w-md">{c.subtitle}</p>
@@ -677,9 +689,9 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
 
             {/* Dynamic Studio Details Card (Strictly Using Existing Brand Palette) */}
             {(addressesToShow.length > 0 || phonesToShow.length > 0 || emailsToShow.length > 0) && (
-              <div className="p-6 sm:p-7 bg-[var(--color-surface)]/80 border border-[var(--color-secondary)]/25 space-y-4">
+              <div className="p-5 sm:p-7 bg-[var(--color-surface)]/80 border border-[var(--color-secondary)]/25 space-y-4">
                 {contact.companyName && (
-                  <p className="font-heading text-2xl tracking-wide border-b border-black/10 pb-3">
+                  <p className="font-heading text-xl sm:text-2xl tracking-wide border-b border-black/10 pb-3">
                     {contact.companyName}
                   </p>
                 )}
@@ -688,7 +700,7 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
                   {addressesToShow.map((addr, idx) => (
                     <div key={idx} className="flex items-start gap-3">
                       <MapPin className="w-4 h-4 text-[var(--color-secondary)] mt-0.5 shrink-0" />
-                      <div>
+                      <div className="min-w-0">
                         {addr.label && (
                           <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--color-secondary)] font-medium">
                             {addr.label}
@@ -703,9 +715,9 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     {phonesToShow.map((ph, idx) => (
-                      <div key={idx} className="flex items-center gap-2.5">
+                      <div key={idx} className="flex items-center gap-2.5 min-w-0">
                         <Phone className="w-3.5 h-3.5 text-[var(--color-secondary)] shrink-0" />
-                        <a href={`tel:${ph.number}`} className="hover:text-[var(--color-secondary)] transition-colors">
+                        <a href={`tel:${ph.number}`} className="hover:text-[var(--color-secondary)] transition-colors truncate">
                           {ph.number}
                         </a>
                       </div>
@@ -713,7 +725,7 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
                     {emailsToShow.map((em, idx) => (
                       <div key={idx} className="flex items-center gap-2.5 min-w-0">
                         <Mail className="w-3.5 h-3.5 text-[var(--color-secondary)] shrink-0" />
-                        <a href={`mailto:${em.email}`} className="hover:text-[var(--color-secondary)] transition-colors truncate">
+                        <a href={`mailto:${em.email}`} className="hover:text-[var(--color-secondary)] transition-colors break-all sm:truncate">
                           {em.email}
                         </a>
                       </div>
@@ -748,7 +760,7 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
           {/* Right Elevated Architectural Inquiry Form */}
           {cfg.showForm !== false && (
             <div className="lg:col-span-7">
-              <div className="relative bg-[var(--color-bg)] border border-black/10 shadow-[0_24px_60px_-25px_rgba(30,27,24,0.16)] p-7 sm:p-10 lg:p-12">
+              <div className="relative bg-[var(--color-bg)] border border-black/10 shadow-[0_24px_60px_-25px_rgba(30,27,24,0.16)] p-5 sm:p-10 lg:p-12">
                 <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[var(--color-secondary)] via-[var(--color-accent)] to-transparent" />
 
                 {submitted ? (
@@ -769,14 +781,14 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-7">
+                  <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-7">
                     {/* Dynamic Practice Selector Pills from MongoDB Categories */}
                     {categories?.length > 0 && (
                       <div className="space-y-2.5">
                         <span className="block text-[10px] uppercase tracking-[0.22em] text-[var(--color-secondary)] font-medium">
                           Select Space Type
                         </span>
-                        <div className="flex flex-wrap gap-2.5">
+                        <div className="flex flex-wrap gap-2 sm:gap-2.5">
                           {categories.map((cat) => {
                             const active = form.subject === cat.name;
                             return (
@@ -789,7 +801,7 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
                                     subject: active ? '' : cat.name,
                                   }))
                                 }
-                                className={`px-4 py-2 text-[10px] uppercase tracking-[0.18em] border transition-colors cursor-pointer ${
+                                className={`px-3.5 sm:px-4 py-2 min-h-[38px] text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
                                   active
                                     ? 'bg-[var(--color-primary)] text-[var(--color-bg)] border-[var(--color-primary)]'
                                     : 'bg-[var(--color-surface)]/50 border-black/15 hover:border-[var(--color-secondary)]'
@@ -812,12 +824,12 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
                         placeholder="Full name"
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        className="w-full bg-transparent border-b border-black/20 py-2.5 text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors"
+                        className="w-full bg-transparent border-b border-black/20 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors rounded-none"
                         required
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-7">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-7">
                       <div className="space-y-1.5">
                         <label className="block text-[10px] uppercase tracking-[0.2em] opacity-60">
                           Phone Number
@@ -827,7 +839,7 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
                           placeholder="+91 ..."
                           value={form.phone}
                           onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                          className="w-full bg-transparent border-b border-black/20 py-2.5 text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors"
+                          className="w-full bg-transparent border-b border-black/20 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors rounded-none"
                         />
                       </div>
                       <div className="space-y-1.5">
@@ -839,7 +851,7 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
                           placeholder="name@company.com"
                           value={form.email}
                           onChange={(e) => setForm({ ...form, email: e.target.value })}
-                          className="w-full bg-transparent border-b border-black/20 py-2.5 text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors"
+                          className="w-full bg-transparent border-b border-black/20 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors rounded-none"
                           required
                         />
                       </div>
@@ -854,23 +866,23 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
                         placeholder="Share your location, approximate sq.ft, and timeline..."
                         value={form.message}
                         onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        className="w-full bg-transparent border-b border-black/20 py-2.5 text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors resize-none"
+                        className="w-full bg-transparent border-b border-black/20 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors resize-none rounded-none"
                         required
                       />
                     </div>
 
                     {error && <p className="text-xs text-red-600">{error}</p>}
 
-                    <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+                    <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="px-8 py-4 bg-[var(--color-primary)] text-[var(--color-bg)] hover:bg-[var(--color-secondary)] hover:text-[#1E1B18] text-[11px] uppercase tracking-[0.22em] font-semibold inline-flex items-center gap-3 transition-all duration-300 shadow-sm cursor-pointer disabled:opacity-50"
+                        className="w-full sm:w-auto justify-center px-7 sm:px-8 py-4 bg-[var(--color-primary)] text-[var(--color-bg)] hover:bg-[var(--color-secondary)] hover:text-[#1E1B18] text-[11px] uppercase tracking-[0.22em] font-semibold inline-flex items-center gap-3 transition-all duration-300 shadow-sm cursor-pointer disabled:opacity-50"
                       >
                         <span>{submitting ? 'SENDING...' : c.ctaLabel || 'SEND REQUEST'}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
-                      <span className="text-[11px] opacity-55">
+                      <span className="text-[11px] opacity-55 text-center sm:text-left">
                         Direct studio response within 24 hours
                       </span>
                     </div>
@@ -883,7 +895,7 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
 
         {/* Google Map Embed when enabled on Contact Page */}
         {cfg.showMap && contact.googleMapsEmbedUrl && (
-          <div className="border border-black/10 overflow-hidden h-80 sm:h-96 bg-black/5 shadow-sm">
+          <div className="border border-black/10 overflow-hidden h-64 sm:h-80 lg:h-96 bg-black/5 shadow-sm">
             <iframe
               title="Studio Location Map"
               src={contact.googleMapsEmbedUrl}

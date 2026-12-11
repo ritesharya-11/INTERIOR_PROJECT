@@ -112,7 +112,7 @@ export default function StudioLoader({ isReady, hasError, onComplete }) {
       {/* Centerpiece Elevation Composition */}
       <div className="relative z-10 flex flex-col items-center px-6 max-w-md w-full text-center">
         {/* Architectural Arched Sanctuary Elevation Drawing */}
-        <div className="relative w-44 h-44 sm:w-52 sm:h-52 md:w-56 md:h-56 mb-7 flex items-center justify-center">
+        <div className="relative w-36 h-36 sm:w-52 sm:h-52 md:w-56 md:h-56 mb-5 sm:mb-7 flex items-center justify-center">
           {/* Warm Sanctuary Light Glow revealed inside arch */}
           <div
             aria-hidden="true"
@@ -214,10 +214,10 @@ export default function StudioLoader({ isReady, hasError, onComplete }) {
 
         {/* Studio Typography Lockup */}
         <div className="arch-rise space-y-2" style={{ '--rise-delay': '0.15s' }}>
-          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.32em] text-[#B8924A] font-medium">
+          <p className="text-[9px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.32em] text-[#B8924A] font-medium">
             Curating Unique, Luxury Experiences
           </p>
-          <h1 className="font-heading text-3xl sm:text-4xl md:text-[2.6rem] font-normal tracking-[0.14em] uppercase text-[#1E1B18] leading-none">
+          <h1 className="font-heading text-2xl sm:text-4xl md:text-[2.6rem] font-normal tracking-[0.11em] sm:tracking-[0.14em] uppercase text-[#1E1B18] leading-none">
             Prikshita Interiors
           </h1>
         </div>

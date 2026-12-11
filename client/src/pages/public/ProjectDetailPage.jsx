@@ -56,24 +56,24 @@ export default function ProjectDetailPage() {
       {project && <DynamicMeta seo={project.seo} fallbackTitle={project.title} />}
       <Header />
 
-      <main className="flex-1 pt-24">
+      <main className="flex-1 pt-[72px] sm:pt-24">
         {loading ? (
           <LoadingState />
         ) : error ? (
           <ErrorState message={error} onRetry={load} />
         ) : project ? (
-          <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-12 space-y-16">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-12 space-y-10 sm:space-y-16">
             <Link
               to={backPath}
-              className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] opacity-65 hover:opacity-100"
+              className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] opacity-65 hover:opacity-100 py-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{backLabel}</span>
             </Link>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-              <div className="lg:col-span-5 space-y-6">
-                <div className="flex flex-wrap items-center gap-3">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-start">
+              <div className="lg:col-span-5 space-y-5 sm:space-y-6">
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                   <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
                     {project.category?.name}
                   </p>
@@ -88,25 +88,25 @@ export default function ProjectDetailPage() {
                     {isOngoing ? 'Ongoing Project' : 'Completed'}
                   </span>
                 </div>
-                <h1 className="font-heading text-4xl sm:text-6xl uppercase leading-tight">
+                <h1 className="font-heading text-[2.15rem] sm:text-5xl lg:text-6xl uppercase leading-tight">
                   {project.title}
                 </h1>
-                <p className="text-base leading-relaxed opacity-80">{project.description}</p>
+                <p className="text-sm sm:text-base leading-relaxed opacity-80">{project.description}</p>
 
-                <div className="grid grid-cols-2 gap-4 pt-6 border-t border-black/10 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-5 sm:pt-6 border-t border-black/10 text-xs">
                   {project.location && (
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2 min-w-0">
                       <MapPin className="w-4 h-4 text-[var(--color-secondary)] shrink-0 mt-0.5" />
-                      <div>
+                      <div className="min-w-0">
                         <span className="block text-[10px] uppercase opacity-50">Location</span>
-                        <span>{project.location}</span>
+                        <span className="break-words">{project.location}</span>
                       </div>
                     </div>
                   )}
                   {project.completionDate && (
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2 min-w-0">
                       <Calendar className="w-4 h-4 text-[var(--color-secondary)] shrink-0 mt-0.5" />
-                      <div>
+                      <div className="min-w-0">
                         <span className="block text-[10px] uppercase opacity-50">
                           {project.status === 'ongoing' ? 'Expected Completion' : 'Completed'}
                         </span>
@@ -115,18 +115,18 @@ export default function ProjectDetailPage() {
                     </div>
                   )}
                   {project.areaSize && (
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2 min-w-0">
                       <Layers className="w-4 h-4 text-[var(--color-secondary)] shrink-0 mt-0.5" />
-                      <div>
+                      <div className="min-w-0">
                         <span className="block text-[10px] uppercase opacity-50">Area</span>
                         <span>{project.areaSize}</span>
                       </div>
                     </div>
                   )}
                   {project.clientName && (
-                    <div>
+                    <div className="min-w-0">
                       <span className="block text-[10px] uppercase opacity-50">Client</span>
-                      <span>{project.clientName}</span>
+                      <span className="break-words">{project.clientName}</span>
                     </div>
                   )}
                 </div>
@@ -152,16 +152,16 @@ export default function ProjectDetailPage() {
                 {project.specifications?.length > 0 && (
                   <dl className="divide-y divide-black/10 border-y border-black/10 pt-2">
                     {project.specifications.map((sp, i) => (
-                      <div key={i} className="py-2.5 flex justify-between gap-4 text-xs">
+                      <div key={i} className="py-2.5 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4 text-xs">
                         <dt className="uppercase tracking-[0.14em] opacity-60">{sp.label}</dt>
-                        <dd className="font-medium text-right">{sp.value}</dd>
+                        <dd className="font-medium sm:text-right">{sp.value}</dd>
                       </div>
                     ))}
                   </dl>
                 )}
               </div>
 
-              <div className="lg:col-span-7 space-y-6">
+              <div className="lg:col-span-7 space-y-4 sm:space-y-6">
                 {project.mainImage && (
                   <div className="aspect-[16/10] overflow-hidden bg-black/5">
                     <img
@@ -172,7 +172,7 @@ export default function ProjectDetailPage() {
                   </div>
                 )}
                 {project.gallery?.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                     {project.gallery.map((g, i) => (
                       <div key={i} className="space-y-2">
                         <div className="aspect-[4/3] overflow-hidden bg-black/5">
@@ -187,9 +187,9 @@ export default function ProjectDetailPage() {
             </div>
 
             {related.length > 0 && (
-              <div className="pt-12 border-t border-black/10 space-y-8">
-                <h2 className="font-heading text-3xl uppercase">More in {project.category?.name}</h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="pt-10 sm:pt-12 border-t border-black/10 space-y-6 sm:space-y-8">
+                <h2 className="font-heading text-2xl sm:text-3xl uppercase">More in {project.category?.name}</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                   {related.map((r) => (
                     <Link
                       key={r._id}
