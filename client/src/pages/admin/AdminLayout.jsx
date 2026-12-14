@@ -89,7 +89,7 @@ export default function AdminLayout() {
               <img
                 src={settings.logoLight || settings.logo}
                 alt={settings?.brandName || 'Prikshita Interiors'}
-                className="h-9 w-auto max-w-[165px] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-[1.02]"
+                className="h-14 w-auto max-w-[165px] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-[1.02]"
               />
             ) : (
               <p className="font-heading text-lg tracking-[0.08em] uppercase text-[#FAF8F5] leading-tight">

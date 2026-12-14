@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Plus, Trash2, Loader2 } from 'lucide-react';
 import ImagePicker from '../../components/common/ImagePicker';
+import { HERO_SLIDE_PRESETS, resolveHeroSlideContent } from '../../utils/heroSlideContent';
 
 export const SECTION_CATALOG = [
   { type: 'hero', label: 'Hero Banner', desc: 'Full-bleed architectural banner, 3-line display heading & CTA' },
@@ -72,6 +73,64 @@ export default function SectionEditorModal({ section, categories = [], saving, o
       ...prev,
       [field]: (prev[field] || []).filter((_, i) => i !== idx),
     }));
+  };
+
+  const addHeroSlide = () => {
+    setImages((prev) => [...prev, { url: '', publicId: '', alt: '', caption: '', role: 'slide' }]);
+    setContent((prev) => ({
+      ...prev,
+      slides: [
+        ...(Array.isArray(prev.slides) ? prev.slides : []),
+        { ...HERO_SLIDE_PRESETS.corporate },
+      ],
+    }));
+  };
+
+  const removeHeroSlide = (idx) => {
+    setImages((prev) => prev.filter((_, i) => i !== idx));
+    setContent((prev) => ({
+      ...prev,
+      slides: Array.isArray(prev.slides) ? prev.slides.filter((_, i) => i !== idx) : [],
+    }));
+  };
+
+  const setHeroSlideField = (idx, key, val) => {
+    setContent((prev) => {
+      const current = Array.isArray(prev.slides) ? [...prev.slides] : [];
+      const fallback = resolveHeroSlideContent(prev, images.length > 1 ? images : [{}, {}], idx);
+      while (current.length <= idx) {
+        current.push({});
+      }
+      current[idx] = {
+        ...fallback,
+        ...(current[idx] || {}),
+        [key]: val,
+      };
+      return { ...prev, slides: current };
+    });
+  };
+
+  const applyHeroSlidePreset = (idx, categoryKey) => {
+    const preset = HERO_SLIDE_PRESETS[categoryKey];
+    if (!preset) return;
+    setContent((prev) => {
+      const current = Array.isArray(prev.slides) ? [...prev.slides] : [];
+      while (current.length <= idx) {
+        current.push({});
+      }
+      current[idx] = { ...preset };
+      return { ...prev, slides: current };
+    });
+    setImages((prev) => {
+      const next = [...prev];
+      if (next[idx]) {
+        next[idx] = {
+          ...next[idx],
+          caption: next[idx].caption || preset.indicatorLabel,
+        };
+      }
+      return next;
+    });
   };
 
   const handleSubmit = (e) => {
@@ -264,62 +323,142 @@ export default function SectionEditorModal({ section, categories = [], saving, o
               <div className="space-y-3 pt-2 border-t border-stone-100">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase text-stone-600">
-                    Hero Slide / Banner Images ({images.length})
+                    Hero Slide / Banner Images &amp; Synchronized Content ({images.length})
                   </span>
                   <button
                     type="button"
-                    onClick={() =>
-                      setImages((prev) => [...prev, { url: '', publicId: '', alt: '', caption: '', role: 'slide' }])
-                    }
+                    onClick={addHeroSlide}
                     className="inline-flex items-center gap-1 text-xs text-[#B8924A] font-medium cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Slide
                   </button>
                 </div>
-                {(images.length ? images : [{ url: '', alt: '', caption: '', role: 'slide' }]).map((img, idx) => (
-                  <div key={idx} className="p-3 border border-stone-200 rounded-lg bg-stone-50 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-stone-700">Slide #{idx + 1}</span>
+                {(images.length ? images : [{ url: '', alt: '', caption: '', role: 'slide' }]).map((img, idx) => {
+                  const slideContent =
+                    images.length > 1
+                      ? resolveHeroSlideContent(content, images, idx)
+                      : (content.slides && content.slides[idx]) || {};
+                  return (
+                    <div key={idx} className="p-3 border border-stone-200 rounded-lg bg-stone-50 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-stone-700">Slide #{idx + 1}</span>
+                        <div className="flex items-center gap-2">
+                          {images.length > 1 && (
+                            <select
+                              value={slideContent.category || ''}
+                              onChange={(e) => applyHeroSlidePreset(idx, e.target.value)}
+                              aria-label={`Slide ${idx + 1} category preset`}
+                              className="px-2 py-1 border rounded bg-white text-[11px]"
+                            >
+                              <option value="">Apply Category Preset...</option>
+                              <option value="corporate">Corporate Interiors</option>
+                              <option value="residential">Residential Interiors</option>
+                              <option value="industrial">Industrial Interiors</option>
+                            </select>
+                          )}
+                          {images.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeHeroSlide(idx)}
+                              className="text-red-500"
+                              aria-label={`Remove slide ${idx + 1}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          value={img.caption || ''}
+                          onChange={(e) => {
+                            const next = [...images];
+                            next[idx] = { ...(next[idx] || {}), caption: e.target.value, role: 'slide' };
+                            setImages(next);
+                          }}
+                          placeholder="Category Label (e.g. Corporate)"
+                          className="px-2.5 py-1.5 border rounded bg-white text-xs"
+                        />
+                        <input
+                          value={img.alt || ''}
+                          onChange={(e) => {
+                            const next = [...images];
+                            next[idx] = { ...(next[idx] || {}), alt: e.target.value, role: 'slide' };
+                            setImages(next);
+                          }}
+                          placeholder="Image Alt Text"
+                          className="px-2.5 py-1.5 border rounded bg-white text-xs"
+                        />
+                      </div>
+                      <ImagePicker
+                        label=""
+                        value={img.url || ''}
+                        onChange={(url, pub) => setImgAt(idx, url, pub, 'slide')}
+                        folder="sections"
+                      />
                       {images.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => setImages((prev) => prev.filter((_, i) => i !== idx))}
-                          className="text-red-500"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <div className="pt-2 border-t border-stone-200/80 space-y-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input
+                              value={slideContent.heading || ''}
+                              onChange={(e) => setHeroSlideField(idx, 'heading', e.target.value)}
+                              placeholder="Slide Heading (e.g. Corporate Interiors)"
+                              className="px-2.5 py-1.5 border rounded bg-white text-xs"
+                            />
+                            <input
+                              value={slideContent.eyebrow || ''}
+                              onChange={(e) => setHeroSlideField(idx, 'eyebrow', e.target.value)}
+                              placeholder="Slide Eyebrow Tag"
+                              className="px-2.5 py-1.5 border rounded bg-white text-xs"
+                            />
+                          </div>
+                          <input
+                            value={slideContent.subtitle || ''}
+                            onChange={(e) => setHeroSlideField(idx, 'subtitle', e.target.value)}
+                            placeholder="Slide Subtitle / Scope Summary"
+                            className="w-full px-2.5 py-1.5 border rounded bg-white text-xs"
+                          />
+                          <textarea
+                            rows={2}
+                            value={slideContent.description || ''}
+                            onChange={(e) => setHeroSlideField(idx, 'description', e.target.value)}
+                            placeholder="Slide Description"
+                            className="w-full px-2.5 py-1.5 border rounded bg-white text-xs"
+                          />
+                          <input
+                            value={Array.isArray(slideContent.highlights) ? slideContent.highlights.join(', ') : ''}
+                            onChange={(e) =>
+                              setHeroSlideField(
+                                idx,
+                                'highlights',
+                                e.target.value
+                                  .split(',')
+                                  .map((item) => item.trim())
+                                  .filter(Boolean)
+                              )
+                            }
+                            placeholder="Relevant Highlights (comma-separated)"
+                            className="w-full px-2.5 py-1.5 border rounded bg-white text-xs"
+                          />
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              value={slideContent.primaryCtaLabel || ''}
+                              onChange={(e) => setHeroSlideField(idx, 'primaryCtaLabel', e.target.value)}
+                              placeholder="Slide CTA Label"
+                              className="px-2.5 py-1.5 border rounded bg-white text-xs"
+                            />
+                            <input
+                              value={slideContent.primaryCtaLink || ''}
+                              onChange={(e) => setHeroSlideField(idx, 'primaryCtaLink', e.target.value)}
+                              placeholder="Slide CTA Link"
+                              className="px-2.5 py-1.5 border rounded bg-white text-xs"
+                            />
+                          </div>
+                        </div>
                       )}
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        value={img.caption || ''}
-                        onChange={(e) => {
-                          const next = [...images];
-                          next[idx] = { ...(next[idx] || {}), caption: e.target.value, role: 'slide' };
-                          setImages(next);
-                        }}
-                        placeholder="Category Label (e.g. Corporates)"
-                        className="px-2.5 py-1.5 border rounded bg-white text-xs"
-                      />
-                      <input
-                        value={img.alt || ''}
-                        onChange={(e) => {
-                          const next = [...images];
-                          next[idx] = { ...(next[idx] || {}), alt: e.target.value, role: 'slide' };
-                          setImages(next);
-                        }}
-                        placeholder="Image Alt Text"
-                        className="px-2.5 py-1.5 border rounded bg-white text-xs"
-                      />
-                    </div>
-                    <ImagePicker
-                      label=""
-                      value={img.url || ''}
-                      onChange={(url, pub) => setImgAt(idx, url, pub, 'slide')}
-                      folder="sections"
-                    />
-                  </div>
-                ))}
+                  );
+                })}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>

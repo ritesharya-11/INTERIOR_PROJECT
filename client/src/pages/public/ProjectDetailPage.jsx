@@ -78,11 +78,10 @@ export default function ProjectDetailPage() {
                     {project.category?.name}
                   </p>
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.18em] border ${
-                      isOngoing
-                        ? 'bg-[#1E1B18] text-[#C9A45C] border-[#C9A45C]/50'
-                        : 'bg-[var(--color-surface)] text-[#1E1B18] border-black/15'
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.18em] border ${isOngoing
+                      ? 'bg-[#1E1B18] text-[#C9A45C] border-[#C9A45C]/50'
+                      : 'bg-[var(--color-surface)] text-[#1E1B18] border-black/15'
+                      }`}
                   >
                     <span className={`w-1.5 h-1.5 rounded-full ${isOngoing ? 'bg-[#C9A45C]' : 'bg-[#B8924A]'}`} />
                     {isOngoing ? 'Ongoing Project' : 'Completed'}

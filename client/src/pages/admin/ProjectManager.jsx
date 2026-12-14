@@ -158,11 +158,10 @@ export default function ProjectManager() {
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] border transition-colors ${
-                  statusFilter === tab.id
-                    ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
-                    : 'bg-white text-[#1E1B18] border-[#1E1B18]/15 hover:border-[#B8924A]'
-                }`}
+                className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] border transition-colors ${statusFilter === tab.id
+                  ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
+                  : 'bg-white text-[#1E1B18] border-[#1E1B18]/15 hover:border-[#B8924A]'
+                  }`}
               >
                 {tab.label}
               </button>
@@ -187,11 +186,10 @@ export default function ProjectManager() {
                         </span>
                       )}
                       <span
-                        className={`px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${
-                          p.status === 'ongoing'
-                            ? 'bg-amber-950/90 text-[#E7C882] border border-[#C9A45C]/40'
-                            : 'bg-[#1E1B18]/85 text-[#FAF8F5]'
-                        }`}
+                        className={`px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${p.status === 'ongoing'
+                          ? 'bg-amber-950/90 text-[#E7C882] border border-[#C9A45C]/40'
+                          : 'bg-[#1E1B18]/85 text-[#FAF8F5]'
+                          }`}
                       >
                         {p.status === 'ongoing' ? 'Ongoing' : 'Completed'}
                       </span>

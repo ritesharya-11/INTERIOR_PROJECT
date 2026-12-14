@@ -68,7 +68,7 @@ export default function AdminLogin() {
             <img
               src={brandLogo}
               alt={settings?.brandName || 'Prikshita Interiors'}
-              className="h-11 sm:h-14 w-auto max-w-[190px] sm:max-w-[215px] object-contain drop-shadow-[0_1px_2px_rgba(30,27,24,0.08)]"
+              className="h-20 sm:h-24 w-auto max-w-[200px] sm:max-w-[220px] object-contain drop-shadow-[0_1px_2px_rgba(30,27,24,0.08)]"
             />
 
             <div className="relative w-36 h-44 sm:w-48 sm:h-56 rounded-t-full p-1.5 border border-[#B8924A]/45 bg-[#FAF8F5] shadow-[0_18px_40px_-18px_rgba(30,27,24,0.28)]">

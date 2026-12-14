@@ -116,7 +116,7 @@ export default function WhatsAppSupport() {
                   <img
                     src={settings.logo}
                     alt={settings.brandName || 'Prikshita Interiors'}
-                    className="h-6 sm:h-7 w-auto max-w-[96px] sm:max-w-[110px] object-contain"
+                    className="h-9 sm:h-10 w-auto max-w-[96px] sm:max-w-[110px] object-contain"
                   />
                 </div>
               ) : (

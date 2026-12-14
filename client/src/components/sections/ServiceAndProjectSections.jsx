@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
 import api from '../../services/api';
 import EditorialHeading from '../common/EditorialHeading';
 import { EmptyState } from '../common/LoadingState';
+import { resolveHomeSectionContent } from '../../utils/landingContentDefaults';
 
-export function ServicesOverviewSection({ section }) {
-  const c = section.content || {};
+export function ServicesOverviewSection({ section, pageSlug }) {
+  const c = resolveHomeSectionContent(section, pageSlug);
   const cfg = section.config || {};
   const featureImage = section.images?.[0]?.url || '';
   const cards = Array.isArray(c.cards) ? c.cards : [];
@@ -14,9 +15,8 @@ export function ServicesOverviewSection({ section }) {
 
   return (
     <section
-      className={`py-14 sm:py-20 lg:py-28 border-t border-[#1E1B18]/10 ${
-        isLight ? 'bg-[var(--color-bg)]' : 'bg-[var(--color-surface)]'
-      } text-[var(--color-text)]`}
+      className={`py-14 sm:py-20 lg:py-28 border-t border-[#1E1B18]/10 ${isLight ? 'bg-[var(--color-bg)]' : 'bg-[var(--color-surface)]'
+        } text-[var(--color-text)]`}
     >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-14 items-start">
@@ -110,7 +110,7 @@ export function ServicesOverviewSection({ section }) {
                   </div>
 
                   <div className="pt-3.5 border-t border-[#1E1B18]/10 flex items-center justify-between text-[10px] uppercase tracking-[0.2em] font-medium text-[#1E1B18]">
-                    <span>Explore Practice</span>
+                    <span>Explore Services</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#B8924A] group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
@@ -123,8 +123,8 @@ export function ServicesOverviewSection({ section }) {
   );
 }
 
-export function ServiceCategoryShowcaseSection({ section }) {
-  const c = section.content || {};
+export function ServiceCategoryShowcaseSection({ section, pageSlug }) {
+  const c = resolveHomeSectionContent(section, pageSlug);
   const cfg = section.config || {};
   const categorySlug = cfg.categorySlug || '';
   const limit = cfg.limit || 6;
@@ -159,9 +159,8 @@ export function ServiceCategoryShowcaseSection({ section }) {
 
   return (
     <section
-      className={`py-14 sm:py-20 lg:py-24 border-t border-black/10 ${
-        isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
-      }`}
+      className={`py-14 sm:py-20 lg:py-24 border-t border-black/10 ${isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
+        }`}
     >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-end">
@@ -265,17 +264,25 @@ export function ServiceCategoryShowcaseSection({ section }) {
   );
 }
 
-export function FeaturedProjectsSection({ section }) {
-  const c = section.content || {};
+export function FeaturedProjectsSection({ section, pageSlug }) {
+  const c = resolveHomeSectionContent(section, pageSlug);
   const cfg = section.config || {};
   const layout = cfg.layout || 'carousel';
   const showFilters = Boolean(cfg.showFilters);
+  const [searchParams] = useSearchParams();
+  const urlCategory = showFilters ? searchParams.get('category') : '';
 
   const [projects, setProjects] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [activeCat, setActiveCat] = useState(cfg.categorySlug || 'all');
+  const [activeCat, setActiveCat] = useState(urlCategory || cfg.categorySlug || 'all');
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!showFilters) return;
+    setActiveCat(urlCategory || cfg.categorySlug || 'all');
+    setActiveIndex(0);
+  }, [urlCategory, cfg.categorySlug, showFilters]);
 
   useEffect(() => {
     let active = true;
@@ -344,11 +351,10 @@ export function FeaturedProjectsSection({ section }) {
                 setActiveCat('all');
                 setActiveIndex(0);
               }}
-              className={`px-3.5 sm:px-5 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
-                activeCat === 'all'
-                  ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
-                  : 'border-black/15 hover:border-black/40'
-              }`}
+              className={`px-3.5 sm:px-5 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${activeCat === 'all'
+                ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
+                : 'border-black/15 hover:border-black/40'
+                }`}
             >
               ALL WORKS
             </button>
@@ -360,11 +366,10 @@ export function FeaturedProjectsSection({ section }) {
                   setActiveCat(cat.slug);
                   setActiveIndex(0);
                 }}
-                className={`px-3.5 sm:px-5 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
-                  activeCat === cat.slug
-                    ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
-                    : 'border-black/15 hover:border-black/40'
-                }`}
+                className={`px-3.5 sm:px-5 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${activeCat === cat.slug
+                  ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
+                  : 'border-black/15 hover:border-black/40'
+                  }`}
               >
                 {cat.name}
               </button>
@@ -420,7 +425,7 @@ export function FeaturedProjectsSection({ section }) {
                 {currentProject.materialsUsed?.length > 0 && (
                   <div>
                     <p className="text-[10px] uppercase tracking-[0.2em] opacity-50 mb-1">
-                      Material Palette
+                      Key Materials
                     </p>
                     <p className="text-xs opacity-80">
                       {currentProject.materialsUsed.join(', ')}
@@ -430,7 +435,7 @@ export function FeaturedProjectsSection({ section }) {
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <Link to={`/projects/${currentProject.slug}`} className="editorial-link">
-                    <span>VIEW CASE STUDY</span>
+                    <span>View Project</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
 
@@ -472,12 +477,6 @@ export function FeaturedProjectsSection({ section }) {
                       alt={proj.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
-                  )}
-                  {proj.status === 'ongoing' && (
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#171411]/90 border border-[#C9A45C]/45 text-[#C9A45C] text-[10px] font-semibold uppercase tracking-[0.16em]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#C9A45C] animate-pulse" />
-                      Ongoing
-                    </span>
                   )}
                 </div>
                 <div className="p-5 sm:p-6 space-y-2.5 sm:space-y-3">

@@ -1,7 +1,9 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
 import EditorialHeading from '../common/EditorialHeading';
+import { resolveHeroSlideContent } from '../../utils/heroSlideContent';
+import { resolveHomeSectionContent } from '../../utils/landingContentDefaults';
 
 function renderLineWithItalicPrefix(line = '', italicPrefix = '') {
   if (!line) return null;
@@ -19,41 +21,114 @@ function renderLineWithItalicPrefix(line = '', italicPrefix = '') {
 export function HeroSection({ section }) {
   const c = section.content || {};
   const cfg = section.config || {};
-  const slides = (section.images || []).filter((img) => Boolean(img?.url));
+  const slides = useMemo(
+    () => (section.images || []).filter((img) => Boolean(img?.url)),
+    [section.images]
+  );
   const hasSwiper = slides.length > 1;
   const overlayOpacity = cfg.overlayOpacity ?? 0.45;
   const fullHeight = cfg.fullHeight !== false;
-  const intervalMs = cfg.autoPlayInterval || 3500;
+  const intervalMs = cfg.autoPlayInterval || 4500;
 
   // Seamless right-to-left infinite track: append a clone of slide 0 at the end
   const trackSlides = hasSwiper ? [...slides, slides[0]] : slides;
   const [index, setIndex] = useState(0);
   const [animate, setAnimate] = useState(true);
   const [manualTick, setManualTick] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [userTriggered, setUserTriggered] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+
+  const indexRef = useRef(0);
+  indexRef.current = index;
   const dragStartX = useRef(null);
   const dragStartY = useRef(null);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e) => setPrefersReducedMotion(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const goNext = useCallback(() => {
     if (!hasSwiper) return;
-    setAnimate(true);
-    setIndex((prev) => (prev >= slides.length ? 1 : prev + 1));
-  }, [hasSwiper, slides.length]);
+    if (indexRef.current >= slides.length) {
+      setAnimate(false);
+      setIndex(0);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setAnimate(!prefersReducedMotion);
+          setIndex(1);
+        });
+      });
+      return;
+    }
+    setAnimate(!prefersReducedMotion);
+    setIndex((prev) => prev + 1);
+  }, [hasSwiper, slides.length, prefersReducedMotion]);
 
   const goPrev = useCallback(() => {
     if (!hasSwiper) return;
-    setAnimate(true);
+    setAnimate(!prefersReducedMotion);
     setIndex((prev) => (prev <= 0 ? slides.length - 1 : prev - 1));
-  }, [hasSwiper, slides.length]);
+  }, [hasSwiper, slides.length, prefersReducedMotion]);
+
+  const goToSlide = useCallback(
+    (targetIdx) => {
+      if (!hasSwiper) return;
+      if (indexRef.current >= slides.length) {
+        setAnimate(false);
+        setIndex(0);
+        if (targetIdx === 0) return;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setAnimate(!prefersReducedMotion);
+            setIndex(targetIdx);
+          });
+        });
+        return;
+      }
+      setAnimate(!prefersReducedMotion);
+      setIndex(targetIdx);
+    },
+    [hasSwiper, slides.length, prefersReducedMotion]
+  );
+
+  const triggerManualNav = useCallback((action) => {
+    setUserTriggered(true);
+    action();
+    setManualTick((t) => t + 1);
+  }, []);
 
   useEffect(() => {
     setIndex(0);
   }, [slides.length]);
 
   useEffect(() => {
-    if (!hasSwiper) return;
-    const timer = setInterval(goNext, intervalMs);
+    if (!hasSwiper || isPaused) return undefined;
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      setUserTriggered(false);
+      goNext();
+    }, intervalMs);
     return () => clearInterval(timer);
-  }, [hasSwiper, intervalMs, goNext, manualTick]);
+  }, [hasSwiper, isPaused, intervalMs, goNext, manualTick]);
+
+  // Safety fallback if transitionend is skipped (reduced motion or backgrounded tab)
+  useEffect(() => {
+    if (!hasSwiper || index < slides.length) return undefined;
+    const timeout = setTimeout(() => {
+      setAnimate(false);
+      setIndex(0);
+    }, prefersReducedMotion ? 0 : 1100);
+    return () => clearTimeout(timeout);
+  }, [hasSwiper, index, slides.length, prefersReducedMotion]);
 
   // Snap silently back to slide 0 after sliding right-to-left onto the cloned slide
   const handleTransitionEnd = (e) => {
@@ -66,6 +141,7 @@ export function HeroSection({ section }) {
 
   const handlePointerDown = (e) => {
     if (!hasSwiper) return;
+    if (e.target?.closest?.('button, a')) return;
     dragStartX.current = e.clientX;
     dragStartY.current = e.clientY;
   };
@@ -78,139 +154,257 @@ export function HeroSection({ section }) {
     dragStartY.current = null;
     if (Math.abs(deltaX) < 40 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
     if (deltaX < -40) {
-      goNext();
-      setManualTick((t) => t + 1);
+      triggerManualNav(goNext);
     } else if (deltaX > 40) {
-      goPrev();
-      setManualTick((t) => t + 1);
+      triggerManualNav(goPrev);
+    }
+  };
+
+  const handlePointerCancel = () => {
+    dragStartX.current = null;
+    dragStartY.current = null;
+  };
+
+  const handleKeyDown = (e) => {
+    if (!hasSwiper) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName)) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      triggerManualNav(goPrev);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      triggerManualNav(goNext);
     }
   };
 
   const activeDot = hasSwiper ? index % slides.length : 0;
 
+  const slideContents = useMemo(
+    () => slides.map((_, idx) => resolveHeroSlideContent(c, slides, idx)),
+    [c, slides]
+  );
+
+  const activeContent = hasSwiper
+    ? slideContents[activeDot] || resolveHeroSlideContent(c, slides, 0)
+    : resolveHeroSlideContent(c, slides, 0);
+
   return (
     <section
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className={`relative w-full overflow-hidden flex items-center justify-center text-white select-none touch-pan-y ${
-        fullHeight
+      onPointerCancel={handlePointerCancel}
+      onKeyDown={handleKeyDown}
+      aria-roledescription={hasSwiper ? 'carousel' : undefined}
+      aria-label={hasSwiper ? 'Prikshita Interiors Hero Showcase' : undefined}
+      className={`relative w-full overflow-hidden flex items-center justify-center text-white select-none touch-pan-y bg-[#171411] ${hasSwiper
+        ? fullHeight
+          ? 'h-[calc(100svh-4.5rem)] sm:h-[calc(100svh-5rem)] min-h-[460px]'
+          : 'min-h-[44vh] sm:min-h-[54vh] py-12 sm:py-16'
+        : fullHeight
           ? 'min-h-[calc(100svh-4.5rem)] sm:min-h-[calc(100svh-5rem)] py-12 sm:py-16'
           : 'min-h-[44vh] sm:min-h-[54vh] py-12 sm:py-16'
-      }`}
+        }`}
     >
       {/* Background Image / Right-to-Left Swiper Track */}
       {trackSlides.length > 0 ? (
         <div className="absolute inset-0 overflow-hidden">
           <div
             onTransitionEnd={handleTransitionEnd}
-            className={`flex h-full w-full ${
-              animate ? 'transition-transform duration-1000 ease-out' : ''
-            }`}
+            className={`flex h-full w-full ${animate && !prefersReducedMotion ? 'transition-transform duration-1000 ease-out' : ''
+              }`}
             style={{ transform: `translateX(-${index * 100}%)` }}
           >
-            {trackSlides.map((img, i) => (
-              <div key={`${img.url}-${i}`} className="w-full h-full shrink-0 relative">
-                <img
-                  src={img.url}
-                  alt={img.alt || img.caption || c.headingLine1 || 'Hero Banner'}
-                  className="w-full h-full object-cover scale-[1.01]"
-                  draggable={false}
-                />
-              </div>
-            ))}
+            {trackSlides.map((img, i) => {
+              const isClone = hasSwiper && i === slides.length;
+              const slideMeta = slideContents[i % slides.length];
+              return (
+                <div
+                  key={`${img.url}-${i}`}
+                  aria-hidden={isClone || undefined}
+                  className="w-full h-full shrink-0 relative bg-[#1E1B18]"
+                >
+                  <img
+                    src={img.url}
+                    alt={
+                      isClone
+                        ? ''
+                        : img.alt || slideMeta?.heading || img.caption || c.headingLine1 || 'Hero Banner'
+                    }
+                    loading="eager"
+                    fetchPriority={i === 0 ? 'high' : 'low'}
+                    decoding="async"
+                    className="w-full h-full object-cover object-center scale-[1.01]"
+                    draggable={false}
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
       ) : (
         <div className="absolute inset-0 bg-[#231F1B]" />
       )}
+
       <div
         className="absolute inset-0 bg-[#14110F] pointer-events-none"
         style={{ opacity: overlayOpacity }}
       />
+      <div
+        className="absolute inset-0 bg-gradient-to-t from-[#14110F]/75 via-[#14110F]/20 to-[#14110F]/45 pointer-events-none"
+        aria-hidden="true"
+      />
+
+      {hasSwiper && (
+        <div
+          className="sr-only"
+          aria-live={userTriggered || isPaused ? 'polite' : 'off'}
+          aria-atomic="true"
+        >
+          {`Slide ${activeDot + 1} of ${slides.length}: ${activeContent.heading || activeContent.indicatorLabel
+            }. ${activeContent.description || activeContent.subtitle || ''}`}
+        </div>
+      )}
 
       <div
-        className={`relative z-10 max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-16 w-full ${
-          hasSwiper ? 'pb-20 sm:pb-24' : ''
-        }`}
+        key={hasSwiper ? `hero-slide-${activeDot}` : 'hero-static'}
+        className={`relative z-10 max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 w-full ${hasSwiper ? 'py-6 pb-20 sm:py-10 sm:pb-24' : 'py-6 sm:py-16'
+          }`}
       >
-        {c.eyebrow && (
-          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#E6CFA0] mb-4 sm:mb-6 text-center">
-            {c.eyebrow}
-          </p>
-        )}
+        {hasSwiper ? (
+          <div className="max-w-xl text-left">
+            <h1 className="font-heading font-normal tracking-tight leading-[0.98] text-[clamp(2.35rem,8.5vw,3.5rem)] sm:text-6xl lg:text-[4.75rem] hero-content-enter-delay-1 break-words">
+              {activeContent.headingLine1 ? (
+                <>
+                  <span className="block text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+                    {activeContent.headingLine1}
+                  </span>
+                  {activeContent.headingLine2 && (
+                    <span className="block text-[#DFB968] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+                      {activeContent.headingLine2}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="block text-white">{activeContent.heading}</span>
+              )}
+            </h1>
 
-        {/* Monumental Editorial 3-Line Composition (inspired by Sōl Haus reference) */}
-        <h1 className="font-heading font-normal tracking-tight leading-[0.95] text-[clamp(2.1rem,9.5vw,3.4rem)] sm:text-7xl md:text-8xl lg:text-[6.8rem] uppercase break-words">
-          {c.headingLine1 && (
-            <span className="block text-center md:text-left md:pl-8">{c.headingLine1}</span>
-          )}
-          {c.headingLine2 && (
-            <span className="block text-center md:pl-24 my-1">
-              {renderLineWithItalicPrefix(c.headingLine2, c.headingLine2ItalicPrefix)}
-            </span>
-          )}
-          {c.headingLine3 && (
-            <span className="block text-center md:pr-12">{c.headingLine3}</span>
-          )}
-        </h1>
-
-        <div className="mt-7 sm:mt-10 max-w-md mx-auto text-center space-y-5 sm:space-y-6">
-          {c.subtitle && (
-            <p className="text-xs sm:text-sm leading-relaxed text-white/85 font-light">
-              {c.subtitle}
-            </p>
-          )}
-
-          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 pt-1 sm:pt-2">
-            {c.primaryCtaLabel && (
-              <Link
-                to={c.primaryCtaLink || '/contact'}
-                className="editorial-link text-white border-white/80"
-              >
-                <span>{c.primaryCtaLabel}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+            {activeContent.subtitle && (
+              <p className="mt-3 sm:mt-3.5 text-xs sm:text-sm font-medium tracking-[0.12em] text-[#E6CFA0] hero-content-enter-delay-1">
+                {activeContent.subtitle}
+              </p>
             )}
-            {c.secondaryCtaLabel && (
-              <Link
-                to={c.secondaryCtaLink || '/projects'}
-                className="editorial-link text-white/85 border-white/50"
-              >
-                <span>{c.secondaryCtaLabel}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+
+            {activeContent.description && (
+              <p className="mt-2 sm:mt-2.5 text-sm sm:text-base leading-relaxed text-white/90 font-light max-w-lg hero-content-enter-delay-2">
+                {activeContent.description}
+              </p>
+            )}
+
+            {activeContent.primaryCtaLabel && (
+              <div className="mt-6 sm:mt-7 hero-content-enter-delay-3">
+                <Link
+                  to={activeContent.primaryCtaLink || '/projects'}
+                  className="inline-flex items-center gap-3 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full border border-[#DFB968]/85 bg-black/40 backdrop-blur-sm text-white text-xs sm:text-sm font-medium tracking-wide hover:bg-[#DFB968] hover:text-[#171411] transition-all duration-300"
+                >
+                  <span>{activeContent.primaryCtaLabel}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
             )}
           </div>
-        </div>
+        ) : (
+          <>
+            {activeContent.eyebrow && (
+              <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] sm:tracking-[0.28em] text-[#E6CFA0] mb-4 sm:mb-6 text-center">
+                {activeContent.eyebrow}
+              </p>
+            )}
+
+            {/* Monumental Editorial 3-Line Composition (static / subpage hero) */}
+            <h1 className="font-heading font-normal tracking-tight leading-[0.95] text-[clamp(2.1rem,9.5vw,3.4rem)] sm:text-7xl md:text-8xl lg:text-[6.8rem] uppercase break-words">
+              {activeContent.headingLine1 && (
+                <span className="block text-center md:text-left md:pl-8">
+                  {activeContent.headingLine1}
+                </span>
+              )}
+              {activeContent.headingLine2 && (
+                <span className="block text-center md:pl-24 my-1">
+                  {renderLineWithItalicPrefix(
+                    activeContent.headingLine2,
+                    activeContent.headingLine2ItalicPrefix
+                  )}
+                </span>
+              )}
+              {activeContent.headingLine3 && (
+                <span className="block text-center md:pr-12">{activeContent.headingLine3}</span>
+              )}
+            </h1>
+
+            <div className="mt-5 sm:mt-8 max-w-2xl mx-auto text-center space-y-4">
+              {activeContent.subtitle && (
+                <p className="text-xs sm:text-sm leading-relaxed text-white/85 font-light max-w-md mx-auto">
+                  {activeContent.subtitle}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 pt-1">
+                {activeContent.primaryCtaLabel && (
+                  <Link
+                    to={activeContent.primaryCtaLink || '/contact'}
+                    className="editorial-link text-white border-white/85"
+                  >
+                    <span>{activeContent.primaryCtaLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+                {activeContent.secondaryCtaLabel && (
+                  <Link
+                    to={activeContent.secondaryCtaLink || '/projects'}
+                    className="editorial-link text-white/85 border-white/50"
+                  >
+                    <span>{activeContent.secondaryCtaLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Swiper Controls & Category Indicators */}
+      {/* Inline Minimal Category Indicators & Slider Controls */}
       {hasSwiper && (
         <div className="absolute bottom-4 sm:bottom-6 left-0 right-0 z-20 max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 pr-16 sm:pr-24 lg:pr-28 flex items-center justify-between gap-3 sm:gap-4">
-          <div className="flex items-center flex-wrap sm:flex-nowrap gap-x-4 gap-y-2 sm:gap-6 min-w-0 flex-1">
+          <div
+            role="tablist"
+            aria-label="Interior design categories"
+            className="flex items-center flex-wrap sm:flex-nowrap gap-x-5 gap-y-2 sm:gap-8 min-w-0 flex-1"
+          >
             {slides.map((slide, sIdx) => {
               const isActive = activeDot === sIdx;
-              const label = slide.caption || slide.alt || `Slide ${sIdx + 1}`;
+              const slideMeta = slideContents[sIdx];
+              const rawLabel =
+                slideMeta?.indicatorLabel || slide.caption || slide.alt || `Slide ${sIdx + 1}`;
+              const label = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1).toLowerCase();
+              const numberPrefix = String(sIdx + 1).padStart(2, '0');
               return (
                 <button
-                  key={sIdx}
+                  key={`${slide.url}-${sIdx}`}
                   type="button"
-                  onClick={() => {
-                    setAnimate(true);
-                    setIndex(sIdx);
-                    setManualTick((t) => t + 1);
-                  }}
-                  className={`group text-left cursor-pointer transition-opacity py-1 min-w-0 ${
-                    isActive ? 'opacity-100' : 'opacity-55 hover:opacity-85'
-                  }`}
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Show ${slideMeta?.heading || rawLabel}`}
+                  onClick={() => triggerManualNav(() => goToSlide(sIdx))}
+                  className={`group text-left cursor-pointer transition-opacity py-1 min-w-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A45C] ${isActive ? 'opacity-100 text-white' : 'opacity-60 text-white hover:opacity-90'
+                    }`}
                 >
-                  <span className="block text-[9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.2em] mb-1.5 truncate max-w-[115px] sm:max-w-none">
-                    0{sIdx + 1} · {label}
+                  <span className="block text-[11px] sm:text-xs tracking-[0.16em] sm:tracking-[0.2em] mb-1.5 whitespace-nowrap">
+                    {numberPrefix} · {label}
                   </span>
                   <span
-                    className={`block h-[2px] transition-all duration-300 ${
-                      isActive ? 'w-12 sm:w-20 bg-[#C9A45C]' : 'w-7 sm:w-12 bg-white/40'
-                    }`}
+                    className={`block h-[2px] transition-all duration-300 ${isActive ? 'w-14 sm:w-20 bg-[#C9A45C]' : 'w-8 sm:w-12 bg-white/40'
+                      }`}
                   />
                 </button>
               );
@@ -220,10 +414,7 @@ export function HeroSection({ section }) {
           <div className="hidden sm:flex items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                goPrev();
-                setManualTick((t) => t + 1);
-              }}
+              onClick={() => triggerManualNav(goPrev)}
               aria-label="Previous slide"
               className="w-9 h-9 rounded-full border border-white/30 bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-white hover:text-[#1E1B18] transition-colors cursor-pointer"
             >
@@ -231,10 +422,16 @@ export function HeroSection({ section }) {
             </button>
             <button
               type="button"
-              onClick={() => {
-                goNext();
-                setManualTick((t) => t + 1);
-              }}
+              onClick={() => setIsPaused((p) => !p)}
+              aria-label={isPaused ? 'Resume slideshow autoplay' : 'Pause slideshow autoplay'}
+              aria-pressed={isPaused}
+              className="w-9 h-9 rounded-full border border-white/30 bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-white hover:text-[#1E1B18] transition-colors cursor-pointer"
+            >
+              {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerManualNav(goNext)}
               aria-label="Next slide"
               className="w-9 h-9 rounded-full border border-white/30 bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-white hover:text-[#1E1B18] transition-colors cursor-pointer"
             >
@@ -247,17 +444,16 @@ export function HeroSection({ section }) {
   );
 }
 
-export function AboutIntroSection({ section }) {
-  const c = section.content || {};
+export function AboutIntroSection({ section, pageSlug }) {
+  const c = resolveHomeSectionContent(section, pageSlug);
   const primaryImg = section.images?.[0];
   const secondaryImg = section.images?.[1];
   const isWarm = section.config?.backgroundTheme === 'warm';
 
   return (
     <section
-      className={`py-14 sm:py-20 lg:py-28 ${
-        isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
-      }`}
+      className={`py-14 sm:py-20 lg:py-28 ${isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
+        }`}
     >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-9 sm:gap-12 lg:gap-14 items-start">
@@ -292,11 +488,10 @@ export function AboutIntroSection({ section }) {
           <div className="lg:col-span-7 grid grid-cols-12 gap-3.5 sm:gap-6 items-start">
             {primaryImg?.url && (
               <div
-                className={`${
-                  secondaryImg?.url
-                    ? 'col-span-7 aspect-[4/5]'
-                    : 'col-span-12 sm:col-span-8 aspect-[4/3] sm:aspect-[4/5]'
-                } overflow-hidden bg-black/5`}
+                className={`${secondaryImg?.url
+                  ? 'col-span-7 aspect-[4/5]'
+                  : 'col-span-12 sm:col-span-8 aspect-[4/3] sm:aspect-[4/5]'
+                  } overflow-hidden bg-black/5`}
               >
                 <img
                   src={primaryImg.url}
@@ -328,9 +523,8 @@ export function CompanyStorySection({ section }) {
 
   return (
     <section
-      className={`py-14 sm:py-20 lg:py-24 border-t border-black/10 ${
-        isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
-      }`}
+      className={`py-14 sm:py-20 lg:py-24 border-t border-black/10 ${isWarm ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
+        }`}
     >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-12 sm:space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">

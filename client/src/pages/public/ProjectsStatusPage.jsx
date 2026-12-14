@@ -9,40 +9,24 @@ import DynamicMeta from '../../components/common/DynamicMeta';
 import EditorialHeading from '../../components/common/EditorialHeading';
 import { LoadingState, ErrorState, EmptyState } from '../../components/common/LoadingState';
 
-const STATUS_META = {
-  ongoing: {
-    eyebrow: 'ACTIVE COMMISSIONS',
-    heading: 'ONGOING PROJECTS',
-    italicWord: 'ONGOING',
-    breadcrumbLabel: 'Ongoing Projects',
-    subtitle:
-      'Spaces currently in design development, bespoke millwork fabrication, and turnkey site execution across India.',
-    emptyTitle: 'No ongoing projects published right now',
-    emptyDescription:
-      'Projects marked as Ongoing in the Admin CMS will appear here automatically.',
-    seoTitle: 'Ongoing Projects | Active Interior Commissions | Prikshita Interiors',
-    seoDescription:
-      'Explore Prikshita Interiors active commissions currently in execution across residential, commercial, and industrial spaces.',
-  },
-  completed: {
-    eyebrow: 'DELIVERED PORTFOLIO',
-    heading: 'COMPLETED PROJECTS',
-    italicWord: 'COMPLETED',
-    breadcrumbLabel: 'Completed Projects',
-    subtitle:
-      'Finished architectural interiors and turnkey environments delivered with enduring material craft and precision.',
-    emptyTitle: 'No completed projects published right now',
-    emptyDescription:
-      'Projects marked as Completed in the Admin CMS will appear here automatically.',
-    seoTitle: 'Completed Projects | Delivered Interior Portfolio | Prikshita Interiors',
-    seoDescription:
-      'Browse completed residential, corporate, and industrial interior architecture case studies by Prikshita Interiors.',
-  },
+const COMPLETED_META = {
+  eyebrow: 'DELIVERED PORTFOLIO',
+  heading: 'COMPLETED PROJECTS',
+  italicWord: 'COMPLETED',
+  breadcrumbLabel: 'Completed Projects',
+  subtitle:
+    'Finished architectural interiors and turnkey environments delivered with enduring material craft and precision.',
+  emptyTitle: 'No completed projects published right now',
+  emptyDescription:
+    'Projects marked as Completed in the Admin CMS will appear here automatically.',
+  seoTitle: 'Completed Projects | Delivered Interior Portfolio | Prikshita Interiors',
+  seoDescription:
+    'Browse completed residential, corporate, and industrial interior architecture case studies by Prikshita Interiors.',
 };
 
-export default function ProjectsStatusPage({ status = 'completed' }) {
-  const normalizedStatus = status === 'ongoing' ? 'ongoing' : 'completed';
-  const meta = STATUS_META[normalizedStatus];
+export default function ProjectsStatusPage() {
+  const normalizedStatus = 'completed';
+  const meta = COMPLETED_META;
   const { categories } = useSite();
 
   const [projects, setProjects] = useState([]);
@@ -118,22 +102,8 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
 
             <div className="flex flex-wrap items-center gap-2">
               <Link
-                to="/projects/ongoing"
-                className={`px-3 sm:px-3.5 py-1.5 text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors ${
-                  normalizedStatus === 'ongoing'
-                    ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
-                    : 'bg-white/80 text-[#1E1B18] border-black/15 hover:border-[#B8924A]'
-                }`}
-              >
-                Ongoing Projects
-              </Link>
-              <Link
                 to="/projects/completed"
-                className={`px-3 sm:px-3.5 py-1.5 text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors ${
-                  normalizedStatus === 'completed'
-                    ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
-                    : 'bg-white/80 text-[#1E1B18] border-black/15 hover:border-[#B8924A]'
-                }`}
+                className="px-3 sm:px-3.5 py-1.5 text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18] transition-colors"
               >
                 Completed Projects
               </Link>
@@ -183,11 +153,10 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
                 <button
                   type="button"
                   onClick={() => setActiveCat('all')}
-                  className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
-                    activeCat === 'all'
-                      ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
-                      : 'border-black/15 hover:border-[#B8924A]'
-                  }`}
+                  className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${activeCat === 'all'
+                    ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
+                    : 'border-black/15 hover:border-[#B8924A]'
+                    }`}
                 >
                   All Disciplines
                 </button>
@@ -196,11 +165,10 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
                     key={cat._id}
                     type="button"
                     onClick={() => setActiveCat(cat.slug)}
-                    className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
-                      activeCat === cat.slug
-                        ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
-                        : 'border-black/15 hover:border-[#B8924A]'
-                    }`}
+                    className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${activeCat === cat.slug
+                      ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
+                      : 'border-black/15 hover:border-[#B8924A]'
+                      }`}
                   >
                     {cat.name}
                   </button>
@@ -237,19 +205,9 @@ export default function ProjectsStatusPage({ status = 'completed' }) {
                     ) : (
                       <div className="w-full h-full bg-[var(--color-surface)]" />
                     )}
-                    <span
-                      className={`absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${
-                        normalizedStatus === 'ongoing'
-                          ? 'bg-[#171411]/90 text-[#C9A45C] border border-[#C9A45C]/45'
-                          : 'bg-[#FAF8F5]/95 text-[#1E1B18] border border-[#1E1B18]/15'
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          normalizedStatus === 'ongoing' ? 'bg-[#C9A45C] animate-pulse' : 'bg-[#B8924A]'
-                        }`}
-                      />
-                      {normalizedStatus === 'ongoing' ? 'Ongoing' : 'Completed'}
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] bg-[#FAF8F5]/95 text-[#1E1B18] border border-[#1E1B18]/15">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#B8924A]" />
+                      Completed
                     </span>
                     <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-[#B8924A] group-hover:w-full transition-all duration-500" />
                   </div>

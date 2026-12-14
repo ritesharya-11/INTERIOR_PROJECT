@@ -18,7 +18,16 @@ export default function Footer() {
     { label: 'YOUTUBE', url: socials.youtube },
   ].filter((s) => Boolean(s.url));
 
-  const marqueeText = settings?.marqueeText || 'GET IN TOUCH';
+  const marqueeText =
+    !settings?.marqueeText || settings.marqueeText === 'GET IN TOUCH'
+      ? 'THOUGHTFUL DESIGN · TIMELESS SPACES'
+      : settings.marqueeText;
+  const legacyFooterDesc =
+    'Prikshita Interiors is a full-spectrum architectural & interior design studio crafting bespoke Home, Industrial, and Commercial environments defined by material honesty and timeless poise.';
+  const footerDescription =
+    !settings?.footerDescription || settings.footerDescription === legacyFooterDesc
+      ? 'Prikshita Interiors is an architectural and interior design studio crafting refined residential, corporate, and industrial spaces defined by clarity, craft, and timeless poise.'
+      : settings.footerDescription;
 
   return (
     <footer className="bg-[var(--color-bg)] text-[var(--color-text)] border-t border-black/15 pt-12 sm:pt-16 overflow-hidden">
@@ -35,7 +44,7 @@ export default function Footer() {
                 <img
                   src={settings.logo}
                   alt={settings.brandName || 'Prikshita Interiors'}
-                  className="h-12 sm:h-16 w-auto max-w-[220px] sm:max-w-[250px] object-contain drop-shadow-[0_1px_2px_rgba(30,27,24,0.1)] transition-transform duration-300 group-hover:scale-[1.02]"
+                  className="h-20 sm:h-24 w-auto max-w-[220px] sm:max-w-[250px] object-contain drop-shadow-[0_1px_2px_rgba(30,27,24,0.1)] transition-transform duration-300 group-hover:scale-[1.02]"
                 />
               ) : (
                 <div>
@@ -50,9 +59,9 @@ export default function Footer() {
                 </div>
               )}
             </Link>
-            {settings?.footerDescription && (
+            {footerDescription && (
               <p className="text-xs leading-relaxed opacity-70 max-w-sm">
-                {settings.footerDescription}
+                {footerDescription}
               </p>
             )}
             {settings?.copyrightText && (

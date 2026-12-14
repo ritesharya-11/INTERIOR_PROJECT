@@ -15,9 +15,10 @@ import api from '../../services/api';
 import { useSite } from '../../context/SiteContext';
 import EditorialHeading from '../common/EditorialHeading';
 import { EmptyState } from '../common/LoadingState';
+import { resolveHomeSectionContent } from '../../utils/landingContentDefaults';
 
-export function WhyChooseUsSection({ section }) {
-  const c = section.content || {};
+export function WhyChooseUsSection({ section, pageSlug }) {
+  const c = resolveHomeSectionContent(section, pageSlug);
   const items = Array.isArray(c.items) ? c.items : [];
   const accentImg = section.images?.[0]?.url || '';
   const isWarm = section.config?.backgroundTheme === 'warm';
@@ -67,8 +68,8 @@ export function WhyChooseUsSection({ section }) {
   );
 }
 
-export function WorkingProcessSection({ section }) {
-  const c = section.content || {};
+export function WorkingProcessSection({ section, pageSlug }) {
+  const c = resolveHomeSectionContent(section, pageSlug);
   const steps = Array.isArray(c.steps) ? c.steps : [];
   const isWarm = section.config?.backgroundTheme === 'warm';
 
@@ -163,8 +164,8 @@ export function StatsSection({ section }) {
   );
 }
 
-export function TestimonialsSection({ section }) {
-  const c = section.content || {};
+export function TestimonialsSection({ section, pageSlug }) {
+  const c = resolveHomeSectionContent(section, pageSlug);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -252,8 +253,8 @@ export function TestimonialsSection({ section }) {
   );
 }
 
-export function ClientLogosSection({ section }) {
-  const c = section.content || {};
+export function ClientLogosSection({ section, pageSlug }) {
+  const c = resolveHomeSectionContent(section, pageSlug);
   const logos = Array.isArray(c.logos) ? c.logos : [];
   const isWarm = section.config?.backgroundTheme !== 'light';
 
@@ -296,8 +297,8 @@ export function ClientLogosSection({ section }) {
   );
 }
 
-export function GallerySection({ section }) {
-  const c = section.content || {};
+export function GallerySection({ section, pageSlug }) {
+  const c = resolveHomeSectionContent(section, pageSlug);
   const cfg = section.config || {};
   const limit = cfg.limit || 12;
   const showFilters = cfg.showFilters !== false;
@@ -612,7 +613,7 @@ export function TeamSection({ section }) {
 }
 
 export function ContactCtaSection({ section, pageSlug = 'contact' }) {
-  const c = section.content || {};
+  const c = resolveHomeSectionContent(section, pageSlug);
   const cfg = section.config || {};
   const { settings, categories } = useSite();
   const contact = settings?.contactInfo || {};

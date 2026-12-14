@@ -77,7 +77,7 @@ export default function App() {
               <Route path="/services/residential-interior" element={<Navigate to="/services/home-interior" replace />} />
               <Route path="/services/:categorySlug" element={<ServiceCategoryPage />} />
               <Route path="/services/:categorySlug/:serviceSlug" element={<ServiceDetailPage />} />
-              <Route path="/projects/ongoing" element={<ProjectsStatusPage status="ongoing" />} />
+              <Route path="/projects/ongoing" element={<Navigate to="/projects" replace />} />
               <Route path="/projects/completed" element={<ProjectsStatusPage status="completed" />} />
               <Route path="/projects/:slug" element={<ProjectDetailPage />} />
 
