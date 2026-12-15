@@ -13,6 +13,28 @@ export default function Header() {
   const [mobileCatSlug, setMobileCatSlug] = useState(null);
 
   const mobileToggleRef = useRef(null);
+  const dropdownTimerRef = useRef(null);
+
+  const clearDropdownTimer = () => {
+    if (dropdownTimerRef.current) {
+      clearTimeout(dropdownTimerRef.current);
+      dropdownTimerRef.current = null;
+    }
+  };
+
+  const openMenu = (label) => {
+    clearDropdownTimer();
+    setOpenDropdown(label);
+  };
+
+  const scheduleCloseMenu = () => {
+    clearDropdownTimer();
+    dropdownTimerRef.current = setTimeout(() => {
+      setOpenDropdown(null);
+    }, 180);
+  };
+
+  useEffect(() => () => clearDropdownTimer(), []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -60,6 +82,15 @@ export default function Header() {
 
   const headerItems = navigation?.header?.items || [];
   const cta = settings?.headerCta;
+  const servicesNavItem = headerItems.find(
+    (item) =>
+      item.url === '/services' ||
+      item.pageSlug === 'services' ||
+      item.label?.toUpperCase() === 'SERVICES'
+  );
+  const isServicesMegaOpen = Boolean(
+    servicesNavItem && categories.length > 0 && openDropdown === servicesNavItem.label
+  );
 
   return (
     <>
@@ -113,13 +144,14 @@ export default function Header() {
                 return (
                   <div
                     key={item._id || item.label}
-                    className="relative group"
-                    onMouseEnter={() => setOpenDropdown(item.label)}
-                    onMouseLeave={() => setOpenDropdown(null)}
+                    className="relative group h-[72px] sm:h-20 flex items-center"
+                    onMouseEnter={() => openMenu(item.label)}
+                    onMouseLeave={scheduleCloseMenu}
                   >
                     <Link
                       to={item.url}
-                      className={`flex items-center gap-1 text-[13px] font-medium tracking-[0.18em] uppercase py-2 hover:opacity-75 transition-opacity ${location.pathname.startsWith('/services')
+                      onFocus={() => openMenu(item.label)}
+                      className={`flex items-center gap-1 text-[13px] font-medium tracking-[0.18em] uppercase py-3 hover:opacity-75 transition-opacity ${location.pathname.startsWith('/services')
                         ? 'underline underline-offset-8 decoration-[#C9A45C]'
                         : ''
                         }`}
@@ -131,69 +163,12 @@ export default function Header() {
                       />
                     </Link>
 
-                    {isServicesNav && categories.length > 0 ? (
-                      /* Architectural 3-Column Subcategory Mega-Menu */
-                      <div
-                        className={`fixed left-1/2 -translate-x-1/2 top-[72px] sm:top-20 pt-2 w-[min(1120px,94vw)] transition-all duration-200 ${isOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-1 pointer-events-none'
-                          }`}
-                      >
-                        <div className="bg-[var(--color-bg)] text-[var(--color-text)] border border-[#B8924A]/35 shadow-2xl p-6 lg:p-7">
-                          <div className="grid grid-cols-3 gap-6 lg:gap-8">
-                            {categories.map((cat) => {
-                              const subs = servicesByCategory[cat.slug] || [];
-                              return (
-                                <div key={cat._id} className="space-y-3 border-r last:border-r-0 border-black/10 pr-5 last:pr-0">
-                                  <Link
-                                    to={`/services/${cat.slug}`}
-                                    onClick={() => setOpenDropdown(null)}
-                                    className="group/cat block pb-2.5 border-b border-[#B8924A]/30"
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="font-heading text-xl uppercase tracking-wide group-hover/cat:text-[var(--color-secondary)] transition-colors">
-                                        {cat.name}
-                                      </span>
-                                      <ArrowRight className="w-3.5 h-3.5 text-[#B8924A] opacity-60 group-hover/cat:opacity-100 group-hover/cat:translate-x-0.5 transition-all" />
-                                    </div>
-                                    <span className="block text-[10px] uppercase tracking-[0.18em] text-black/50 mt-0.5">
-                                      {subs.length} Specialized Offerings
-                                    </span>
-                                  </Link>
-
-                                  <ul className="space-y-1 max-h-[290px] overflow-y-auto pr-1">
-                                    {subs.map((sub) => (
-                                      <li key={sub._id}>
-                                        <Link
-                                          to={`/services/${cat.slug}/${sub.slug}`}
-                                          onClick={() => setOpenDropdown(null)}
-                                          className={`flex items-center justify-between py-1.5 px-2 text-xs transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-secondary)] ${location.pathname === `/services/${cat.slug}/${sub.slug}`
-                                            ? 'bg-[var(--color-surface)] text-[var(--color-secondary)] font-medium'
-                                            : 'text-[var(--color-text)]/85'
-                                            }`}
-                                        >
-                                          <span className="truncate">{sub.title}</span>
-                                        </Link>
-                                      </li>
-                                    ))}
-                                  </ul>
-
-                                  <Link
-                                    to={`/services/${cat.slug}`}
-                                    onClick={() => setOpenDropdown(null)}
-                                    className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] font-semibold text-[#B8924A] hover:underline pt-1"
-                                  >
-                                    <span>View All {cat.name}</span>
-                                    <ArrowRight className="w-3 h-3" />
-                                  </Link>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
+                    {!isServicesNav && (
                       /* Standard Dropdown Menu */
                       <div
-                        className={`absolute left-0 top-full pt-2 w-60 transition-all duration-200 ${isOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-1 pointer-events-none'
+                        onMouseEnter={() => openMenu(item.label)}
+                        onMouseLeave={scheduleCloseMenu}
+                        className={`absolute left-0 top-full pt-1 w-60 transition-all duration-200 ${isOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-1 pointer-events-none'
                           }`}
                       >
                         <div className="bg-[var(--color-bg)] text-[var(--color-text)] border border-black/10 shadow-xl py-2">
@@ -248,16 +223,11 @@ export default function Header() {
           >
             {cta?.isVisible !== false && cta?.label && (
               <Link
-                key={item._id || item.label}
-                to={item.url}
-                className={`text-[13px] font-medium tracking-[0.18em] uppercase py-2 transition-opacity hover:opacity-75 ${
-                  location.pathname === item.url ||
-                  (isProjectsNav && location.pathname.startsWith('/projects'))
-                    ? 'underline underline-offset-8 decoration-[#C9A45C]'
-                    : ''
-                }`}
+                to={cta.url || '/contact'}
+                className="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 bg-[#1E1B18] text-[#FAF8F5] hover:bg-[#B8924A] hover:text-[#171411] text-[11px] font-medium tracking-[0.18em] uppercase transition-colors"
               >
-                {cta.label}
+                <span>{cta.label}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             )}
             <button
@@ -287,6 +257,86 @@ export default function Header() {
             </button>
           </div>
         </div>
+
+        {/* Architectural Subcategory Mega-Menu (Viewport-Centered Outside Nav Transform) */}
+        {servicesNavItem && categories.length > 0 && (
+          <div
+            onMouseEnter={() => openMenu(servicesNavItem.label)}
+            onMouseLeave={scheduleCloseMenu}
+            className={`hidden lg:block absolute left-1/2 -translate-x-1/2 top-full pt-0.5 ${
+              categories.length >= 4 ? 'w-[min(1240px,95vw)]' : 'w-[min(1120px,94vw)]'
+            } transition-all duration-200 ${
+              isServicesMegaOpen
+                ? 'opacity-100 translate-y-0 pointer-events-auto visible'
+                : 'opacity-0 translate-y-1 pointer-events-none invisible'
+            }`}
+          >
+            <div className="bg-[var(--color-bg)] text-[var(--color-text)] border border-[#B8924A]/35 shadow-2xl p-6 lg:p-7">
+              <div
+                className={`grid gap-6 lg:gap-7 ${
+                  categories.length >= 4
+                    ? 'grid-cols-2 lg:grid-cols-4'
+                    : categories.length === 2
+                      ? 'grid-cols-2'
+                      : 'grid-cols-3'
+                }`}
+              >
+                {categories.map((cat) => {
+                  const subs = servicesByCategory[cat.slug] || [];
+                  return (
+                    <div
+                      key={cat._id}
+                      className="space-y-3 border-r last:border-r-0 border-black/10 pr-5 last:pr-0"
+                    >
+                      <Link
+                        to={`/services/${cat.slug}`}
+                        onClick={() => setOpenDropdown(null)}
+                        className="group/cat block pb-2.5 border-b border-[#B8924A]/30"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-heading text-xl uppercase tracking-wide group-hover/cat:text-[var(--color-secondary)] transition-colors">
+                            {cat.name}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5 text-[#B8924A] opacity-60 group-hover/cat:opacity-100 group-hover/cat:translate-x-0.5 transition-all" />
+                        </div>
+                        <span className="block text-[10px] uppercase tracking-[0.18em] text-black/50 mt-0.5">
+                          {subs.length} Specialized Offerings
+                        </span>
+                      </Link>
+
+                      <ul className="space-y-1 max-h-[290px] overflow-y-auto pr-1">
+                        {subs.map((sub) => (
+                          <li key={sub._id}>
+                            <Link
+                              to={`/services/${cat.slug}/${sub.slug}`}
+                              onClick={() => setOpenDropdown(null)}
+                              className={`flex items-center justify-between py-1.5 px-2 text-xs transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-secondary)] ${
+                                location.pathname === `/services/${cat.slug}/${sub.slug}`
+                                  ? 'bg-[var(--color-surface)] text-[var(--color-secondary)] font-medium'
+                                  : 'text-[var(--color-text)]/85'
+                              }`}
+                            >
+                              <span className="truncate">{sub.title}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <Link
+                        to={`/services/${cat.slug}`}
+                        onClick={() => setOpenDropdown(null)}
+                        className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] font-semibold text-[#B8924A] hover:underline pt-1"
+                      >
+                        <span>View All {cat.name}</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Mobile & Tablet Backdrop */}

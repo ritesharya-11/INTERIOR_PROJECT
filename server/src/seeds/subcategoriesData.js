@@ -79,6 +79,7 @@ export function buildSubcategoriesSeed({ categoryMap, projectMap, MEDIA }) {
   const corpId = categoryMap['commercial-interior']._id;
   const indId = categoryMap['industrial-interior']._id;
   const resId = categoryMap['home-interior']._id;
+  const renovationId = categoryMap['renovation']?._id;
 
   const corpProj = projectMap['vanguard-executive-atelier']?._id
     ? [projectMap['vanguard-executive-atelier']._id]
@@ -687,10 +688,10 @@ export function buildSubcategoriesSeed({ categoryMap, projectMap, MEDIA }) {
         'Sculptural limewash walls, custom floating media consoles, layered warm lighting, and bespoke lounge compositions.',
       description:
         'The emotional heart of your home. We craft serene living rooms blending mineral limewash, fluted white oak or walnut paneling, travertine coffee tables, concealed AC linear diffusers, and curated warm-dimming chandeliers.',
-      mainImage: MEDIA.hero,
+      mainImage: MEDIA.livingRoomShowcase,
       beforeImage: MEDIA.beforeResidential,
       gallery: [
-        { url: MEDIA.hero, caption: 'Sculpted Limewash Living Salon' },
+        { url: MEDIA.livingRoomShowcase, caption: 'Architectural Living Villa & Open Horizon Lounge' },
         { url: MEDIA.heroSwiperResidential, caption: 'Sunlit Double-Height Living Room' },
         { url: MEDIA.materials, caption: 'Stone, Linen & Oak Palette' },
       ],
@@ -1001,5 +1002,63 @@ export function buildSubcategoriesSeed({ categoryMap, projectMap, MEDIA }) {
       order: 27,
       isFeatured: true,
     }),
+    ...(renovationId
+      ? [
+          // =========================================================
+          // 4. RENOVATION (1 Subcategory: Electrical)
+          // =========================================================
+          makeSubcategory({
+            title: 'Electrical',
+            slug: 'electrical',
+            categoryId: renovationId,
+            shortDescription:
+              'Certified electrical rewiring, DB panel upgrades, balanced load distribution, smart automation, and earthing compliance for renovated spaces.',
+            description:
+              'Our Electrical renovation service modernizes aging infrastructure safely and discreetly without disrupting architectural finishes. From FRLS copper rewiring, MCCB/RCBO distribution boards, surge protection, and concealed conduit routing to layered architectural lighting control and earthing audits, every installation meets strict BIS/IE safety standards.',
+            mainImage: MEDIA.renovationElectrical,
+            beforeImage: MEDIA.beforeCorporate,
+            gallery: [
+              { url: MEDIA.renovationElectrical, caption: 'Flush Champagne Brass Smart Switching & 2700K Cove Lighting' },
+              { url: MEDIA.heroSwiperRenovation, caption: 'Complete Structural & Electrical Space Transformation' },
+              { url: MEDIA.renovationSpatial, caption: 'Recessed Indirect Coffer Illumination & Glass Partitions' },
+              { url: MEDIA.renovationKitchen, caption: 'Integrated Under-Cabinet LED & Appliance Circuit Zoning' },
+            ],
+            features: [
+              {
+                title: 'Complete FRLS Rewiring & Load Balancing',
+                description: 'Color-coded flame-retardant copper circuits sized for modern HVAC, kitchen, and workstation loads.',
+              },
+              {
+                title: 'Smart DB Panels & Surge Protection',
+                description: 'Labeled MCB, RCCB/RCBO, and SPD protection assemblies engineered to prevent overload and leakage faults.',
+              },
+              {
+                title: 'Concealed Lighting & Automation Routing',
+                description: 'Dedicated neutral-wire provisions for DALI dimming, cove LED drivers, motion sensors, and smart keypads.',
+              },
+              {
+                title: 'Dedicated Earthing & Safety Certification',
+                description: 'Copper plate/chemical earthing, Megger insulation testing, and as-built single-line circuit documentation.',
+              },
+            ],
+            specifications: [
+              { label: 'Scope', value: 'Rewiring, DB Upgrades, Lighting & Earthing Renovation' },
+              { label: 'Wiring Standard', value: 'IS 694 FRLS Multi-Strand Copper' },
+              { label: 'Protection', value: 'MCCB, 30mA RCBO & Type-2 Surge Arrestors' },
+              { label: 'Handover', value: 'Tested Megger Report & Circuit Directory' },
+            ],
+            materials: [
+              { name: 'FRLS Insulated Copper Cabling', description: 'Fire-retardant low-smoke conductors for concealed conduits.' },
+              { name: 'Modular Switchgear & Metal-Clad DBs', description: 'Phase-segregated distribution boards and tactile plate finishes.' },
+              { name: 'Flicker-Free Architectural Drivers', description: 'High-PF constant-current LED power supplies.' },
+            ],
+            relatedProjects: [...corpProj, ...resProj].slice(0, 2),
+            timeline: '2 – 6 Weeks',
+            priceIndicator: 'Certified MEP Renovation',
+            order: 28,
+            isFeatured: true,
+          }),
+        ]
+      : []),
   ];
 }

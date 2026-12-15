@@ -32,6 +32,17 @@ export const HERO_SLIDE_PRESETS = {
     primaryCtaLabel: 'Explore Residential Work',
     primaryCtaLink: '/projects?category=home-interior',
   },
+  renovation: {
+    category: 'renovation',
+    indicatorLabel: 'Renovation',
+    headingLine1: 'Spaces Transformed,',
+    headingLine2: 'Craft Reimagined',
+    heading: 'Spaces Transformed, Craft Reimagined',
+    subtitle: 'Architectural remodeling, electrical upgrades, and complete interior renewal.',
+    description: 'Revitalizing existing environments with modern style, function, and lasting value.',
+    primaryCtaLabel: 'Explore Renovation',
+    primaryCtaLink: '/services/renovation',
+  },
 };
 
 /**
@@ -54,6 +65,9 @@ export function detectHeroCategory(slide = {}, slideMeta = {}) {
   }
   if (/(industr|factory|warehouse|manufactur|plant)/.test(haystack)) {
     return 'industrial';
+  }
+  if (/(renovat|remodel|electrical|refurb)/.test(haystack)) {
+    return 'renovation';
   }
   return '';
 }

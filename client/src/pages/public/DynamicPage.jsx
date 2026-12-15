@@ -1,6 +1,7 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../services/api';
+import { useSite } from '../../context/SiteContext';
 import Header from '../../components/common/Header';
 import Footer from '../../components/common/Footer';
 import DynamicMeta from '../../components/common/DynamicMeta';
@@ -10,6 +11,7 @@ import { LoadingState, ErrorState, EmptyState } from '../../components/common/Lo
 export default function DynamicPage({ forcedSlug = '', isPreview = false }) {
   const { slug: paramSlug } = useParams();
   const slug = (forcedSlug || paramSlug || 'home').toLowerCase();
+  const { categories } = useSite();
 
   const [page, setPage] = useState(null);
   const [sections, setSections] = useState([]);
@@ -50,6 +52,39 @@ export default function DynamicPage({ forcedSlug = '', isPreview = false }) {
     ? sections.filter((s) => s.isVisible !== false)
     : sections;
 
+  const renderedSections = useMemo(() => {
+    if (slug !== 'services' || isPreview || !categories?.length) {
+      return visibleSections;
+    }
+    const coveredSlugs = new Set(
+      visibleSections
+        .filter((s) => s.sectionType === 'service_category_showcase' && s.config?.categorySlug)
+        .map((s) => s.config.categorySlug)
+    );
+    const missing = categories
+      .filter((cat) => cat?.slug && !coveredSlugs.has(cat.slug))
+      .map((cat, idx) => ({
+        _id: `dynamic-cat-${cat._id}`,
+        sectionType: 'service_category_showcase',
+        isVisible: true,
+        content: {
+          eyebrow: `PRACTICE ${String(coveredSlugs.size + idx + 1).padStart(2, '0')}`,
+          heading: cat.name,
+          italicWord: cat.name.split(' ')[0],
+          subtitle: cat.description || cat.tagline || '',
+          ctaLabel: `VIEW ALL ${cat.name.toUpperCase()}`,
+          ctaLink: `/services/${cat.slug}`,
+        },
+        images: cat.bannerImage ? [{ url: cat.bannerImage, alt: cat.name, role: 'banner' }] : [],
+        config: {
+          categorySlug: cat.slug,
+          limit: 20,
+          backgroundTheme: (coveredSlugs.size + idx) % 2 === 0 ? 'light' : 'warm',
+        },
+      }));
+    return missing.length > 0 ? [...visibleSections, ...missing] : visibleSections;
+  }, [slug, isPreview, visibleSections, categories]);
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
       {page && (
@@ -77,7 +112,7 @@ export default function DynamicPage({ forcedSlug = '', isPreview = false }) {
           <LoadingState />
         ) : error ? (
           <ErrorState message={error} onRetry={loadPage} />
-        ) : visibleSections.length === 0 ? (
+        ) : renderedSections.length === 0 ? (
           <div className="max-w-3xl mx-auto px-6 py-24">
             <EmptyState
               title={page?.title || 'Empty Page'}
@@ -85,7 +120,7 @@ export default function DynamicPage({ forcedSlug = '', isPreview = false }) {
             />
           </div>
         ) : (
-          visibleSections.map((section) => (
+          renderedSections.map((section) => (
             <SectionRenderer key={section._id} section={section} pageSlug={slug} />
           ))
         )}

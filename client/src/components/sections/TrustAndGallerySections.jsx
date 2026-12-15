@@ -1,20 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Star,
   MapPin,
   Phone,
   Mail,
   Clock,
   MessageCircle,
+  Maximize2,
+  Search,
   X,
+  Check,
   CheckCircle2,
 } from 'lucide-react';
 import api from '../../services/api';
 import { useSite } from '../../context/SiteContext';
 import EditorialHeading from '../common/EditorialHeading';
 import { EmptyState } from '../common/LoadingState';
+import { getProjectGridSpanClass } from '../projects/ProjectShowcaseCard';
 import { resolveHomeSectionContent } from '../../utils/landingContentDefaults';
 
 export function WhyChooseUsSection({ section, pageSlug }) {
@@ -306,6 +312,7 @@ export function GallerySection({ section, pageSlug }) {
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
   const [activeCat, setActiveCat] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [lightbox, setLightbox] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -330,102 +337,288 @@ export function GallerySection({ section, pageSlug }) {
     };
   }, [limit, showFilters]);
 
+  const categoryCounts = useMemo(() => {
+    const counts = {};
+    items.forEach((item) => {
+      const slug = item.category?.slug;
+      if (slug) counts[slug] = (counts[slug] || 0) + 1;
+    });
+    return counts;
+  }, [items]);
+
+  const filtered = useMemo(() => {
+    const byCat =
+      activeCat === 'all' ? items : items.filter((item) => item.category?.slug === activeCat);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return byCat;
+    return byCat.filter((item) =>
+      [item.title, item.description, item.category?.name]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [items, activeCat, searchQuery]);
+
+  const lightboxIdx = lightbox ? filtered.findIndex((i) => i._id === lightbox._id) : -1;
+
   useEffect(() => {
     if (!lightbox) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setLightbox(null);
+      if (e.key === 'Escape') {
+        setLightbox(null);
+      } else if (e.key === 'ArrowLeft' && filtered.length > 1) {
+        setLightbox(filtered[lightboxIdx <= 0 ? filtered.length - 1 : lightboxIdx - 1]);
+      } else if (e.key === 'ArrowRight' && filtered.length > 1) {
+        setLightbox(filtered[lightboxIdx >= filtered.length - 1 ? 0 : lightboxIdx + 1]);
+      }
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [lightbox]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [lightbox, filtered, lightboxIdx]);
 
-  const filtered =
-    activeCat === 'all' ? items : items.filter((item) => item.category?.slug === activeCat);
+  const subtitle =
+    !c.subtitle ||
+    c.subtitle === 'Filter seamlessly across Home, Industrial, and Commercial interiors.'
+      ? 'Explore completed photography across residential sanctuaries, corporate workplaces, and industrial environments.'
+      : c.subtitle;
+
+  const hasActiveFilter = activeCat !== 'all' || searchQuery.trim().length > 0;
 
   return (
-    <section className="py-14 sm:py-20 lg:py-28 bg-[var(--color-bg)] border-t border-black/10">
+    <section className="py-14 sm:py-20 lg:py-24 bg-[var(--color-bg)] border-t border-black/10">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
-        <div className="text-center max-w-2xl mx-auto space-y-3 sm:space-y-4">
+        <div className="text-center max-w-3xl mx-auto space-y-3 sm:space-y-4">
           {c.eyebrow && (
-            <p className="text-[11px] uppercase tracking-[0.24em] opacity-55">{c.eyebrow}</p>
+            <div className="inline-flex items-center justify-center gap-3">
+              <span className="h-px w-6 bg-[#B8924A]/65" />
+              <p className="text-[11px] uppercase tracking-[0.24em] text-[#9E7834] font-semibold">
+                {c.eyebrow}
+              </p>
+              <span className="h-px w-6 bg-[#B8924A]/65" />
+            </div>
           )}
           <EditorialHeading
             text={c.heading}
             italicWord={c.italicWord}
-            className="text-[2rem] sm:text-5xl lg:text-6xl uppercase"
+            className="text-[2rem] sm:text-5xl lg:text-6xl uppercase text-[#1E1B18]"
           />
-          {c.subtitle && <p className="text-sm opacity-70">{c.subtitle}</p>}
+          {subtitle && (
+            <p className="text-sm leading-relaxed text-[#5C534A] max-w-2xl mx-auto">{subtitle}</p>
+          )}
         </div>
 
-        {showFilters && categories.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setActiveCat('all')}
-              className={`px-3.5 sm:px-5 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
-                activeCat === 'all'
-                  ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
-                  : 'border-black/15 hover:border-black/40'
-              }`}
-            >
-              ALL SPACES
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat._id}
-                type="button"
-                onClick={() => setActiveCat(cat.slug)}
-                className={`px-3.5 sm:px-5 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
-                  activeCat === cat.slug
-                    ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
-                    : 'border-black/15 hover:border-black/40'
-                }`}
+        {/* Discipline Filter & Search Bar */}
+        {showFilters && !loading && items.length > 0 && (
+          <div className="border-y border-[#1E1B18]/12 py-4 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            {categories.length > 0 && (
+              <div
+                role="tablist"
+                aria-label="Filter gallery by interior discipline"
+                className="flex flex-wrap items-center gap-2"
               >
-                {cat.name}
-              </button>
-            ))}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeCat === 'all'}
+                  onClick={() => setActiveCat('all')}
+                  className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] border transition-all cursor-pointer ${
+                    activeCat === 'all'
+                      ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18] shadow-sm'
+                      : 'bg-white/80 text-[#1E1B18] border-[#1E1B18]/15 hover:border-[#B8924A]'
+                  }`}
+                >
+                  <span>All Spaces</span>
+                  <span className={activeCat === 'all' ? 'text-[#DFB968]' : 'text-[#7A6F64]'}>
+                    {String(items.length).padStart(2, '0')}
+                  </span>
+                </button>
+                {categories.map((cat) => {
+                  const isActive = activeCat === cat.slug;
+                  return (
+                    <button
+                      key={cat._id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveCat(cat.slug)}
+                      className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] border transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18] shadow-sm'
+                          : 'bg-white/80 text-[#1E1B18] border-[#1E1B18]/15 hover:border-[#B8924A]'
+                      }`}
+                    >
+                      <span>{cat.name}</span>
+                      <span className={isActive ? 'text-[#DFB968]' : 'text-[#7A6F64]'}>
+                        {String(categoryCounts[cat.slug] || 0).padStart(2, '0')}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 sm:gap-4">
+              <div className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 text-[#7A6F64] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search space, material, style..."
+                  aria-label="Search gallery"
+                  className="w-full h-10 pl-9 pr-8 bg-white border border-[#1E1B18]/15 focus:border-[#B8924A] focus:outline-none text-xs text-[#1E1B18] placeholder:text-[#8C8278] transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A6F64] hover:text-[#1E1B18] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64] whitespace-nowrap">
+                Showing {filtered.length} of {items.length}{' '}
+                {items.length === 1 ? 'Plate' : 'Plates'}
+              </p>
+            </div>
           </div>
         )}
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="aspect-[4/5] bg-black/5 animate-pulse" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="h-[390px] bg-[#EFE9E1]/60 animate-pulse border border-black/5" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <EmptyState title="No gallery items in this category yet" />
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-            {filtered.map((item) => (
+          hasActiveFilter && items.length > 0 ? (
+            <div className="py-16 px-6 text-center bg-white/75 border border-[#1E1B18]/12 space-y-4">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#9E7834] font-semibold">
+                No Matching Plates
+              </p>
+              <h3 className="font-heading text-2xl sm:text-3xl text-[#1E1B18]">
+                No gallery images match the selected discipline or search term
+              </h3>
               <button
-                key={item._id}
                 type="button"
-                onClick={() => setLightbox(item)}
-                className="group text-left cursor-pointer space-y-3"
+                onClick={() => {
+                  setActiveCat('all');
+                  setSearchQuery('');
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1E1B18] text-[#FAF8F5] hover:bg-[#B8924A] hover:text-[#171411] text-[11px] uppercase tracking-[0.18em] transition-colors cursor-pointer"
               >
-                <div className="aspect-[4/5] overflow-hidden bg-black/5">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                </div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="text-xs uppercase tracking-[0.16em] font-medium group-hover:text-[var(--color-secondary)] transition-colors">
-                      {item.title}
-                    </h3>
-                    {item.description && (
-                      <p className="text-xs opacity-60 line-clamp-1 mt-0.5">{item.description}</p>
-                    )}
-                  </div>
-                  <span className="text-[10px] uppercase tracking-[0.14em] text-[var(--color-secondary)] shrink-0">
-                    {item.category?.name}
-                  </span>
-                </div>
+                Reset Filters
               </button>
-            ))}
+            </div>
+          ) : (
+            <EmptyState title="No gallery items in this category yet" />
+          )
+        ) : (
+          <div className="space-y-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-7">
+              {filtered.map((item, idx) => (
+                <button
+                  key={item._id}
+                  type="button"
+                  onClick={() => setLightbox(item)}
+                  className={`group text-left flex flex-col bg-white border border-[#1E1B18]/12 hover:border-[#B8924A] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(30,27,24,0.28)] cursor-pointer ${getProjectGridSpanClass(
+                    idx,
+                    filtered.length
+                  )}`}
+                >
+                  <div className="aspect-[5/4] w-full overflow-hidden bg-[#EFE9E1] relative border-b border-[#1E1B18]/10">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      loading={idx < 3 ? 'eager' : 'lazy'}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171411]/60 via-transparent to-transparent opacity-75 group-hover:opacity-95 transition-opacity"
+                    />
+                    <span className="absolute top-3 left-3 inline-flex items-center justify-center w-8 h-8 bg-[#171411]/88 backdrop-blur-sm border border-[#DFB968]/40 text-[#DFB968] font-heading italic text-sm">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF8F5]/95 text-[#1E1B18] text-[10px] font-semibold uppercase tracking-[0.15em] opacity-100 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-300 shadow-sm">
+                      <Maximize2 className="w-3 h-3" />
+                      <span>Inspect Plate</span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-0 h-[2px] w-0 bg-[#B8924A] group-hover:w-full transition-all duration-500"
+                    />
+                  </div>
+
+                  <div className="p-5 sm:p-6 flex-1 w-full flex flex-col justify-between space-y-4">
+                    <div className="space-y-2">
+                      {item.category?.name && (
+                        <p className="text-[10px] uppercase tracking-[0.2em] text-[#9E7834] font-semibold">
+                          {item.category.name}
+                        </p>
+                      )}
+                      <h3 className="font-heading text-2xl sm:text-[1.6rem] text-[#1E1B18] group-hover:text-[#9E7834] transition-colors leading-snug">
+                        {item.title}
+                      </h3>
+                      {item.description && (
+                        <p className="text-xs leading-relaxed text-[#5C534A] line-clamp-2">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="pt-3 border-t border-[#1E1B18]/10 flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">
+                      <span>Architectural Study</span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#1E1B18] group-hover:text-[#9E7834]">
+                        <span>View</span>
+                        <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {showFilters && (
+              <div className="bg-[#171411] text-[#FAF8F5] border border-[#C9A45C]/30 p-6 sm:p-10 lg:px-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-2 max-w-2xl">
+                  <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#DFB968] font-medium">
+                    Bespoke Materiality &amp; Execution
+                  </p>
+                  <h3 className="font-heading text-2xl sm:text-4xl leading-tight">
+                    Inspired by Our Spatial Studies &amp; Material Finishes?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+                    Explore complete project dossiers with specifications and built areas, or speak with our studio about crafting your residential, corporate, or industrial environment.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <Link
+                    to="/projects"
+                    className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#DFB968] text-[#171411] hover:bg-[#FAF8F5] text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
+                  >
+                    <span>Explore Projects</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center gap-2 px-5 py-3.5 border border-white/25 hover:border-[#DFB968] text-[#FAF8F5] text-xs font-medium uppercase tracking-[0.18em] transition-colors"
+                  >
+                    <span>Book Consultation</span>
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -439,37 +632,96 @@ export function GallerySection({ section, pageSlug }) {
         )}
       </div>
 
-      {/* Lightbox Modal */}
+      {/* Architectural Lightbox Modal */}
       {lightbox && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightbox.title}
           onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-8"
+          className="fixed inset-0 z-[100] bg-[#14110F]/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl w-full bg-[#1E1B18] text-white overflow-hidden shadow-2xl"
+            className="relative max-w-5xl w-full bg-[#171411] text-[#FAF8F5] border border-[#C9A45C]/35 overflow-hidden shadow-[0_35px_90px_-20px_rgba(0,0,0,0.75)] my-auto"
           >
-            <button
-              type="button"
-              aria-label="Close lightbox"
-              onClick={() => setLightbox(null)}
-              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <img
-              src={lightbox.imageUrl}
-              alt={lightbox.title}
-              className="w-full max-h-[68vh] sm:max-h-[75vh] object-contain bg-black"
-            />
-            <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#C9A45C]">
-                  {lightbox.category?.name}
-                </p>
-                <h4 className="font-heading text-xl sm:text-2xl">{lightbox.title}</h4>
-                {lightbox.description && <p className="text-xs opacity-75 mt-1">{lightbox.description}</p>}
+            {/* Top Navigation Bar */}
+            <div className="px-4 sm:px-6 py-3 border-b border-white/10 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-[10px] uppercase tracking-[0.22em] text-[#DFB968] font-medium truncate">
+                  {lightbox.category?.name || 'Studio Archive'}
+                </span>
+                {filtered.length > 1 && lightboxIdx !== -1 && (
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-white/50">
+                    {String(lightboxIdx + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}
+                  </span>
+                )}
               </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {filtered.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Previous image"
+                      onClick={() =>
+                        setLightbox(filtered[lightboxIdx <= 0 ? filtered.length - 1 : lightboxIdx - 1])
+                      }
+                      className="w-8 h-8 border border-white/20 flex items-center justify-center hover:bg-[#DFB968] hover:text-[#171411] hover:border-[#DFB968] transition-colors cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next image"
+                      onClick={() =>
+                        setLightbox(filtered[lightboxIdx >= filtered.length - 1 ? 0 : lightboxIdx + 1])
+                      }
+                      className="w-8 h-8 border border-white/20 flex items-center justify-center hover:bg-[#DFB968] hover:text-[#171411] hover:border-[#DFB968] transition-colors cursor-pointer"
+                    >
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  aria-label="Close lightbox"
+                  onClick={() => setLightbox(null)}
+                  className="w-8 h-8 border border-white/20 flex items-center justify-center hover:bg-white hover:text-[#171411] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-black flex items-center justify-center">
+              <img
+                src={lightbox.imageUrl}
+                alt={lightbox.title}
+                className="w-full max-h-[62vh] sm:max-h-[68vh] object-contain"
+              />
+            </div>
+
+            <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/10">
+              <div className="space-y-1 max-w-2xl">
+                <h4 className="font-heading text-2xl sm:text-3xl text-[#FAF8F5]">
+                  {lightbox.title}
+                </h4>
+                {lightbox.description && (
+                  <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+                    {lightbox.description}
+                  </p>
+                )}
+              </div>
+
+              <Link
+                to="/contact"
+                onClick={() => setLightbox(null)}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#DFB968] text-[#171411] hover:bg-[#FAF8F5] text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors shrink-0"
+              >
+                <span>Enquire Similar Look</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>
@@ -612,33 +864,74 @@ export function TeamSection({ section }) {
   );
 }
 
+const CONSULTATION_STEPS = [
+  { num: '01', label: 'Brief Review Within 24h' },
+  { num: '02', label: 'Site & Concept Discovery' },
+  { num: '03', label: 'Turnkey Scope Proposal' },
+];
+
 export function ContactCtaSection({ section, pageSlug = 'contact' }) {
   const c = resolveHomeSectionContent(section, pageSlug);
   const cfg = section.config || {};
   const { settings, categories } = useSite();
   const contact = settings?.contactInfo || {};
 
-  const [form, setForm] = useState({ name: '', phone: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    subject: '',
+    locationArea: '',
+    message: '',
+  });
+  const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
 
+  const updateField = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => ({ ...prev, [key]: '' }));
+    }
+    if (error) setError('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      setError('Please enter your name, email, and project message.');
+
+    const nextErrors = {};
+    if (!form.name.trim()) nextErrors.name = 'Please enter your full name.';
+    if (!form.email.trim()) {
+      nextErrors.email = 'Please enter your email address.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!form.message.trim()) nextErrors.message = 'Please share a brief overview of your project.';
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
       return;
     }
+
+    const composedMessage = form.locationArea.trim()
+      ? `Location / Area: ${form.locationArea.trim()}\n\n${form.message.trim()}`
+      : form.message.trim();
+
     setSubmitting(true);
     try {
       await api.post('/public/contact', {
-        ...form,
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
         subject: form.subject || 'Website Consultation',
+        message: composedMessage,
         sourcePage: pageSlug,
       });
       setSubmitted(true);
-      setForm({ name: '', phone: '', email: '', subject: '', message: '' });
+      setFieldErrors({});
+      setForm({ name: '', phone: '', email: '', subject: '', locationArea: '', message: '' });
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to send message right now.');
     } finally {
@@ -655,25 +948,28 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
   const emailsToShow = cfg.showFullContactDetails
     ? contact.emails || []
     : (contact.emails || []).slice(0, 1);
+  const primaryAddress = addressesToShow[0];
 
   return (
     <section
-      className={`relative py-14 sm:py-20 lg:py-28 border-t border-black/15 overflow-hidden ${
+      className={`relative py-14 sm:py-20 lg:py-24 border-t border-black/15 overflow-hidden ${
         cfg.backgroundTheme === 'warm' ? 'bg-[var(--color-surface)]' : 'bg-[var(--color-bg)]'
       }`}
     >
-      {/* Subtle Architectural Accent Panel */}
-      <div className="hidden lg:block absolute top-0 right-0 w-[42%] h-full bg-[var(--color-surface)]/55 border-l border-black/5 pointer-events-none" />
+      <div
+        aria-hidden="true"
+        className="hidden lg:block absolute top-0 right-0 w-[44%] h-full bg-[#EFE9E1]/55 border-l border-[#1E1B18]/8 pointer-events-none"
+      />
 
-      <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-10 sm:space-y-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-14 items-center">
-          {/* Left Editorial Pitch & Dynamic Studio Concierge Card */}
-          <div className="lg:col-span-5 space-y-6 sm:space-y-8">
-            <div className="space-y-4 sm:space-y-5">
+      <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-12 sm:space-y-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-12 items-start">
+          {/* Left Editorial Pitch & Studio Contact Card */}
+          <div className="lg:col-span-5 space-y-6 sm:space-y-7">
+            <div className="space-y-4">
               {c.eyebrow && (
                 <div className="flex items-center gap-3">
-                  <span className="w-8 h-px bg-[var(--color-secondary)]" />
-                  <p className="text-[11px] uppercase tracking-[0.24em] text-[var(--color-secondary)] font-medium">
+                  <span className="w-8 h-px bg-[#B8924A]" />
+                  <p className="text-[11px] uppercase tracking-[0.24em] text-[#9E7834] font-semibold">
                     {c.eyebrow}
                   </p>
                 </div>
@@ -681,115 +977,201 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
               <EditorialHeading
                 text={c.heading}
                 italicWord={c.italicWord}
-                className="text-[2rem] sm:text-5xl lg:text-[3.5rem] uppercase"
+                className="text-[2rem] sm:text-5xl lg:text-[3.35rem] uppercase text-[#1E1B18]"
               />
               {c.subtitle && (
-                <p className="text-sm leading-relaxed opacity-75 max-w-md">{c.subtitle}</p>
+                <p className="text-sm leading-relaxed text-[#5C534A] max-w-md">{c.subtitle}</p>
               )}
             </div>
 
-            {/* Dynamic Studio Details Card (Strictly Using Existing Brand Palette) */}
             {(addressesToShow.length > 0 || phonesToShow.length > 0 || emailsToShow.length > 0) && (
-              <div className="p-5 sm:p-7 bg-[var(--color-surface)]/80 border border-[var(--color-secondary)]/25 space-y-4">
-                {contact.companyName && (
-                  <p className="font-heading text-xl sm:text-2xl tracking-wide border-b border-black/10 pb-3">
-                    {contact.companyName}
-                  </p>
-                )}
-
-                <div className="space-y-3.5 text-xs">
-                  {addressesToShow.map((addr, idx) => (
-                    <div key={idx} className="flex items-start gap-3">
-                      <MapPin className="w-4 h-4 text-[var(--color-secondary)] mt-0.5 shrink-0" />
-                      <div className="min-w-0">
-                        {addr.label && (
-                          <p className="text-[10px] uppercase tracking-[0.18em] text-[var(--color-secondary)] font-medium">
-                            {addr.label}
-                          </p>
-                        )}
-                        <p className="opacity-80 leading-relaxed">
-                          {[addr.line1, addr.line2, addr.city].filter(Boolean).join(', ')}
-                        </p>
-                      </div>
+              <div className="bg-white border border-[#1E1B18]/12 shadow-[0_18px_50px_-32px_rgba(30,27,24,0.22)]">
+                <div className="h-[2px] bg-gradient-to-r from-[#B8924A] via-[#DFB968] to-transparent" />
+                <div className="p-5 sm:p-7 space-y-5">
+                  {contact.companyName && (
+                    <div className="flex items-center justify-between gap-3 border-b border-[#1E1B18]/10 pb-3.5">
+                      <p className="font-heading text-xl sm:text-2xl text-[#1E1B18]">
+                        {contact.companyName}
+                      </p>
+                      <span className="text-[9px] uppercase tracking-[0.2em] text-[#9E7834] font-semibold px-2.5 py-1 bg-[#FAF8F5] border border-[#1E1B18]/10 shrink-0">
+                        Studio
+                      </span>
                     </div>
-                  ))}
+                  )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    {phonesToShow.map((ph, idx) => (
-                      <div key={idx} className="flex items-center gap-2.5 min-w-0">
-                        <Phone className="w-3.5 h-3.5 text-[var(--color-secondary)] shrink-0" />
-                        <a href={`tel:${ph.number}`} className="hover:text-[var(--color-secondary)] transition-colors truncate">
-                          {ph.number}
-                        </a>
+                  <div className="space-y-4 text-xs">
+                    {addressesToShow.map((addr, idx) => (
+                      <div key={idx} className="flex items-start gap-3">
+                        <span className="w-8 h-8 shrink-0 bg-[#FAF8F5] border border-[#1E1B18]/10 flex items-center justify-center text-[#9E7834]">
+                          <MapPin className="w-3.5 h-3.5" />
+                        </span>
+                        <div className="min-w-0">
+                          {addr.label && (
+                            <p className="text-[10px] uppercase tracking-[0.18em] text-[#9E7834] font-semibold mb-0.5">
+                              {addr.label}
+                            </p>
+                          )}
+                          <p className="text-[#4B433B] leading-relaxed">
+                            {[addr.line1, addr.line2, addr.city].filter(Boolean).join(', ')}
+                          </p>
+                        </div>
                       </div>
                     ))}
-                    {emailsToShow.map((em, idx) => (
-                      <div key={idx} className="flex items-center gap-2.5 min-w-0">
-                        <Mail className="w-3.5 h-3.5 text-[var(--color-secondary)] shrink-0" />
-                        <a href={`mailto:${em.email}`} className="hover:text-[var(--color-secondary)] transition-colors break-all sm:truncate">
-                          {em.email}
-                        </a>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+                      {phonesToShow.map((ph, idx) => (
+                        <div key={idx} className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-8 h-8 shrink-0 bg-[#FAF8F5] border border-[#1E1B18]/10 flex items-center justify-center text-[#9E7834]">
+                            <Phone className="w-3.5 h-3.5" />
+                          </span>
+                          <div className="min-w-0">
+                            {ph.label && (
+                              <span className="block text-[9px] uppercase tracking-[0.16em] text-[#7A6F64]">
+                                {ph.label}
+                              </span>
+                            )}
+                            <a
+                              href={`tel:${ph.number}`}
+                              className="font-medium text-[#1E1B18] hover:text-[#9E7834] transition-colors truncate block"
+                            >
+                              {ph.number}
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+
+                      {emailsToShow.map((em, idx) => (
+                        <div key={idx} className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-8 h-8 shrink-0 bg-[#FAF8F5] border border-[#1E1B18]/10 flex items-center justify-center text-[#9E7834]">
+                            <Mail className="w-3.5 h-3.5" />
+                          </span>
+                          <div className="min-w-0">
+                            {em.label && (
+                              <span className="block text-[9px] uppercase tracking-[0.16em] text-[#7A6F64]">
+                                {em.label}
+                              </span>
+                            )}
+                            <a
+                              href={`mailto:${em.email}`}
+                              className="font-medium text-[#1E1B18] hover:text-[#9E7834] transition-colors break-all sm:truncate block"
+                            >
+                              {em.email}
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {contact.businessHours && (
+                      <div className="flex items-center gap-3 pt-1">
+                        <span className="w-8 h-8 shrink-0 bg-[#FAF8F5] border border-[#1E1B18]/10 flex items-center justify-center text-[#9E7834]">
+                          <Clock className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="text-[#5C534A]">{contact.businessHours}</span>
                       </div>
-                    ))}
+                    )}
                   </div>
 
-                  {contact.businessHours && (
-                    <div className="flex items-start gap-2.5 pt-1 opacity-75">
-                      <Clock className="w-3.5 h-3.5 text-[var(--color-secondary)] mt-0.5 shrink-0" />
-                      <span>{contact.businessHours}</span>
+                  {contact.whatsappNumber && (
+                    <div className="pt-2 border-t border-[#1E1B18]/10 flex flex-wrap items-center justify-between gap-3">
+                      <a
+                        href={`https://wa.me/${contact.whatsappNumber.replace(/[^0-9]/g, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1E1B18] text-[#FAF8F5] text-[10px] uppercase tracking-[0.2em] font-semibold hover:bg-[#DFB968] hover:text-[#171411] transition-colors"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>WhatsApp Studio</span>
+                      </a>
+                      {primaryAddress?.mapUrl && (
+                        <a
+                          href={primaryAddress.mapUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] font-medium text-[#5C534A] hover:text-[#9E7834] transition-colors"
+                        >
+                          <span>Get Directions</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      )}
                     </div>
                   )}
                 </div>
-
-                {contact.whatsappNumber && (
-                  <div className="pt-2">
-                    <a
-                      href={`https://wa.me/${contact.whatsappNumber.replace(/[^0-9]/g, '')}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--color-primary)] text-[var(--color-bg)] text-[10px] uppercase tracking-[0.2em] font-medium hover:bg-[var(--color-secondary)] hover:text-[#1E1B18] transition-colors"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span>WhatsApp Studio</span>
-                    </a>
-                  </div>
-                )}
               </div>
             )}
+
+            {/* Studio Response Promise Strip */}
+            <div className="grid grid-cols-3 gap-2.5">
+              {CONSULTATION_STEPS.map((step) => (
+                <div
+                  key={step.num}
+                  className="p-3 bg-white/85 border border-[#1E1B18]/10 space-y-1"
+                >
+                  <span className="block font-heading italic text-base text-[#9E7834]">
+                    {step.num}
+                  </span>
+                  <span className="block text-[10px] uppercase tracking-[0.12em] text-[#3E3730] leading-snug">
+                    {step.label}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Right Elevated Architectural Inquiry Form */}
+          {/* Right Framed Architectural Inquiry Form */}
           {cfg.showForm !== false && (
             <div className="lg:col-span-7">
-              <div className="relative bg-[var(--color-bg)] border border-black/10 shadow-[0_24px_60px_-25px_rgba(30,27,24,0.16)] p-5 sm:p-10 lg:p-12">
-                <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[var(--color-secondary)] via-[var(--color-accent)] to-transparent" />
+              <div className="relative bg-white border border-[#1E1B18]/12 shadow-[0_28px_70px_-28px_rgba(30,27,24,0.22)] p-6 sm:p-9 lg:p-11">
+                <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#B8924A] via-[#DFB968] to-transparent" />
 
                 {submitted ? (
-                  <div className="py-10 text-center space-y-4">
-                    <CheckCircle2 className="w-10 h-10 text-[var(--color-secondary)] mx-auto" />
-                    <h3 className="font-heading text-3xl uppercase">Request Received</h3>
-                    <p className="text-sm opacity-75 max-w-md mx-auto">
-                      Thank you for reaching out. Our studio team will review your project details and respond shortly.
+                  <div className="py-12 text-center space-y-4">
+                    <CheckCircle2 className="w-11 h-11 text-[#B8924A] mx-auto" />
+                    <h3 className="font-heading text-3xl sm:text-4xl text-[#1E1B18]">
+                      Consultation Request Received
+                    </h3>
+                    <p className="text-sm text-[#5C534A] max-w-md mx-auto leading-relaxed">
+                      Thank you for contacting Prikshita Interiors. Our studio leadership will review your project brief and respond within 24 business hours.
                     </p>
-                    <div className="pt-2">
+                    <div className="pt-3">
                       <button
                         type="button"
                         onClick={() => setSubmitted(false)}
-                        className="editorial-link cursor-pointer"
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-[#1E1B18] text-[#FAF8F5] hover:bg-[#B8924A] hover:text-[#171411] text-[11px] uppercase tracking-[0.18em] transition-colors cursor-pointer"
                       >
-                        SEND ANOTHER MESSAGE
+                        Send Another Inquiry
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-7">
-                    {/* Dynamic Practice Selector Pills from MongoDB Categories */}
+                  <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#1E1B18]/10">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-[0.22em] text-[#9E7834] font-semibold">
+                          Project Consultation Brief
+                        </p>
+                        <h3 className="font-heading text-2xl sm:text-3xl text-[#1E1B18] mt-0.5">
+                          Tell Us About Your Space
+                        </h3>
+                      </div>
+                      <span className="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64] px-3 py-1 bg-[#FAF8F5] border border-[#1E1B18]/10">
+                        NDA Friendly
+                      </span>
+                    </div>
+
+                    {/* Dynamic Discipline Selector Pills */}
                     {categories?.length > 0 && (
                       <div className="space-y-2.5">
-                        <span className="block text-[10px] uppercase tracking-[0.22em] text-[var(--color-secondary)] font-medium">
-                          Select Space Type
+                        <span className="block text-[10px] uppercase tracking-[0.2em] text-[#5C534A] font-semibold">
+                          Select Interior Discipline
                         </span>
-                        <div className="flex flex-wrap gap-2 sm:gap-2.5">
+                        <div
+                          className={`grid gap-2.5 ${
+                            categories.length >= 4 || categories.length === 2
+                              ? 'grid-cols-1 sm:grid-cols-2'
+                              : 'grid-cols-1 sm:grid-cols-3'
+                          }`}
+                        >
                           {categories.map((cat) => {
                             const active = form.subject === cat.name;
                             return (
@@ -797,18 +1179,24 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
                                 key={cat._id}
                                 type="button"
                                 onClick={() =>
-                                  setForm((prev) => ({
-                                    ...prev,
-                                    subject: active ? '' : cat.name,
-                                  }))
+                                  updateField('subject', active ? '' : cat.name)
                                 }
-                                className={`px-3.5 sm:px-4 py-2 min-h-[38px] text-[10px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${
+                                className={`flex items-center justify-between gap-2 px-3.5 py-2.5 min-h-[42px] text-[10px] uppercase tracking-[0.15em] font-medium border transition-all cursor-pointer ${
                                   active
-                                    ? 'bg-[var(--color-primary)] text-[var(--color-bg)] border-[var(--color-primary)]'
-                                    : 'bg-[var(--color-surface)]/50 border-black/15 hover:border-[var(--color-secondary)]'
+                                    ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18] shadow-sm'
+                                    : 'bg-[#FAF8F5]/80 text-[#3E3730] border-[#1E1B18]/15 hover:border-[#B8924A] hover:bg-white'
                                 }`}
                               >
-                                {cat.name}
+                                <span className="truncate">{cat.name}</span>
+                                <span
+                                  className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 border ${
+                                    active
+                                      ? 'bg-[#DFB968] border-[#DFB968] text-[#171411]'
+                                      : 'border-[#1E1B18]/20 text-transparent'
+                                  }`}
+                                >
+                                  <Check className="w-2.5 h-2.5" />
+                                </span>
                               </button>
                             );
                           })}
@@ -816,74 +1204,135 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
                       </div>
                     )}
 
-                    <div className="space-y-1.5">
-                      <label className="block text-[10px] uppercase tracking-[0.2em] opacity-60">
-                        Your Name *
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Full name"
-                        value={form.name}
-                        onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        className="w-full bg-transparent border-b border-black/20 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors rounded-none"
-                        required
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="contact-name"
+                          className="block text-[10px] uppercase tracking-[0.18em] text-[#5C534A] font-semibold"
+                        >
+                          Full Name <span className="text-[#9E7834]">*</span>
+                        </label>
+                        <input
+                          id="contact-name"
+                          type="text"
+                          placeholder="e.g. Aarav Sharma"
+                          value={form.name}
+                          onChange={(e) => updateField('name', e.target.value)}
+                          aria-invalid={Boolean(fieldErrors.name)}
+                          className={`w-full px-3.5 py-3 bg-[#FAF8F5]/75 border focus:bg-white focus:outline-none text-sm text-[#1E1B18] placeholder:text-[#8C8278] transition-colors ${
+                            fieldErrors.name
+                              ? 'border-red-500 focus:border-red-600'
+                              : 'border-[#1E1B18]/15 focus:border-[#B8924A]'
+                          }`}
+                        />
+                        {fieldErrors.name && (
+                          <p className="text-[11px] text-red-600">{fieldErrors.name}</p>
+                        )}
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="contact-location"
+                          className="block text-[10px] uppercase tracking-[0.18em] text-[#5C534A] font-semibold"
+                        >
+                          City &amp; Approx. Area (Optional)
+                        </label>
+                        <input
+                          id="contact-location"
+                          type="text"
+                          placeholder="e.g. Gurugram · 4,500 sq.ft"
+                          value={form.locationArea}
+                          onChange={(e) => updateField('locationArea', e.target.value)}
+                          className="w-full px-3.5 py-3 bg-[#FAF8F5]/75 border border-[#1E1B18]/15 focus:bg-white focus:border-[#B8924A] focus:outline-none text-sm text-[#1E1B18] placeholder:text-[#8C8278] transition-colors"
+                        />
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-7">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                       <div className="space-y-1.5">
-                        <label className="block text-[10px] uppercase tracking-[0.2em] opacity-60">
+                        <label
+                          htmlFor="contact-phone"
+                          className="block text-[10px] uppercase tracking-[0.18em] text-[#5C534A] font-semibold"
+                        >
                           Phone Number
                         </label>
                         <input
+                          id="contact-phone"
                           type="tel"
-                          placeholder="+91 ..."
+                          placeholder="+91 98XXX XXXXX"
                           value={form.phone}
-                          onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                          className="w-full bg-transparent border-b border-black/20 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors rounded-none"
+                          onChange={(e) => updateField('phone', e.target.value)}
+                          className="w-full px-3.5 py-3 bg-[#FAF8F5]/75 border border-[#1E1B18]/15 focus:bg-white focus:border-[#B8924A] focus:outline-none text-sm text-[#1E1B18] placeholder:text-[#8C8278] transition-colors"
                         />
                       </div>
+
                       <div className="space-y-1.5">
-                        <label className="block text-[10px] uppercase tracking-[0.2em] opacity-60">
-                          Email Address *
+                        <label
+                          htmlFor="contact-email"
+                          className="block text-[10px] uppercase tracking-[0.18em] text-[#5C534A] font-semibold"
+                        >
+                          Email Address <span className="text-[#9E7834]">*</span>
                         </label>
                         <input
+                          id="contact-email"
                           type="email"
                           placeholder="name@company.com"
                           value={form.email}
-                          onChange={(e) => setForm({ ...form, email: e.target.value })}
-                          className="w-full bg-transparent border-b border-black/20 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors rounded-none"
-                          required
+                          onChange={(e) => updateField('email', e.target.value)}
+                          aria-invalid={Boolean(fieldErrors.email)}
+                          className={`w-full px-3.5 py-3 bg-[#FAF8F5]/75 border focus:bg-white focus:outline-none text-sm text-[#1E1B18] placeholder:text-[#8C8278] transition-colors ${
+                            fieldErrors.email
+                              ? 'border-red-500 focus:border-red-600'
+                              : 'border-[#1E1B18]/15 focus:border-[#B8924A]'
+                          }`}
                         />
+                        {fieldErrors.email && (
+                          <p className="text-[11px] text-red-600">{fieldErrors.email}</p>
+                        )}
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-[10px] uppercase tracking-[0.2em] opacity-60">
-                        Project Brief & Dimensions *
+                      <label
+                        htmlFor="contact-message"
+                        className="block text-[10px] uppercase tracking-[0.18em] text-[#5C534A] font-semibold"
+                      >
+                        Project Scope &amp; Timeline <span className="text-[#9E7834]">*</span>
                       </label>
                       <textarea
+                        id="contact-message"
                         rows={4}
-                        placeholder="Share your location, approximate sq.ft, and timeline..."
+                        placeholder="Share your requirements, target handover timeline, or architectural goals..."
                         value={form.message}
-                        onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        className="w-full bg-transparent border-b border-black/20 py-2.5 text-base sm:text-sm focus:outline-none focus:border-[var(--color-secondary)] transition-colors resize-none rounded-none"
-                        required
+                        onChange={(e) => updateField('message', e.target.value)}
+                        aria-invalid={Boolean(fieldErrors.message)}
+                        className={`w-full px-3.5 py-3 bg-[#FAF8F5]/75 border focus:bg-white focus:outline-none text-sm text-[#1E1B18] placeholder:text-[#8C8278] transition-colors resize-none ${
+                          fieldErrors.message
+                            ? 'border-red-500 focus:border-red-600'
+                            : 'border-[#1E1B18]/15 focus:border-[#B8924A]'
+                        }`}
                       />
+                      {fieldErrors.message && (
+                        <p className="text-[11px] text-red-600">{fieldErrors.message}</p>
+                      )}
                     </div>
 
-                    {error && <p className="text-xs text-red-600">{error}</p>}
+                    {error && (
+                      <div className="px-3.5 py-2.5 bg-red-50 border border-red-200 text-xs text-red-700">
+                        {error}
+                      </div>
+                    )}
 
-                    <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                    <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-t border-[#1E1B18]/10">
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="w-full sm:w-auto justify-center px-7 sm:px-8 py-4 bg-[var(--color-primary)] text-[var(--color-bg)] hover:bg-[var(--color-secondary)] hover:text-[#1E1B18] text-[11px] uppercase tracking-[0.22em] font-semibold inline-flex items-center gap-3 transition-all duration-300 shadow-sm cursor-pointer disabled:opacity-50"
+                        className="w-full sm:w-auto justify-center px-8 py-3.5 bg-[#1E1B18] text-[#FAF8F5] hover:bg-[#B8924A] hover:text-[#171411] text-[11px] uppercase tracking-[0.2em] font-semibold inline-flex items-center gap-3 transition-all duration-300 shadow-sm cursor-pointer disabled:opacity-50"
                       >
-                        <span>{submitting ? 'SENDING...' : c.ctaLabel || 'SEND REQUEST'}</span>
+                        <span>{submitting ? 'SENDING REQUEST...' : c.ctaLabel || 'SEND REQUEST'}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
-                      <span className="text-[11px] opacity-55 text-center sm:text-left">
+                      <span className="text-[11px] text-[#7A6F64] text-center sm:text-left">
                         Direct studio response within 24 hours
                       </span>
                     </div>
@@ -894,16 +1343,46 @@ export function ContactCtaSection({ section, pageSlug = 'contact' }) {
           )}
         </div>
 
-        {/* Google Map Embed when enabled on Contact Page */}
+        {/* Framed Architectural Studio Map */}
         {cfg.showMap && contact.googleMapsEmbedUrl && (
-          <div className="border border-black/10 overflow-hidden h-64 sm:h-80 lg:h-96 bg-black/5 shadow-sm">
-            <iframe
-              title="Studio Location Map"
-              src={contact.googleMapsEmbedUrl}
-              className="w-full h-full border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+          <div className="bg-white border border-[#1E1B18]/12 shadow-[0_18px_45px_-30px_rgba(30,27,24,0.2)] overflow-hidden">
+            <div className="px-5 sm:px-7 py-4 border-b border-[#1E1B18]/10 flex flex-wrap items-center justify-between gap-3 bg-[#FAF8F5]">
+              <div className="flex items-center gap-3 min-w-0">
+                <MapPin className="w-4 h-4 text-[#9E7834] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-[#9E7834] font-semibold">
+                    Visit Our Design Studio
+                  </p>
+                  {primaryAddress && (
+                    <p className="text-xs text-[#4B433B] truncate">
+                      {[primaryAddress.line1, primaryAddress.line2, primaryAddress.city]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {primaryAddress?.mapUrl && (
+                <a
+                  href={primaryAddress.mapUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#1E1B18]/15 hover:border-[#B8924A] bg-white text-[10px] uppercase tracking-[0.18em] font-semibold text-[#1E1B18] hover:text-[#9E7834] transition-colors"
+                >
+                  <span>Open in Google Maps</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
+            <div className="h-64 sm:h-80 lg:h-[360px] bg-[#EFE9E1]">
+              <iframe
+                title="Studio Location Map"
+                src={contact.googleMapsEmbedUrl}
+                className="w-full h-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
           </div>
         )}
       </div>

@@ -246,7 +246,7 @@ export default function ServiceManager() {
       <AdminPageHeader
         eyebrow="Practice Disciplines"
         title="Service Categories & Subcategories"
-        description="Manage main categories (Corporate, Industrial, Residential), subcategories, galleries, process steps, before/after showcases & featured flags."
+        description="Manage main categories (Corporate, Industrial, Residential, Renovation), subcategories, galleries, process steps, before/after showcases & featured flags."
         actions={
           canEdit && (
             <>
@@ -384,7 +384,7 @@ export default function ServiceManager() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
           {categories.map((cat) => (
             <div key={cat._id} className="admin-card admin-card-hover border-t-2 border-t-[#B8924A] flex flex-col">
               <div className="aspect-square bg-[#EFE9E1] relative overflow-hidden border-b border-[#1E1B18]/10">

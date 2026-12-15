@@ -1,6 +1,6 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronRight, MapPin, Layers, Calendar } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import api from '../../services/api';
 import { useSite } from '../../context/SiteContext';
 import Header from '../../components/common/Header';
@@ -8,6 +8,12 @@ import Footer from '../../components/common/Footer';
 import DynamicMeta from '../../components/common/DynamicMeta';
 import EditorialHeading from '../../components/common/EditorialHeading';
 import { LoadingState, ErrorState, EmptyState } from '../../components/common/LoadingState';
+import {
+  ProjectCard,
+  ProjectSpotlightCard,
+  getProjectGridSpanClass,
+} from '../../components/projects/ProjectShowcaseCard';
+import ProjectQuickViewModal from '../../components/projects/ProjectQuickViewModal';
 
 const COMPLETED_META = {
   eyebrow: 'DELIVERED PORTFOLIO',
@@ -31,6 +37,7 @@ export default function ProjectsStatusPage() {
 
   const [projects, setProjects] = useState([]);
   const [activeCat, setActiveCat] = useState('all');
+  const [quickViewProject, setQuickViewProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -53,10 +60,23 @@ export default function ProjectsStatusPage() {
     loadProjects();
   }, [loadProjects]);
 
+  const categoryCounts = useMemo(() => {
+    const counts = {};
+    projects.forEach((p) => {
+      const slug = p.category?.slug;
+      if (slug) counts[slug] = (counts[slug] || 0) + 1;
+    });
+    return counts;
+  }, [projects]);
+
   const filtered =
     activeCat === 'all'
       ? projects
       : projects.filter((proj) => proj.category?.slug === activeCat);
+
+  const useSpotlight = filtered.length === 1 || filtered.length >= 4;
+  const spotlightProject = useSpotlight ? filtered[0] : null;
+  const gridProjects = useSpotlight ? filtered.slice(1) : filtered;
 
   const heroImage = projects.find((p) => p.mainImage)?.mainImage || '';
 
@@ -153,24 +173,30 @@ export default function ProjectsStatusPage() {
                 <button
                   type="button"
                   onClick={() => setActiveCat('all')}
-                  className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${activeCat === 'all'
+                  className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${activeCat === 'all'
                     ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
-                    : 'border-black/15 hover:border-[#B8924A]'
+                    : 'bg-white/80 border-black/15 hover:border-[#B8924A]'
                     }`}
                 >
-                  All Disciplines
+                  <span>All Disciplines</span>
+                  <span className={activeCat === 'all' ? 'text-[#DFB968]' : 'text-[#7A6F64]'}>
+                    {String(projects.length).padStart(2, '0')}
+                  </span>
                 </button>
                 {categories.map((cat) => (
                   <button
                     key={cat._id}
                     type="button"
                     onClick={() => setActiveCat(cat.slug)}
-                    className={`px-3.5 sm:px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${activeCat === cat.slug
+                    className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${activeCat === cat.slug
                       ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18]'
-                      : 'border-black/15 hover:border-[#B8924A]'
+                      : 'bg-white/80 border-black/15 hover:border-[#B8924A]'
                       }`}
                   >
-                    {cat.name}
+                    <span>{cat.name}</span>
+                    <span className={activeCat === cat.slug ? 'text-[#DFB968]' : 'text-[#7A6F64]'}>
+                      {String(categoryCounts[cat.slug] || 0).padStart(2, '0')}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -187,80 +213,42 @@ export default function ProjectsStatusPage() {
           ) : filtered.length === 0 ? (
             <EmptyState title={meta.emptyTitle} description={meta.emptyDescription} />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-              {filtered.map((proj) => (
-                <Link
-                  key={proj._id}
-                  to={`/projects/${proj.slug}`}
-                  state={{ fromStatus: normalizedStatus }}
-                  className="group flex flex-col bg-white/80 border border-[#1E1B18]/12 hover:border-[#B8924A] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-20px_rgba(30,27,24,0.2)]"
-                >
-                  <div className="aspect-[4/3] overflow-hidden bg-[#EFE9E1] relative border-b border-black/10">
-                    {proj.mainImage ? (
-                      <img
-                        src={proj.mainImage}
-                        alt={proj.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-[var(--color-surface)]" />
-                    )}
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] bg-[#FAF8F5]/95 text-[#1E1B18] border border-[#1E1B18]/15">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#B8924A]" />
-                      Completed
-                    </span>
-                    <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-[#B8924A] group-hover:w-full transition-all duration-500" />
-                  </div>
+            <div className="space-y-7 sm:space-y-9">
+              {spotlightProject && (
+                <ProjectSpotlightCard
+                  project={spotlightProject}
+                  index={0}
+                  onQuickView={setQuickViewProject}
+                  linkState={{ fromStatus: normalizedStatus }}
+                />
+              )}
 
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.2em] text-[#B8924A] font-medium">
-                        <span>{proj.category?.name}</span>
-                        {proj.completionDate && (
-                          <span className="inline-flex items-center gap-1 text-[#7A6F64]">
-                            <Calendar className="w-3 h-3 text-[#B8924A]" />
-                            {proj.completionDate}
-                          </span>
-                        )}
-                      </div>
-
-                      <h2 className="font-heading text-2xl sm:text-[1.7rem] text-[#1E1B18] group-hover:text-[#B8924A] transition-colors leading-snug">
-                        {proj.title}
-                      </h2>
-
-                      <p className="text-xs leading-relaxed text-[#5C534A] line-clamp-3">
-                        {proj.shortDescription || proj.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-3.5 border-t border-black/10 flex items-center justify-between gap-3 text-[11px] text-[#5C534A]">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-                        {proj.location && (
-                          <span className="inline-flex items-center gap-1 truncate">
-                            <MapPin className="w-3 h-3 text-[#B8924A] shrink-0" />
-                            <span className="truncate">{proj.location}</span>
-                          </span>
-                        )}
-                        {proj.areaSize && (
-                          <span className="inline-flex items-center gap-1 shrink-0">
-                            <Layers className="w-3 h-3 text-[#B8924A]" />
-                            {proj.areaSize}
-                          </span>
-                        )}
-                      </div>
-
-                      <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] font-semibold text-[#1E1B18] group-hover:text-[#B8924A] shrink-0">
-                        <span>View</span>
-                        <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
+              {gridProjects.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-7">
+                  {gridProjects.map((proj, idx) => (
+                    <ProjectCard
+                      key={proj._id}
+                      project={proj}
+                      index={spotlightProject ? idx + 1 : idx}
+                      onQuickView={setQuickViewProject}
+                      linkState={{ fromStatus: normalizedStatus }}
+                      spanClass={getProjectGridSpanClass(idx, gridProjects.length)}
+                      showBadge
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </section>
       </main>
+
+      <ProjectQuickViewModal
+        project={quickViewProject}
+        projects={filtered}
+        onClose={() => setQuickViewProject(null)}
+        onSelectProject={setQuickViewProject}
+      />
 
       <Footer />
     </div>

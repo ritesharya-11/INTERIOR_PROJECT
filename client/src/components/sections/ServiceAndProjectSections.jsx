@@ -1,9 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, Layers, MapPin, Search, X } from 'lucide-react';
 import api from '../../services/api';
 import EditorialHeading from '../common/EditorialHeading';
 import { EmptyState } from '../common/LoadingState';
+import {
+  ProjectCard,
+  ProjectSpotlightCard,
+  getProjectGridSpanClass,
+} from '../projects/ProjectShowcaseCard';
+import ProjectQuickViewModal from '../projects/ProjectQuickViewModal';
 import { resolveHomeSectionContent } from '../../utils/landingContentDefaults';
 
 export function ServicesOverviewSection({ section, pageSlug }) {
@@ -165,7 +171,7 @@ export function ServiceCategoryShowcaseSection({ section, pageSlug }) {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-end">
           <div className="lg:col-span-7 space-y-3 sm:space-y-4">
-            {c.eyebrow && (
+            {pageSlug !== 'home' && c.eyebrow && (
               <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
                 {c.eyebrow}
               </p>
@@ -198,38 +204,73 @@ export function ServiceCategoryShowcaseSection({ section, pageSlug }) {
           </div>
         )}
 
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="h-80 bg-black/5 animate-pulse" />
-            ))}
-          </div>
-        ) : services.length === 0 ? (
-          <EmptyState
-            title="No services published in this category yet"
-            description="Services created and published in the Admin CMS will appear here automatically."
-          />
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {services.map((svc) => {
-              const catSlug = svc.category?.slug || categorySlug || 'all';
-              return (
+        {(() => {
+          const extraCardImages = (section.images || [])
+            .slice(1)
+            .filter((img) => Boolean(img?.url));
+          const categoryDisplayName =
+            services[0]?.category?.name || c.heading || 'Renovation';
+          const combinedCards = [
+            ...services.map((svc) => ({
+              key: svc._id,
+              to: `/services/${svc.category?.slug || categorySlug || 'all'}/${svc.slug}`,
+              image: svc.mainImage,
+              isFeatured: svc.isFeatured,
+              categoryLabel: svc.category?.name,
+              title: svc.title,
+              description: svc.shortDescription || svc.description,
+              metaLabel: svc.timeline || 'Turnkey Execution',
+            })),
+            ...extraCardImages.map((img, idx) => ({
+              key: `banner-card-${idx}-${img.url}`,
+              to: categorySlug ? `/services/${categorySlug}` : '/services',
+              image: img.url,
+              isFeatured: false,
+              categoryLabel: categoryDisplayName,
+              title: img.caption || c.heading,
+              description: img.alt || c.subtitle || '',
+              metaLabel: 'Turnkey Upgrade',
+            })),
+          ];
+
+          if (loading) {
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[1, 2, 3].map((n) => (
+                  <div key={n} className="h-80 bg-black/5 animate-pulse" />
+                ))}
+              </div>
+            );
+          }
+
+          if (combinedCards.length === 0) {
+            return (
+              <EmptyState
+                title="No services published in this category yet"
+                description="Services created and published in the Admin CMS will appear here automatically."
+              />
+            );
+          }
+
+          return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+              {combinedCards.map((card) => (
                 <Link
-                  key={svc._id}
-                  to={`/services/${catSlug}/${svc.slug}`}
+                  key={card.key}
+                  to={card.to}
                   className="group flex flex-col bg-white/70 border border-black/10 hover:border-[var(--color-secondary)]/60 transition-all duration-300"
                 >
                   <div className="aspect-[4/3] overflow-hidden bg-black/5 relative">
-                    {svc.mainImage ? (
+                    {card.image ? (
                       <img
-                        src={svc.mainImage}
-                        alt={svc.title}
+                        src={card.image}
+                        alt={card.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                       />
                     ) : (
                       <div className="w-full h-full bg-[var(--color-surface)]" />
                     )}
-                    {svc.isFeatured && (
+                    {card.isFeatured && (
                       <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#B8924A] text-[#171411] text-[10px] font-semibold uppercase tracking-[0.16em]">
                         Featured
                       </span>
@@ -238,27 +279,27 @@ export function ServiceCategoryShowcaseSection({ section, pageSlug }) {
                   <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--color-secondary)] mb-1.5 sm:mb-2">
-                        {svc.category?.name}
+                        {card.categoryLabel}
                       </p>
                       <h3 className="font-heading text-2xl mb-2 group-hover:text-[var(--color-secondary)] transition-colors">
-                        {svc.title}
+                        {card.title}
                       </h3>
                       <p className="text-xs leading-relaxed opacity-70 line-clamp-3">
-                        {svc.shortDescription || svc.description}
+                        {card.description}
                       </p>
                     </div>
                     <div className="pt-3 border-t border-black/10 flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.18em]">
-                      <span className="opacity-60 truncate">{svc.timeline || 'Turnkey Execution'}</span>
+                      <span className="opacity-60 truncate">{card.metaLabel}</span>
                       <span className="inline-flex items-center gap-1.5 font-medium group-hover:gap-2.5 transition-all shrink-0">
                         EXPLORE <ArrowRight className="w-3 h-3" />
                       </span>
                     </div>
                   </div>
                 </Link>
-              );
-            })}
-          </div>
-        )}
+              ))}
+            </div>
+          );
+        })()}
       </div>
     </section>
   );
@@ -275,7 +316,9 @@ export function FeaturedProjectsSection({ section, pageSlug }) {
   const [projects, setProjects] = useState([]);
   const [categories, setCategories] = useState([]);
   const [activeCat, setActiveCat] = useState(urlCategory || cfg.categorySlug || 'all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [quickViewProject, setQuickViewProject] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -314,12 +357,44 @@ export function FeaturedProjectsSection({ section, pageSlug }) {
     };
   }, [cfg.featuredOnly, cfg.categorySlug, cfg.limit, showFilters]);
 
-  const filtered =
-    activeCat === 'all'
-      ? projects
-      : projects.filter((p) => p.category?.slug === activeCat);
+  const categoryCounts = useMemo(() => {
+    const counts = {};
+    projects.forEach((p) => {
+      const slug = p.category?.slug;
+      if (slug) counts[slug] = (counts[slug] || 0) + 1;
+    });
+    return counts;
+  }, [projects]);
+
+  const filtered = useMemo(() => {
+    const byCat =
+      activeCat === 'all'
+        ? projects
+        : projects.filter((p) => p.category?.slug === activeCat);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return byCat;
+    return byCat.filter((p) => {
+      const haystack = [
+        p.title,
+        p.location,
+        p.clientName,
+        p.areaSize,
+        p.shortDescription,
+        p.category?.name,
+        ...(p.materialsUsed || []),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [projects, activeCat, searchQuery]);
 
   const currentProject = filtered[activeIndex] || filtered[0];
+  const hasActiveFilter = activeCat !== 'all' || searchQuery.trim().length > 0;
+  const useSpotlight = layout === 'grid' && (filtered.length === 1 || filtered.length >= 4);
+  const spotlightProject = useSpotlight ? filtered[0] : null;
+  const gridProjects = useSpotlight ? filtered.slice(1) : filtered;
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev === 0 ? filtered.length - 1 : prev - 1));
@@ -329,94 +404,210 @@ export function FeaturedProjectsSection({ section, pageSlug }) {
   };
 
   return (
-    <section className="py-14 sm:py-20 lg:py-28 bg-[var(--color-bg)] border-t border-black/10">
+    <section className="py-14 sm:py-20 lg:py-24 bg-[var(--color-bg)] border-t border-black/10">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8 sm:space-y-12">
         <div className="text-center space-y-3 sm:space-y-4 max-w-3xl mx-auto">
           {c.eyebrow && (
-            <p className="text-[11px] uppercase tracking-[0.24em] opacity-55">{c.eyebrow}</p>
+            <div className="inline-flex items-center justify-center gap-3">
+              <span className="h-px w-6 bg-[#B8924A]/65" />
+              <p className="text-[11px] uppercase tracking-[0.24em] text-[#9E7834] font-semibold">
+                {c.eyebrow}
+              </p>
+              <span className="h-px w-6 bg-[#B8924A]/65" />
+            </div>
           )}
           <EditorialHeading
             text={c.heading}
             italicWord={c.italicWord}
-            className="text-[2rem] sm:text-5xl lg:text-6xl uppercase"
+            className="text-[2rem] sm:text-5xl lg:text-6xl uppercase text-[#1E1B18]"
           />
-          {c.subtitle && <p className="text-sm opacity-70">{c.subtitle}</p>}
+          {c.subtitle && (
+            <p className="text-sm leading-relaxed text-[#5C534A] max-w-2xl mx-auto">{c.subtitle}</p>
+          )}
         </div>
 
-        {showFilters && categories.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveCat('all');
-                setActiveIndex(0);
-              }}
-              className={`px-3.5 sm:px-5 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${activeCat === 'all'
-                ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
-                : 'border-black/15 hover:border-black/40'
-                }`}
-            >
-              ALL WORKS
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat._id}
-                type="button"
-                onClick={() => {
-                  setActiveCat(cat.slug);
-                  setActiveIndex(0);
-                }}
-                className={`px-3.5 sm:px-5 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] border transition-colors cursor-pointer ${activeCat === cat.slug
-                  ? 'bg-[#1E1B18] text-white border-[#1E1B18]'
-                  : 'border-black/15 hover:border-black/40'
-                  }`}
+        {/* Architectural Discipline Filter & Search Toolbar */}
+        {showFilters && !loading && projects.length > 0 && (
+          <div className="border-y border-[#1E1B18]/12 py-4 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            {categories.length > 0 && (
+              <div
+                role="tablist"
+                aria-label="Filter projects by interior discipline"
+                className="flex flex-wrap items-center gap-2"
               >
-                {cat.name}
-              </button>
-            ))}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeCat === 'all'}
+                  onClick={() => {
+                    setActiveCat('all');
+                    setActiveIndex(0);
+                  }}
+                  className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] border transition-all cursor-pointer ${activeCat === 'all'
+                    ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18] shadow-sm'
+                    : 'bg-white/80 text-[#1E1B18] border-[#1E1B18]/15 hover:border-[#B8924A]'
+                    }`}
+                >
+                  <span>All Works</span>
+                  <span
+                    className={`text-[10px] ${activeCat === 'all' ? 'text-[#DFB968]' : 'text-[#7A6F64]'}`}
+                  >
+                    {String(projects.length).padStart(2, '0')}
+                  </span>
+                </button>
+                {categories.map((cat) => {
+                  const count = categoryCounts[cat.slug] || 0;
+                  const isActive = activeCat === cat.slug;
+                  return (
+                    <button
+                      key={cat._id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setActiveCat(cat.slug);
+                        setActiveIndex(0);
+                      }}
+                      className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-[10px] sm:text-[11px] uppercase tracking-[0.16em] border transition-all cursor-pointer ${isActive
+                        ? 'bg-[#1E1B18] text-[#FAF8F5] border-[#1E1B18] shadow-sm'
+                        : 'bg-white/80 text-[#1E1B18] border-[#1E1B18]/15 hover:border-[#B8924A]'
+                        }`}
+                    >
+                      <span>{cat.name}</span>
+                      <span className={`text-[10px] ${isActive ? 'text-[#DFB968]' : 'text-[#7A6F64]'}`}>
+                        {String(count).padStart(2, '0')}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {layout === 'grid' && (
+              <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 sm:gap-4">
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-3.5 h-3.5 text-[#7A6F64] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search project, city, material..."
+                    aria-label="Search projects"
+                    className="w-full h-10 pl-9 pr-8 bg-white border border-[#1E1B18]/15 focus:border-[#B8924A] focus:outline-none text-xs text-[#1E1B18] placeholder:text-[#8C8278] transition-colors"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A6F64] hover:text-[#1E1B18] cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64] whitespace-nowrap">
+                  Showing {filtered.length} of {projects.length}{' '}
+                  {projects.length === 1 ? 'Commission' : 'Commissions'}
+                </p>
+              </div>
+            )}
           </div>
         )}
 
         {loading ? (
-          <div className="h-80 sm:h-96 bg-black/5 animate-pulse" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="h-[420px] bg-[#EFE9E1]/60 animate-pulse border border-black/5" />
+            ))}
+          </div>
         ) : filtered.length === 0 ? (
-          <EmptyState
-            title="No projects available yet"
-            description="Projects added and published from the Admin Dashboard will display here."
-          />
+          hasActiveFilter && projects.length > 0 ? (
+            <div className="py-16 px-6 text-center bg-white/75 border border-[#1E1B18]/12 space-y-4">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#9E7834] font-semibold">
+                No Matching Commissions
+              </p>
+              <h3 className="font-heading text-2xl sm:text-3xl text-[#1E1B18]">
+                No projects match the current discipline or search term
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveCat('all');
+                  setSearchQuery('');
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1E1B18] text-[#FAF8F5] hover:bg-[#B8924A] hover:text-[#171411] text-[11px] uppercase tracking-[0.18em] transition-colors cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <EmptyState
+              title="No projects available yet"
+              description="Projects added and published from the Admin Dashboard will display here."
+            />
+          )
         ) : layout === 'carousel' && currentProject ? (
-          /* Editorial Split Carousel matching "IMPRESSIONS THAT ENDURE" in the video */
+          /* Editorial Split Carousel */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-stretch pt-2 sm:pt-4">
-            <div className="lg:col-span-6 aspect-[4/3] overflow-hidden bg-black/5">
-              <img
-                src={currentProject.mainImage}
-                alt={currentProject.title}
-                className="w-full h-full object-cover transition-all duration-700"
+            <div className="lg:col-span-6 aspect-[4/3] overflow-hidden bg-[#EFE9E1] relative group border border-[#1E1B18]/12">
+              <Link to={`/projects/${currentProject.slug}`} className="block w-full h-full">
+                {currentProject.mainImage ? (
+                  <img
+                    src={currentProject.mainImage}
+                    alt={currentProject.title}
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-[var(--color-surface)]" />
+                )}
+              </Link>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171411]/55 via-transparent to-transparent"
               />
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span className="px-3 py-1 bg-[#171411]/85 backdrop-blur-sm text-[#DFB968] text-[10px] uppercase tracking-[0.18em] border border-[#DFB968]/35">
+                  {String(activeIndex + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuickViewProject(currentProject)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF8F5]/95 hover:bg-[#DFB968] text-[#1E1B18] text-[10px] font-semibold uppercase tracking-[0.15em] transition-colors cursor-pointer"
+                >
+                  <Eye className="w-3 h-3" />
+                  <span>Quick Dossier</span>
+                </button>
+              </div>
             </div>
 
             <div className="lg:col-span-6 flex flex-col justify-between space-y-6 sm:space-y-8 py-1 sm:py-2">
-              <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] opacity-60 border-b border-black/10 pb-3 sm:pb-4">
-                <span className="truncate">
-                  {currentProject.location || currentProject.category?.name}
-                  {currentProject.completionDate ? `, ${currentProject.completionDate}` : ''}
+              <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#7A6F64] border-b border-black/10 pb-3 sm:pb-4">
+                <span className="truncate flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#B8924A] shrink-0" />
+                  <span>
+                    {currentProject.location || currentProject.category?.name}
+                    {currentProject.completionDate ? ` · ${currentProject.completionDate}` : ''}
+                  </span>
                 </span>
-                <span className="shrink-0">
-                  {String(activeIndex + 1).padStart(2, '0')}/
-                  {String(filtered.length).padStart(2, '0')}
-                </span>
+                {currentProject.areaSize && (
+                  <span className="inline-flex items-center gap-1.5 shrink-0 font-medium text-[#1E1B18]">
+                    <Layers className="w-3.5 h-3.5 text-[#B8924A]" />
+                    {currentProject.areaSize}
+                  </span>
+                )}
               </div>
 
               <div className="space-y-3 sm:space-y-4">
-                <p className="text-[10px] uppercase tracking-[0.22em] text-[var(--color-secondary)]">
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#9E7834] font-semibold">
                   {currentProject.category?.name}
                 </p>
-                <Link to={`/projects/${currentProject.slug}`}>
-                  <h3 className="font-heading text-2xl sm:text-4xl uppercase hover:text-[var(--color-secondary)] transition-colors">
+                <Link to={`/projects/${currentProject.slug}`} className="block">
+                  <h3 className="font-heading text-2xl sm:text-4xl uppercase text-[#1E1B18] hover:text-[#9E7834] transition-colors">
                     {currentProject.title}
                   </h3>
                 </Link>
-                <p className="text-sm leading-relaxed opacity-75 max-w-md">
+                <p className="text-sm leading-relaxed text-[#5C534A] max-w-lg">
                   {currentProject.shortDescription || currentProject.description}
                 </p>
               </div>
@@ -424,18 +615,28 @@ export function FeaturedProjectsSection({ section, pageSlug }) {
               <div className="space-y-5 pt-4 border-t border-black/10">
                 {currentProject.materialsUsed?.length > 0 && (
                   <div>
-                    <p className="text-[10px] uppercase tracking-[0.2em] opacity-50 mb-1">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#7A6F64] mb-2 font-semibold">
                       Key Materials
                     </p>
-                    <p className="text-xs opacity-80">
-                      {currentProject.materialsUsed.join(', ')}
-                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {currentProject.materialsUsed.slice(0, 4).map((mat) => (
+                        <span
+                          key={mat}
+                          className="px-2.5 py-1 bg-[#EFE9E1]/80 border border-[#1E1B18]/10 text-[11px] text-[#3E3730]"
+                        >
+                          {mat}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <Link to={`/projects/${currentProject.slug}`} className="editorial-link">
-                    <span>View Project</span>
+                  <Link
+                    to={`/projects/${currentProject.slug}`}
+                    className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-[#1E1B18] text-[#FAF8F5] hover:bg-[#B8924A] hover:text-[#171411] text-[11px] font-medium uppercase tracking-[0.18em] transition-colors"
+                  >
+                    <span>View Case Study</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
 
@@ -462,43 +663,59 @@ export function FeaturedProjectsSection({ section, pageSlug }) {
             </div>
           </div>
         ) : (
-          /* Editorial Grid Layout */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {filtered.map((proj) => (
-              <Link
-                key={proj._id}
-                to={`/projects/${proj.slug}`}
-                className="group bg-white/70 border border-black/10 hover:border-[var(--color-secondary)]/60 transition-all"
-              >
-                <div className="aspect-[4/3] overflow-hidden bg-black/5 relative">
-                  {proj.mainImage && (
-                    <img
-                      src={proj.mainImage}
-                      alt={proj.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
-                  )}
-                </div>
-                <div className="p-5 sm:p-6 space-y-2.5 sm:space-y-3">
-                  <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-[var(--color-secondary)]">
-                    <span className="truncate">{proj.category?.name}</span>
-                    {proj.completionDate && <span className="opacity-70 shrink-0">{proj.completionDate}</span>}
-                  </div>
-                  <h3 className="font-heading text-2xl group-hover:text-[var(--color-secondary)] transition-colors">
-                    {proj.title}
-                  </h3>
-                  <p className="text-xs leading-relaxed opacity-70 line-clamp-2">
-                    {proj.shortDescription || proj.description}
-                  </p>
-                  {proj.location && (
-                    <p className="text-[11px] opacity-60 flex items-center gap-1.5 pt-1.5 sm:pt-2">
-                      <MapPin className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{proj.location}</span>
-                    </p>
-                  )}
-                </div>
-              </Link>
-            ))}
+          /* Senior Architectural Showcase Layout (Lead Spotlight + Adaptive Balanced Grid) */
+          <div className="space-y-7 sm:space-y-9">
+            {spotlightProject && (
+              <ProjectSpotlightCard
+                project={spotlightProject}
+                index={0}
+                onQuickView={setQuickViewProject}
+              />
+            )}
+
+            {gridProjects.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-7">
+                {gridProjects.map((proj, idx) => (
+                  <ProjectCard
+                    key={proj._id}
+                    project={proj}
+                    index={spotlightProject ? idx + 1 : idx}
+                    onQuickView={setQuickViewProject}
+                    spanClass={getProjectGridSpanClass(idx, gridProjects.length)}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Studio Consultation Closing Banner on Projects Archive */}
+            <div className="mt-10 bg-[#171411] text-[#FAF8F5] border border-[#C9A45C]/30 p-6 sm:p-10 lg:px-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-2xl">
+                <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#DFB968] font-medium">
+                  Commission With Prikshita Interiors
+                </p>
+                <h3 className="font-heading text-2xl sm:text-4xl leading-tight">
+                  Have a Corporate, Industrial, or Residential Space in Mind?
+                </h3>
+                <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+                  From concept masterplanning and material specification to complete turnkey delivery, our studio transforms architectural visions into enduring reality.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#DFB968] text-[#171411] hover:bg-[#FAF8F5] text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
+                >
+                  <span>Schedule Consultation</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  to="/services"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 border border-white/25 hover:border-[#DFB968] text-[#FAF8F5] text-xs font-medium uppercase tracking-[0.18em] transition-colors"
+                >
+                  <span>Our Services</span>
+                </Link>
+              </div>
+            </div>
           </div>
         )}
 
@@ -511,6 +728,13 @@ export function FeaturedProjectsSection({ section, pageSlug }) {
           </div>
         )}
       </div>
+
+      <ProjectQuickViewModal
+        project={quickViewProject}
+        projects={filtered}
+        onClose={() => setQuickViewProject(null)}
+        onSelectProject={setQuickViewProject}
+      />
     </section>
   );
 }

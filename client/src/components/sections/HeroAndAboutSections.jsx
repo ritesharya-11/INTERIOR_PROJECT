@@ -18,7 +18,31 @@ function renderLineWithItalicPrefix(line = '', italicPrefix = '') {
   return line;
 }
 
-export function HeroSection({ section }) {
+const SHOWCASE_HERO_PRESETS = {
+  projects: {
+    defaultTrigger: 'IMPRESSIONS',
+    prefix: 'Impressions ',
+    accent: 'That',
+    suffix: ' Endure.',
+    pillars: ['Corporate Workplaces', 'Industrial Facilities', 'Luxury Residences'],
+  },
+  gallery: {
+    defaultTrigger: 'LIGHT.',
+    prefix: 'Light, ',
+    accent: 'Texture',
+    suffix: ' & Form.',
+    pillars: ['Architectural Photography', 'Material Studies', 'Realized Spaces'],
+  },
+  contact: {
+    defaultTrigger: 'START',
+    prefix: 'Start ',
+    accent: 'Your',
+    suffix: ' Project.',
+    pillars: ['24-Hour Studio Response', 'Noida NCR Design Studio', 'Turnkey Delivery'],
+  },
+};
+
+export function HeroSection({ section, pageSlug }) {
   const c = section.content || {};
   const cfg = section.config || {};
   const slides = useMemo(
@@ -26,6 +50,8 @@ export function HeroSection({ section }) {
     [section.images]
   );
   const hasSwiper = slides.length > 1;
+  const showcasePreset = !hasSwiper ? SHOWCASE_HERO_PRESETS[pageSlug] || null : null;
+  const isShowcaseHero = Boolean(showcasePreset);
   const overlayOpacity = cfg.overlayOpacity ?? 0.45;
   const fullHeight = cfg.fullHeight !== false;
   const intervalMs = cfg.autoPlayInterval || 4500;
@@ -200,9 +226,11 @@ export function HeroSection({ section }) {
         ? fullHeight
           ? 'h-[calc(100svh-4.5rem)] sm:h-[calc(100svh-5rem)] min-h-[460px]'
           : 'min-h-[44vh] sm:min-h-[54vh] py-12 sm:py-16'
-        : fullHeight
-          ? 'min-h-[calc(100svh-4.5rem)] sm:min-h-[calc(100svh-5rem)] py-12 sm:py-16'
-          : 'min-h-[44vh] sm:min-h-[54vh] py-12 sm:py-16'
+        : isShowcaseHero
+          ? 'min-h-[38vh] sm:min-h-[46vh] py-12 sm:py-16 border-b border-[#DFB968]/25'
+          : fullHeight
+            ? 'min-h-[calc(100svh-4.5rem)] sm:min-h-[calc(100svh-5rem)] py-12 sm:py-16'
+            : 'min-h-[44vh] sm:min-h-[54vh] py-12 sm:py-16'
         }`}
     >
       {/* Background Image / Right-to-Left Swiper Track */}
@@ -267,7 +295,7 @@ export function HeroSection({ section }) {
 
       <div
         key={hasSwiper ? `hero-slide-${activeDot}` : 'hero-static'}
-        className={`relative z-10 max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 w-full ${hasSwiper ? 'py-6 pb-20 sm:py-10 sm:pb-24' : 'py-6 sm:py-16'
+        className={`relative z-10 max-w-[1340px] mx-auto px-4 sm:px-8 lg:px-12 w-full ${hasSwiper ? 'py-6 pb-20 sm:py-10 sm:pb-24' : isShowcaseHero ? 'py-4 sm:py-6' : 'py-6 sm:py-16'
           }`}
       >
         {hasSwiper ? (
@@ -312,6 +340,46 @@ export function HeroSection({ section }) {
                 </Link>
               </div>
             )}
+          </div>
+        ) : isShowcaseHero ? (
+          <div className="max-w-4xl mx-auto text-center space-y-4 sm:space-y-5">
+            <h1 className="font-heading font-normal tracking-tight leading-[1.03] text-[2.45rem] sm:text-6xl lg:text-[4.5rem] text-[#FAF8F5]">
+              {!activeContent.headingLine1 ||
+              activeContent.headingLine1.trim().toUpperCase() === showcasePreset.defaultTrigger ? (
+                <>
+                  <span>{showcasePreset.prefix}</span>
+                  <span className="font-accent italic font-normal text-[#DFB968]">
+                    {showcasePreset.accent}
+                  </span>
+                  <span>{showcasePreset.suffix}</span>
+                </>
+              ) : (
+                <>
+                  <span>{activeContent.headingLine1} </span>
+                  {activeContent.headingLine2 && (
+                    <span className="font-accent italic font-normal text-[#DFB968]">
+                      {activeContent.headingLine2}{' '}
+                    </span>
+                  )}
+                  {activeContent.headingLine3 && <span>{activeContent.headingLine3}</span>}
+                </>
+              )}
+            </h1>
+
+            {activeContent.subtitle && (
+              <p className="text-xs sm:text-sm md:text-[15px] leading-relaxed text-[#FAF8F5]/85 font-light max-w-2xl mx-auto">
+                {activeContent.subtitle}
+              </p>
+            )}
+
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#E6CFA0]/85">
+              {showcasePreset.pillars.map((pillar, idx) => (
+                <span key={pillar} className="inline-flex items-center gap-5">
+                  {idx > 0 && <span className="w-1 h-1 rounded-full bg-[#DFB968]" />}
+                  <span>{pillar}</span>
+                </span>
+              ))}
+            </div>
           </div>
         ) : (
           <>

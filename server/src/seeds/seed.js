@@ -26,6 +26,11 @@ const MEDIA = {
   heroSwiperCorporates: '/uploads/seed/hero-swiper-corporates.jpg',
   heroSwiperIndustrial: '/uploads/seed/hero-swiper-industrial.jpg',
   heroSwiperResidential: '/uploads/seed/hero-swiper-residential.jpg',
+  heroSwiperRenovation: '/uploads/seed/hero-swiper-renovation.jpg',
+  livingRoomShowcase: '/uploads/seed/living-room-showcase.jpg',
+  renovationElectrical: '/uploads/seed/renovation-electrical-upgrade.jpg',
+  renovationSpatial: '/uploads/seed/renovation-spatial-remodel.jpg',
+  renovationKitchen: '/uploads/seed/renovation-kitchen-upgrade.jpg',
   aboutBedroom: '/uploads/seed/about-sanctuary-bedroom.jpg',
   homeDining: '/uploads/seed/home-kitchen-dining.jpg',
   industrial: '/uploads/seed/industrial-facility-interior.jpg',
@@ -131,9 +136,7 @@ const seed = async () => {
           instagram: 'https://instagram.com/prikshitainteriors',
           facebook: 'https://facebook.com/prikshitainteriors',
           linkedin: 'https://linkedin.com/company/prikshitainteriors',
-          pinterest: 'https://pinterest.com/prikshitainteriors',
           youtube: 'https://youtube.com/@prikshitainteriors',
-          behance: 'https://behance.net/prikshitainteriors',
         },
         defaultSeo: {
           metaTitle: 'Prikshita Interiors | Curating Unique, Luxury Experiences',
@@ -174,6 +177,7 @@ const seed = async () => {
               { label: 'Corporate Interior', url: '/services/commercial-interior', order: 0, isVisible: true },
               { label: 'Industrial Interior', url: '/services/industrial-interior', order: 1, isVisible: true },
               { label: 'Residential Interior', url: '/services/home-interior', order: 2, isVisible: true },
+              { label: 'Renovation', url: '/services/renovation', order: 3, isVisible: true },
             ],
           },
           { label: 'GALLERY', url: '/gallery', pageSlug: 'gallery', order: 3, isVisible: true },
@@ -212,6 +216,7 @@ const seed = async () => {
           { label: 'CORPORATE INTERIOR', url: '/services/commercial-interior', order: 0, isVisible: true },
           { label: 'INDUSTRIAL INTERIOR', url: '/services/industrial-interior', order: 1, isVisible: true },
           { label: 'RESIDENTIAL INTERIOR', url: '/services/home-interior', order: 2, isVisible: true },
+          { label: 'RENOVATION', url: '/services/renovation', order: 3, isVisible: true },
         ],
       },
     },
@@ -266,6 +271,22 @@ const seed = async () => {
         metaTitle: 'Residential Interior Design | Prikshita Interiors',
         metaDescription:
           'Bespoke residential interiors, modular kitchens, bedrooms, living rooms, and complete home interiors.',
+      },
+    },
+    {
+      name: 'Renovation',
+      slug: 'renovation',
+      tagline: 'Architectural Upgrades, Refurbishment & MEP Modernization',
+      description:
+        'Comprehensive interior renovation, electrical modernization, spatial reconfiguration, and turnkey finish upgrades across residential, corporate, and industrial spaces.',
+      bannerImage: MEDIA.heroSwiperRenovation,
+      icon: 'wrench',
+      order: 3,
+      isPublished: true,
+      seo: {
+        metaTitle: 'Renovation Services | Prikshita Interiors',
+        metaDescription:
+          'Turnkey interior renovation, electrical rewiring, load upgrades, and spatial remodeling by Prikshita Interiors.',
       },
     },
   ];
@@ -797,6 +818,18 @@ const seed = async () => {
               primaryCtaLabel: 'Explore Residential Work',
               primaryCtaLink: '/projects?category=home-interior',
             },
+            {
+              category: 'renovation',
+              indicatorLabel: 'Renovation',
+              headingLine1: 'Spaces Transformed,',
+              headingLine2: 'Craft Reimagined',
+              heading: 'Spaces Transformed, Craft Reimagined',
+              subtitle: 'Architectural remodeling, electrical upgrades, and complete interior renewal.',
+              description:
+                'Revitalizing existing environments with modern style, function, and lasting value.',
+              primaryCtaLabel: 'Explore Renovation',
+              primaryCtaLink: '/services/renovation',
+            },
           ],
         },
         images: [
@@ -816,6 +849,12 @@ const seed = async () => {
             url: MEDIA.heroSwiperResidential,
             alt: 'Residential interiors — luxury homes, living rooms, bedrooms, and modular kitchens',
             caption: 'Residential',
+            role: 'slide',
+          },
+          {
+            url: MEDIA.heroSwiperRenovation,
+            alt: 'Renovation services — before and after architectural interior transformation',
+            caption: 'Renovation',
             role: 'slide',
           },
         ],
@@ -844,7 +883,7 @@ const seed = async () => {
         adminLabel: 'Home Interior Practice',
         isVisible: true,
         content: {
-          eyebrow: '01 / RESIDENTIAL INTERIORS',
+          eyebrow: '',
           heading: 'RESIDENTIAL INTERIORS',
           italicWord: 'INTERIORS',
           subtitle:
@@ -860,7 +899,7 @@ const seed = async () => {
         adminLabel: 'Industrial Interior Practice',
         isVisible: true,
         content: {
-          eyebrow: '02 / INDUSTRIAL INTERIORS',
+          eyebrow: '',
           heading: 'INDUSTRIAL INTERIORS',
           italicWord: 'INTERIORS',
           subtitle:
@@ -876,7 +915,7 @@ const seed = async () => {
         adminLabel: 'Commercial Interior Practice',
         isVisible: true,
         content: {
-          eyebrow: '03 / CORPORATE INTERIORS',
+          eyebrow: '',
           heading: 'CORPORATE INTERIORS',
           italicWord: 'INTERIORS',
           subtitle:
@@ -886,6 +925,40 @@ const seed = async () => {
         },
         images: [{ url: MEDIA.commercial, alt: 'Corporate office lobby', role: 'banner' }],
         config: { categorySlug: 'commercial-interior', limit: 3, backgroundTheme: 'warm' },
+      },
+      {
+        sectionType: 'service_category_showcase',
+        adminLabel: 'Renovation Practice',
+        isVisible: true,
+        content: {
+          eyebrow: '',
+          heading: 'RENOVATION',
+          italicWord: 'RENOVATION',
+          subtitle:
+            'Certified electrical modernization, safe rewiring, DB upgrades, and full interior refurbishment tailored to your space.',
+          ctaLabel: 'EXPLORE RENOVATION',
+          ctaLink: '/services/renovation',
+        },
+        images: [
+          {
+            url: MEDIA.heroSwiperRenovation,
+            alt: 'Before and after interior renovation showcase',
+            role: 'banner',
+          },
+          {
+            url: MEDIA.renovationSpatial,
+            alt: 'Travertine flooring, fluted walnut paneling, steel-glass partitioning, and recessed coffer ceiling upgrades.',
+            caption: 'Spatial & Structural Remodeling',
+            role: 'banner',
+          },
+          {
+            url: MEDIA.renovationKitchen,
+            alt: 'Bookmatched stone counters, warm oak cabinetry, and integrated under-cabinet architectural lighting.',
+            caption: 'Modular & Surface Refurbishment',
+            role: 'banner',
+          },
+        ],
+        config: { categorySlug: 'renovation', limit: 3, backgroundTheme: 'light' },
       },
       {
         sectionType: 'featured_projects',
@@ -1297,6 +1370,35 @@ const seed = async () => {
         images: [{ url: MEDIA.commercial, alt: 'Corporate Interior', role: 'banner' }],
         config: { categorySlug: 'commercial-interior', limit: 20, backgroundTheme: 'light' },
       },
+      {
+        sectionType: 'service_category_showcase',
+        adminLabel: 'Renovation Section',
+        isVisible: true,
+        content: {
+          eyebrow: 'PRACTICE 04',
+          heading: 'RENOVATION',
+          italicWord: 'RENOVATION',
+          subtitle: 'Electrical upgrades, safe rewiring, DB panel modernization, architectural remodeling & turnkey finishes.',
+          ctaLabel: 'VIEW ALL RENOVATION SERVICES',
+          ctaLink: '/services/renovation',
+        },
+        images: [
+          { url: MEDIA.heroSwiperRenovation, alt: 'Renovation Services', role: 'banner' },
+          {
+            url: MEDIA.renovationSpatial,
+            alt: 'Travertine flooring, fluted walnut paneling, steel-glass partitioning, and recessed coffer ceiling upgrades.',
+            caption: 'Spatial & Structural Remodeling',
+            role: 'banner',
+          },
+          {
+            url: MEDIA.renovationKitchen,
+            alt: 'Bookmatched stone counters, warm oak cabinetry, and integrated under-cabinet architectural lighting.',
+            caption: 'Modular & Surface Refurbishment',
+            role: 'banner',
+          },
+        ],
+        config: { categorySlug: 'renovation', limit: 20, backgroundTheme: 'warm' },
+      },
     ]
   );
 
@@ -1486,6 +1588,55 @@ const seed = async () => {
     ]
   );
 
+  await upsertPageWithSections(
+    {
+      title: 'Renovation',
+      slug: 'renovation',
+      description: 'Architectural Renovation, Electrical Modernization & Turnkey Interior Upgrades',
+      status: 'published',
+      pageType: 'service_category',
+      isSystemPage: true,
+      seo: {
+        metaTitle: 'Renovation & Electrical Modernization | Prikshita Interiors',
+        metaDescription: 'Interior renovation, electrical rewiring, distribution upgrades, and turnkey remodeling by Prikshita Interiors.',
+        ogImage: MEDIA.materials,
+      },
+    },
+    [
+      {
+        sectionType: 'hero',
+        adminLabel: 'Renovation Hero',
+        isVisible: true,
+        content: {
+          eyebrow: 'RENOVATION PRACTICE',
+          headingLine1: 'SPACES',
+          headingLine2: 'RENEWED WITH',
+          headingLine2ItalicPrefix: 'R',
+          headingLine3: 'PRECISION.',
+          subtitle:
+            'Electrical modernization, compliant rewiring, spatial reconfiguration, and architectural finish upgrades executed seamlessly.',
+          primaryCtaLabel: 'REQUEST SITE AUDIT',
+          primaryCtaLink: '/contact',
+        },
+        images: [{ url: MEDIA.heroSwiperRenovation, alt: 'Architectural Renovation Practice', role: 'background' }],
+        config: { overlayOpacity: 0.45, fullHeight: false },
+      },
+      {
+        sectionType: 'service_category_showcase',
+        adminLabel: 'Renovation Services List',
+        isVisible: true,
+        content: {
+          eyebrow: 'RENOVATION CAPABILITIES',
+          heading: 'TECHNICAL & ARCHITECTURAL UPGRADES',
+          italicWord: 'ARCHITECTURAL',
+          subtitle: 'Engineered MEP safety, electrical upgrades, and refined surfaces built to enduring standards.',
+        },
+        images: [],
+        config: { categorySlug: 'renovation', limit: 20, backgroundTheme: 'light' },
+      },
+    ]
+  );
+
   // PROJECTS PAGE
   await upsertPageWithSections(
     {
@@ -1506,25 +1657,25 @@ const seed = async () => {
         adminLabel: 'Projects Hero',
         isVisible: true,
         content: {
-          eyebrow: 'SELECTED WORKS',
+          eyebrow: '',
           headingLine1: 'IMPRESSIONS',
           headingLine2: 'THAT',
-          headingLine2ItalicPrefix: 'T',
+          headingLine2ItalicPrefix: '',
           headingLine3: 'ENDURE.',
-          subtitle: 'An archive of residential sanctuaries, industrial plants, and landmark commercial destinations.',
+          subtitle: 'Realized residential sanctuaries, executive workplaces, and precision industrial environments crafted with enduring architectural rigor.',
         },
         images: [{ url: MEDIA.hero, alt: 'Portfolio Hero', role: 'background' }],
-        config: { overlayOpacity: 0.45, fullHeight: false },
+        config: { overlayOpacity: 0.55, fullHeight: false },
       },
       {
         sectionType: 'featured_projects',
         adminLabel: 'All Published Projects Grid',
         isVisible: true,
         content: {
-          eyebrow: 'ARCHIVE',
+          eyebrow: 'ARCHITECTURAL ARCHIVE',
           heading: 'FEATURED & COMPLETED WORKS',
           italicWord: 'COMPLETED',
-          subtitle: 'Filter by discipline to inspect materials, specifications, and project photography.',
+          subtitle: 'Filter by discipline or search commissions to inspect materiality, built specifications, and project photography.',
         },
         images: [],
         config: { featuredOnly: false, layout: 'grid', showFilters: true },
@@ -1552,15 +1703,15 @@ const seed = async () => {
         adminLabel: 'Gallery Hero',
         isVisible: true,
         content: {
-          eyebrow: 'VISUAL INDEX',
+          eyebrow: '',
           headingLine1: 'LIGHT.',
           headingLine2: 'TEXTURE.',
-          headingLine2ItalicPrefix: 'T',
+          headingLine2ItalicPrefix: '',
           headingLine3: 'FORM.',
-          subtitle: 'Explore architectural details, material compositions, and finished environments.',
+          subtitle: 'Architectural details, curated material compositions, and completed residential, corporate, and industrial interiors.',
         },
         images: [{ url: MEDIA.materials, alt: 'Material Study', role: 'background' }],
-        config: { overlayOpacity: 0.45, fullHeight: false },
+        config: { overlayOpacity: 0.55, fullHeight: false },
       },
       {
         sectionType: 'gallery',
@@ -1570,7 +1721,7 @@ const seed = async () => {
           eyebrow: 'STUDIO ARCHIVE',
           heading: 'CURATED PHOTOGRAPHY',
           italicWord: 'PHOTOGRAPHY',
-          subtitle: 'Filter seamlessly across Home, Industrial, and Commercial interiors.',
+          subtitle: 'Explore completed photography across residential sanctuaries, corporate workplaces, and industrial environments.',
         },
         images: [],
         config: { limit: 50, showFilters: true, backgroundTheme: 'light' },
@@ -1672,13 +1823,13 @@ const seed = async () => {
           eyebrow: '',
           headingLine1: 'START',
           headingLine2: 'YOUR',
-          headingLine2ItalicPrefix: 'Y',
+          headingLine2ItalicPrefix: '',
           headingLine3: 'PROJECT.',
           subtitle:
             'Visit our Noida design studio at 1st Floor, D 159, D Block, Sector 7, Noida or share your project brief for a tailored consultation.',
         },
         images: [{ url: MEDIA.hero, alt: 'Prikshita Interiors Studio', role: 'background' }],
-        config: { overlayOpacity: 0.45, fullHeight: false },
+        config: { overlayOpacity: 0.55, fullHeight: false },
       },
       {
         sectionType: 'contact_cta',
